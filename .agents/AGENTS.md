@@ -1,7 +1,7 @@
 # AGENTS.md — Agent Operating Rules · playwright-e2e-portfolio
 
 > **Updated:** 2026-12-10 · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
-> **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `HISTORICO.md`.
+> **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot down to `<!-- fim-quente -->` (the `inicia-contexto-projeto` skill reads only that); the rest is cold, opened on demand via the **Reading map** below. Section numbers are kept on both sides.
 > **Framework:** [Agents Context Framework](https://github.com/Kal9941/agents-context-framework). File names, the `<!-- fim-quente -->` marker and skill names are ACF protocol tokens and stay verbatim. §0 is ported from `cypress-enterprise-suite`; anchor map in §0.2 (cold).
 
@@ -23,7 +23,7 @@
 | §5 `[R-ERR]` | failure categories, artifacts, reporters | reading a failure; changing reporter/runner config |
 | `PROJECT_CONTEXT.md` §6+ | business rules, contracts, inventory | see that file's map |
 | `ROADMAP.md` §5 | full body of each backlog item | picking an item from table §2 (`Grep "#### <ID>"`) |
-| `HISTORICO.md` (Grep by issue/PR/id) | what was validated, how, and what was removed on purpose | operator cites an issue/PR; `[F-CREATE]` step 1; a validated test breaks |
+| `LOGS.md` (Grep by issue/PR/id) | what was validated, how, and what was removed on purpose | operator cites an issue/PR; `[F-CREATE]` step 1; a validated test breaks |
 
 ---
 
@@ -53,7 +53,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 | Running tests `[R-RUN]` | Isolate: one spec + `--project=chromium` + `-g "<title>"`. **Never the full suite or the 3 browsers without the operator's explicit request for a regression.** Flakiness hunt = `--repeat-each=N` on that one test, with `SESSION_LABEL=<topic>`. |
 | Fixing a failure | `[R-DIAG]`: same presumed cause 2× in a row or 3 fix attempts on the same test → stop and `[R-ASK]`, never insist alone; `[R-CAUSE]`: separate a product bug from a test bug before "fixing". |
 | Closing the turn (any test created/changed) | `[R-WHO]` proactive: cite each test (`[R-TEST-ID]`) without being asked; `[R-SYNC]` in the same turn: `PROJECT_CONTEXT.md` (§1, §10) + `ROADMAP.md` (§1, §4) + `README.md`; delivery footer (§1.3). |
-| Checking the backlog, or any turn that touches a `ROADMAP.md` item `[R-BACKLOG]` | Keep `ROADMAP.md` true to reality in the same turn: (1) a **done** item leaves §2 and §5 and becomes ≤ 3 lines in `HISTORICO.md` §2; (2) an **outdated** item is rewritten in place; (3) only what was verified (`gh`, code, `HISTORICO.md`) is written; (4) table §2 and body §5 change together. |
+| Checking the backlog, or any turn that touches a `ROADMAP.md` item `[R-BACKLOG]` | Keep `ROADMAP.md` true to reality in the same turn: (1) a **done** item leaves §2 and §5 and becomes ≤ 3 lines in `LOGS.md` §2; (2) an **outdated** item is rewritten in place; (3) only what was verified (`gh`, code, `LOGS.md`) is written; (4) table §2 and body §5 change together. |
 | Touching `.env` or run flags | Never edit the operator's `.env` — overrides go on the command line (`BASE_URL=… npx playwright test`). |
 
 ### 0.1 Maintaining this base `[R-DOC]`
@@ -98,7 +98,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 
 ### 1.5 Documentation sync `[R-SYNC]`
 - Created/changed/removed a test → same turn: `PROJECT_CONTEXT.md` §1 (counts) and §10 (inventory); `ROADMAP.md` §1; README test distribution table.
-- Backlog item delivered → leaves `ROADMAP.md` §2/§5 and becomes ≤ 3 lines in `HISTORICO.md` §2.
+- Backlog item delivered → leaves `ROADMAP.md` §2/§5 and becomes ≤ 3 lines in `LOGS.md` §2.
 - Change to a skill, fixture, reporter, the classifier or the failure tooling → README (architecture section) and §1.7/§5 here, same turn.
 
 ---
@@ -107,7 +107,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 
 ### 2.1 Create or change a test `[F-CREATE]`
 0. **Check the map** and open the cold sections of the topic before any step.
-1. **Does it exist?** Grep `PROJECT_CONTEXT.md` §10 and `HISTORICO.md` (removed on purpose is not recreated).
+1. **Does it exist?** Grep `PROJECT_CONTEXT.md` §10 and `LOGS.md` (removed on purpose is not recreated).
 2. **Measure on the real target** (`[R-REAL]`): `inspector.element()` / `inspector.snapshot()` (§1.7) instead of guessing selectors or texts.
 3. **Write** following §3: Page Object / Service Object first, then the spec through the fixtures, with `.only` (`[R-ONLY]`).
 4. **Validate** the single test (`[R-RUN]`) → `npm run typecheck` → docs `[R-SYNC]` → delivery footer (§1.3).
@@ -148,7 +148,7 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 
 ### 6.2 `atualiza-context`
 - Counts only in `PROJECT_CONTEXT.md` §1 and `ROADMAP.md` §1; inventory in §10.x; README test distribution table.
-- Validation → `HISTORICO.md` §1 (1 line). Delivery → `HISTORICO.md` §2 (≤ 3 lines).
+- Validation → `LOGS.md` §1 (1 line). Delivery → `LOGS.md` §2 (≤ 3 lines).
 - Residue: `tests/**/zz-*.spec.ts`, `reports/snapshots/`, stray `*.log`.
 - Before closing: `npm run typecheck`; `npm run docs:lint`.
 

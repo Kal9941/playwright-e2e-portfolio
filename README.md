@@ -152,7 +152,7 @@ Governed by the [Agents Context Framework](https://github.com/Kal9941/agents-con
 * `AGENTS.md` — operating rules with stable anchors (`[R-*]`), including the core directives ported from `cypress-enterprise-suite`.
 * `PROJECT_CONTEXT.md` — architecture, measured contracts and the canonical test inventory.
 * `ROADMAP.md` — prioritized backlog (P0/P1/P2) and session coordination.
-* `HISTORICO.md` — write-only log of validations and deliveries.
+* `LOGS.md` — write-only log of validations and deliveries.
 * `skills/` — `inicia-contexto-projeto`, `atualiza-context`, `pre-commit`.
 
 ---

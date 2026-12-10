@@ -1,4 +1,4 @@
-# HISTORICO.md — Validation and Delivery Changelog · playwright-e2e-portfolio
+# LOGS.md — Validation and Delivery Changelog · playwright-e2e-portfolio
 
 > **Write-only:** never read at session start; look things up with `Grep` by issue, PR, test title or date. Writing rules in `AGENTS.md` §0.1 `[R-DOC]` and §6.2.
 > **Read triggers (`AGENTS.md` map):** (1) operator cites an issue/PR → Grep before acting; (2) `[F-CREATE]` step 1 → something removed on purpose is not recreated; (3) a test documented as validated is breaking → when and how it was validated; (4) question about what was done; (5) `atualiza-context` before writing → complete the existing entry, never duplicate it.

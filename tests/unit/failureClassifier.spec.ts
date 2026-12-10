@@ -3,7 +3,7 @@ import { classifyFailure } from '../../src/support/failureClassifier';
 
 /**
  * Regression tests for the failure classifier, fed with real Playwright error
- * messages captured while building this suite (`.agents/HISTORICO.md`, 2026-12-10).
+ * messages captured while building this suite (`.agents/LOGS.md`, 2026-12-10).
  * A wrong category sends the reader to the wrong first action, so each signature is pinned.
  */
 const MESSAGES = {

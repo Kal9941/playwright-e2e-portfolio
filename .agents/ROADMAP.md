@@ -1,6 +1,6 @@
 # ROADMAP.md — Status, Prioritized Backlog and Coordination · playwright-e2e-portfolio
 
-> **Updated:** 2026-12-10 · **How to read:** hot down to `<!-- fim-quente -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-01"`). Validation and delivery history: `HISTORICO.md`.
+> **Updated:** 2026-12-10 · **How to read:** hot down to `<!-- fim-quente -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
 - **67 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · API 7 · unit 11 · BDD 21 (same source as `PROJECT_CONTEXT.md` §1); 123 executions across 3 browsers + API + unit + BDD.
@@ -10,7 +10,7 @@
 ---
 
 ## 2. Active prioritized backlog
-> One line per item: priority in the ID (`P0` infra/stability · `P1` pending rule/feature · `P2` continuous improvement), title, 1-line summary and where the body is (§5, cold). A delivered item leaves this table and becomes ≤ 3 lines in `HISTORICO.md` §2.
+> One line per item: priority in the ID (`P0` infra/stability · `P1` pending rule/feature · `P2` continuous improvement), title, 1-line summary and where the body is (§5, cold). A delivered item leaves this table and becomes ≤ 3 lines in `LOGS.md` §2.
 
 | ID | Item | Summary | Detail |
 |---|---|---|---|
@@ -25,7 +25,7 @@
 ---
 
 ## 3. Delivery log
-> Lives in `HISTORICO.md` §2 (write-only; look up by Grep). A new delivery: ≤ 3 lines there, never here.
+> Lives in `LOGS.md` §2 (write-only; look up by Grep). A new delivery: ≤ 3 lines there, never here.
 
 ---
 

@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Architecture and Domain Master Context · playwright-e2e-portfolio
 
-> **Updated:** 2026-12-10 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `HISTORICO.md`.
+> **Updated:** 2026-12-10 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
 > **How to read:** hot down to `<!-- fim-quente -->` (§1–§5) plus §10.0 `[QUENTE]`; the rest is cold, opened on demand via the **Reading map** below. Numbering preserved.
 
 ## Reading map (on demand)
@@ -33,7 +33,7 @@ Playwright + TypeScript counterpart of `qa-cypress-portfolio`: Web E2E on [Sauce
 | `features/api/user_api.feature` | 4 | BDD v2: GET list, POST, PUT, DELETE with strict contracts | `bdd-api` |
 | **Total** | **67** | 28 UI × 3 browsers + 7 API + 11 unit + 21 BDD = **123 executions** (+1 setup) | |
 
-Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: `HISTORICO.md`.
+Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: `LOGS.md`.
 
 ---
 

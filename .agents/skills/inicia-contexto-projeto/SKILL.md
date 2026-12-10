@@ -11,12 +11,12 @@ This skill is generic (Agents Context Framework). Everything project-specific (s
 - Each `.agents/` file has the `<!-- fim-quente -->` marker alone on a line. **Hot** = everything above it. **Cold** = everything below, section numbering preserved, opened with `Grep` on the heading (`^### 3.3`) followed by `Read` from that line to the next heading.
 - A section below the marker whose heading ends with `[QUENTE]` is also read at opening (e.g. an index that routes searches).
 - The "Reading map" at the top of each file has a **"Read when"** column: that is the trigger to open a cold section. No trigger, no read.
-- `HISTORICO.md` is write-only: never read at opening; looked up by `Grep` of issue/PR/test/date.
+- `LOGS.md` is write-only: never read at opening; looked up by `Grep` of issue/PR/test/date.
 
 ## Steps
 1. **`.agents/AGENTS.md`** — read from the top to the marker line (exclusive). If the file has no marker, read it whole and say in the report that the project is not on the hot/cold pattern yet. Find the Particulars section and **execute first** what this skill's subsection asks, before any other reading.
 2. **`.agents/ROADMAP.md`** and **`.agents/PROJECT_CONTEXT.md`** — read down to the marker, plus the `[QUENTE]` sections below it (`Grep '^##.*\[QUENTE\]'`; read from the heading to the next heading of equal or higher level). If a part exceeds the read limit, read it in chunks (offset/limit) until 100% of the hot part is covered; never stop at a truncated slice.
-3. **Never read at opening:** cold sections without `[QUENTE]`, `HISTORICO.md`, line-by-line inventories, delivery logs.
+3. **Never read at opening:** cold sections without `[QUENTE]`, `LOGS.md`, line-by-line inventories, delivery logs.
 4. **Measure the real state, not only the documented one:** the `.only`/`.skip` grep the `AGENTS.md` defines; leftover diagnostic files; `git status --short`. Any divergence between docs and code goes into the report.
 5. **Load the active rules** from the hot `AGENTS.md`: discipline checklist, diagnostic budget, `.only`/`.skip` lifecycle, test execution, multi-session, docs sync. Map the canonical counts (`PROJECT_CONTEXT.md` §1, `ROADMAP.md` §1) and the coverage index (`PROJECT_CONTEXT.md` §10.0).
 

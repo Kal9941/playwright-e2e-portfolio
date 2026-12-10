@@ -19,7 +19,7 @@ const DIR = path.join(__dirname, '..', '.agents');
 const MARKER = '<!-- fim-quente -->'; // ACF protocol token: kept verbatim so the shared skills keep working
 const MAX_LINE = 5000; // characters per line, in any .agents/ file
 const HOT_CEILING_KB = { 'AGENTS.md': 60, 'ROADMAP.md': 40, 'PROJECT_CONTEXT.md': 30 };
-const WITHOUT_MARKER = ['HISTORICO.md'];
+const WITHOUT_MARKER = ['LOGS.md'];
 const REQUIRES_MAP = ['AGENTS.md', 'PROJECT_CONTEXT.md'];
 
 const errors = [];
@@ -31,7 +31,7 @@ for (const f of files) {
   const longest = Math.max(...lines.map((l) => l.length));
 
   lines.forEach((l, i) => {
-    if (l.length > MAX_LINE) errors.push(`${f}:${i + 1} — line with ${l.length} characters (max ${MAX_LINE}); split it or move it to HISTORICO.md`);
+    if (l.length > MAX_LINE) errors.push(`${f}:${i + 1} — line with ${l.length} characters (max ${MAX_LINE}); split it or move it to LOGS.md`);
   });
 
   let hotKb = null;

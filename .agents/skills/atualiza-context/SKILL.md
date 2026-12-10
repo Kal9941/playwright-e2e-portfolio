@@ -1,9 +1,9 @@
 ---
 name: "atualiza-context"
-description: "Syncs .agents/ at the end of a session on the hot/cold pattern: lessons go to the cold section of their topic, backlog as table + body, history in HISTORICO.md; cleans residue and runs the docs lint"
+description: "Syncs .agents/ at the end of a session on the hot/cold pattern: lessons go to the cold section of their topic, backlog as table + body, history in LOGS.md; cleans residue and runs the docs lint"
 ---
 
-You are a Documentation Engineer and QA Lead. Critically review this session's history and **incrementally** update the `.agents/` files, respecting the hot/cold pattern: the hot part (above `<!-- fim-quente -->`) only grows when a rule changes the action of **every** turn; everything else goes into the cold section of its topic or into `HISTORICO.md`.
+You are a Documentation Engineer and QA Lead. Critically review this session's history and **incrementally** update the `.agents/` files, respecting the hot/cold pattern: the hot part (above `<!-- fim-quente -->`) only grows when a rule changes the action of **every** turn; everything else goes into the cold section of its topic or into `LOGS.md`.
 
 This skill is generic (Agents Context Framework). Project-specific rules (which counts, which README, which lint) are in `.agents/AGENTS.md` › "Project particulars for the skills" (`[R-SKILL]`) › this skill's subsection — read it first, together with `[R-DOC]` and `[R-SYNC]` in the hot part.
 
@@ -13,7 +13,7 @@ This skill is generic (Agents Context Framework). Project-specific rules (which 
 - **Fact, not deduction:** only what was actually measured, decided or handled in the session.
 - **Rewrite in place:** a superseded rule is replaced; never stack "Update (date)" under the old one.
 - **Short lines, one fact in one place:** respect the lint ceilings; never repeat a fact in two files — the second one only points (`see X §n`).
-- **Before writing to `HISTORICO.md`:** `Grep` the issue/PR number and the test title; if an entry exists, complete it, never create a second one.
+- **Before writing to `LOGS.md`:** `Grep` the issue/PR number and the test title; if an entry exists, complete it, never create a second one.
 
 ## 1. Residue cleanup (mandatory)
 Remove what does not belong in the repository: loose dumps/snapshots, `*.tmp`, `*.log`, orphan reports, throwaway diagnostic specs (`zz-*`, `test-temp.*`, `draft_*`), editor backups (`*~`, `*.bak`, `.DS_Store`). Check `git status` before and after.
@@ -27,8 +27,8 @@ Remove what does not belong in the repository: loose dumps/snapshots, `*.tmp`, `
 | Test created/changed/removed | `PROJECT_CONTEXT.md` §1 (count) + §10.x (row with `L:` checked by Grep); `ROADMAP.md` §1 (count); README if the Particular says so | same text in both inventories |
 | New backlog item | `ROADMAP.md` §2 (table) **+** §5 (body) | table: `\| <PRIO>-NN \| title \| 1-line summary \| §5 <ID> \|`; body: `#### <ID> · title` + detail |
 | Changed backlog item | `ROADMAP.md` §5 (body) | table only if title/summary changed |
-| Delivered / validated item | leaves §2 and §5 → `HISTORICO.md` §2 | ≤ 3 lines: date, issue/PR, result, tests |
-| Validation (`.only` removed after "ok"), revalidation, re-enabled `.skip` | `HISTORICO.md` §1 | 1 line, newest on top |
+| Delivered / validated item | leaves §2 and §5 → `LOGS.md` §2 | ≤ 3 lines: date, issue/PR, result, tests |
+| Validation (`.only` removed after "ok"), revalidation, re-enabled `.skip` | `LOGS.md` §1 | 1 line, newest on top |
 | Current `.only`/`.skip` state | `ROADMAP.md` §1 | state only, no history |
 | Change to a hook, skill, agent script or test architecture | cold section of `AGENTS.md` for the topic + README (agents/architecture section) | 1 line each |
 
@@ -43,5 +43,5 @@ Summarized diff per file, separating **hot** from **cold**:
 - **AGENTS.md:** rules (hot) and lessons (cold, with the section) added/rewritten.
 - **PROJECT_CONTEXT.md:** counts, inventory rows, system facts.
 - **ROADMAP.md:** new/changed items (IDs), delivered (moved), §1 and §4.
-- **HISTORICO.md:** entries added.
+- **LOGS.md:** entries added.
 - **Lint:** result.
