@@ -4,11 +4,13 @@
   "description": "Playwright + TypeScript E2E and API automation portfolio (SauceDemo & JSONPlaceholder)",
   "private": true,
   "scripts": {
-    "test": "playwright test",
+    "test": "bddgen && playwright test",
     "test:ui": "playwright test --project=chromium --project=firefox --project=webkit",
     "test:chromium": "playwright test --project=chromium",
     "test:api": "playwright test --project=api",
     "test:unit": "playwright test --project=unit",
+    "bddgen": "bddgen",
+    "test:bdd": "bddgen && playwright test --project=bdd-chromium --project=bdd-chromium-guest --project=bdd-api",
     "test:headed": "playwright test --project=chromium --headed",
     "test:debug": "playwright test --project=chromium --debug",
     "report": "playwright show-report reports/html",
@@ -32,6 +34,7 @@
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.12",
     "dotenv": "^18.0.10",
+    "playwright-bdd": "^9.2.1",
     "typescript": "^7.0.2",
     "zod": "^4.6.7"
   }

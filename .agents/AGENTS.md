@@ -36,7 +36,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 | First action of every session `[R-START]` | **Every session starts by invoking the `inicia-contexto-projeto` skill**, before reading an issue, investigating or editing, even when the operator opens with a direct request. A session that started without it (direct request, resume, compacted context) invokes it in its 1st turn, before acting. |
 | Any mention of a skill (`atualiza-context`, `pre-commit`, `inicia-contexto-projeto`) `[R-SKILL-MANUAL]` | **Never suggest, offer or invoke a skill on your own** — not at the end of a turn, not as "next steps", not as "after your ok I run it": the operator runs skills manually. "validated"/"ok" only authorizes removing `.only` and syncing docs (`[R-ONLY]`, `[R-SYNC]`). Only exception: `[R-START]`. |
 | Answering about an issue `[R-ISSUE]` | First line `Issue <repo>#<n> —`, with the number **the operator stated in the chat**, never inferred from pasted text. No number stated → ask (`[R-ASK]`) before doing anything. |
-| Starting or validating a new story/issue `[R-ONLY]` | First step of the turn: `grep -rn "test\.only\|describe\.only" tests/` on **this session's** files. A `.only` the operator already validated → remove it now, before adding new ones; never wait for the operator to notice. |
+| Starting or validating a new story/issue `[R-ONLY]` | First step of the turn: `grep -rn "test\.only\|describe\.only" tests/` and `grep -rn "@only" features/` on **this session's** files. A `.only` the operator already validated → remove it now, before adding new ones; never wait for the operator to notice. |
 | Own `.only` without "validated" `[R-LOCK]` | Locks the session: do not write, change or run another test, even for a new issue. New issue → 1st action: `[R-ASK]` with each pending item ("validated" / "still pending"). Never assume validation. |
 | Before writing or mocking a new/changed test `[R-REAL]` | **Measure on the real target first** (SauceDemo / JSONPlaceholder, with the failure trace and inspector, §1.7) and only then decide what needs a mock. A mock is the exception for what the real target cannot produce deterministically, and it is **born from the measurement** (shape, fields, order), never from an assumption or the issue text. A mock that contradicts the real target is a test bug (`[R-CAUSE]`). |
 | An issue or request lists tests to write `[R-TRIAGE]` | No test is written before the `[F-TRIAGE]` triage (§2.6) is approved through `[R-ASK]`. |
@@ -89,6 +89,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 
 ### 1.3 Execution and delivery footer `[R-RUN]`
 - Single test: `npx playwright test tests/ui/cart.spec.ts --project=chromium -g "<title>"`. API: `npx playwright test tests/api --project=api -g "<title>"`. Framework unit tests: `npm run test:unit`.
+- BDD scenario: `npx bddgen` first (after any `.feature`/step change), then `npx playwright test --project=bdd-chromium -g "<scenario>"` (or `bdd-api`). A scenario's `.only` is the `@only` tag, generated as `test.only`.
 - Visual debugging for the operator: `npx playwright test <spec> --project=chromium --ui` (or `--headed`).
 - **Delivery footer** (every turn that created/changed a test): (1) file, line and `[R-TEST-ID]` of each test; (2) `grep` result for `.only` in the touched files; (3) the command for the operator to watch it (`--ui`); (4) commit-style summary; (5) issues validated in the session.
 
@@ -133,6 +134,7 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 - Specs import `test`/`expect` only from `src/fixtures/ui.ts` or `src/fixtures/api.ts`, never from `@playwright/test`: the fixtures inject Page Objects, the inspector and the failure tooling.
 - Arrange-Act-Assert with a blank line between blocks; titles start with "Should" (`[R-NAME]`).
 - Authenticated specs reuse the `setup` project session; only `login.spec.ts` opts out (`test.use({ storageState: empty })`).
+- BDD (v2): steps import `Given/When/Then/expect` only from `features/steps/{ui,api}/fixtures.ts` (`mergeTests` of the v1 fixtures); steps stay thin, no locator in a step. Logged-out features live in `features/guest/` (`bdd-chromium-guest`, no session).
 
 ---
 
@@ -142,7 +144,7 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 ### 6.1 `inicia-contexto-projeto`
 1. No session registration (single operator). Report the `SESSION_LABEL` in use if the operator set one.
 2. Besides the hot part of the 3 files, read `PROJECT_CONTEXT.md` §10.0 (index, marked `[QUENTE]`).
-3. In the report: measured state (`git status`, `grep -rn "\.only(\|\.skip(\|\.fixme(" tests/`), leftover `zz-*` files, P0/P1 titles from `ROADMAP.md` §2 only.
+3. In the report: measured state (`git status`, `grep -rn "\.only(\|\.skip(\|\.fixme(" tests/`, `grep -rn "@only\|@skip\|@fixme" features/`), leftover `zz-*` files, P0/P1 titles from `ROADMAP.md` §2 only.
 
 ### 6.2 `atualiza-context`
 - Counts only in `PROJECT_CONTEXT.md` §1 and `ROADMAP.md` §1; inventory in §10.x; README test distribution table.
@@ -154,7 +156,7 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 - Environment flags: none yet (mock mode is `ROADMAP.md` P1-02; when it lands, the commit requires the hermetic default).
 - Branch/PR policy: direct commits to `main` allowed while the portfolio is single-maintainer; feature branches for multi-commit work.
 - Message: Conventional Commits, English, no AI attribution (`[R-COMMIT]`); single quotes inside the message.
-- Blocking checks: `npm run docs:lint` green; `npm run typecheck` green; no `.only` and no `zz-*` file in `tests/`.
+- Blocking checks: `npm run docs:lint` green; `npm run typecheck` green; no `.only` and no `zz-*` file in `tests/`; no `@only` and no `zz-*` file in `features/` (`grep -rn "@only" features/`).
 
 ---
 
@@ -198,7 +200,7 @@ Use them when a new screen appears or an element must be identified without DevT
 ### 1.8 Repository, CI and publishing `[R-REPO]`
 - Push rejected with `refusing to allow an OAuth App to create or update workflow … without workflow scope` → the `gh` token lacks `workflow`; the operator runs `gh auth refresh -h github.com -s workflow` (interactive, never by the agent). (2026-12-10, commit 4107689)
 - `.gitattributes` (`* text=auto eol=lf`) keeps LF in the repository: the operator's Windows has `core.autocrlf=true` and CI runs on Linux. (2026-12-10)
-- CI = `.github/workflows/playwright.yml`: quality gates (typecheck, docs:lint, unit) → API job + UI matrix per browser; the setup project always installs Chromium. First green run: 48605376034. (2026-12-10)
+- CI = `.github/workflows/playwright.yml`: quality gates (typecheck, docs:lint, unit) → API job + BDD job (`bddgen`, then the 3 `bdd-*` projects, Chromium only) + UI matrix per browser; the setup project always installs Chromium. First green run: 48605376034. (2026-12-10)
 - After a push, follow the run with `gh run watch <id> --exit-status` and confirm the README badge (`shields.io` title `build: passing`). (2026-12-10)
 
 ### 2.3 Failure signatures (Grep the log/error)
@@ -250,4 +252,6 @@ Use them when a new screen appears or an element must be identified without DevT
 - `last-failure.log` gets a sanity warning when the DOM snapshot is missing or < 5 KB (blank/error page, not the real screen).
 - Secrets (`SAUCE_PASSWORD`, password input values) are masked in every artifact (`src/support/sanitize.ts`).
 - A new recurring signature goes into `RULES` in the classifier, into §2.3 above **and** into `tests/unit/failureClassifier.spec.ts` with the real message as fixture.
+- BDD failures go through the same pipeline (proved with a throwaway failing scenario: classified, trace, DOM, namespace); `File:` in `last-failure.log` names the generated `.features-gen/**.spec.js`, not the `.feature` line: find the step in the HTML report. (2026-12-10)
+- `createBdd()` refuses a test not extended from `playwright-bdd`'s `test`; `mergeTests(bddTest, v1Test)` satisfies it without touching the v1 fixtures. (2026-12-10)
 - `ELEMENT_NOT_FOUND` requires an element that never resolved ("element(s) not found", or "waiting for" without "locator resolved to"); an assertion on a resolved element is ASSERTION_MISMATCH. (2026-12-10, found by the first full regression)

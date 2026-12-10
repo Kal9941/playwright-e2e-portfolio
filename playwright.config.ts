@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { defineBddProject } from 'playwright-bdd';
 import { AUTH_STATE_FILE, env } from './src/config/env';
 import { resolveSessionLabel } from './src/support/session';
 
@@ -63,6 +64,43 @@ export default defineConfig({
     {
       name: 'api',
       testDir: './tests/api',
+      use: {
+        baseURL: env.API_URL,
+        extraHTTPHeaders: { Accept: 'application/json' },
+      },
+    },
+    // v2 BDD layer: `npx bddgen` turns features/ into tests under .features-gen/ (git-ignored).
+    // UI runs on Chromium only: cross-browser coverage stays with the v1 projects.
+    {
+      ...defineBddProject({
+        name: 'bdd-chromium',
+        features: 'features/ui/**/*.feature',
+        featuresRoot: 'features/ui',
+        steps: 'features/steps/ui/**/*.ts',
+        outputDir: '.features-gen/ui',
+      }),
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'], storageState: AUTH_STATE_FILE },
+    },
+    {
+      // Login scenarios must start logged out (the v1 login.spec opts out with test.use).
+      ...defineBddProject({
+        name: 'bdd-chromium-guest',
+        features: 'features/guest/**/*.feature',
+        featuresRoot: 'features/guest',
+        steps: 'features/steps/ui/**/*.ts',
+        outputDir: '.features-gen/guest',
+      }),
+      use: { ...devices['Desktop Chrome'], storageState: { cookies: [], origins: [] } },
+    },
+    {
+      ...defineBddProject({
+        name: 'bdd-api',
+        features: 'features/api/**/*.feature',
+        featuresRoot: 'features/api',
+        steps: 'features/steps/api/**/*.ts',
+        outputDir: '.features-gen/api',
+      }),
       use: {
         baseURL: env.API_URL,
         extraHTTPHeaders: { Accept: 'application/json' },

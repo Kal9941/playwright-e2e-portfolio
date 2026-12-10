@@ -46,6 +46,32 @@ jobs:
           path: reports/
           retention-days: 14
 
+  bdd:
+    name: BDD tests (Chromium + API)
+    needs: quality-gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium
+      # Generates .features-gen/ from features/; fails on a step without a definition.
+      - run: npx bddgen
+      - run: npx playwright test --project=bdd-chromium --project=bdd-chromium-guest --project=bdd-api
+      - name: Upload BDD report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-bdd
+          path: |
+            reports/
+            test-results/
+          retention-days: 14
+
   ui:
     name: UI tests · ${{ matrix.browser }}
     needs: quality-gates

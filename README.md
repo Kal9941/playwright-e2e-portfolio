@@ -45,10 +45,12 @@ graph TD
         CFG[playwright.config.ts] --> SETUP[setup project: login once]
         SETUP -->|storageState| UI[chromium / firefox / webkit]
         CFG --> API[api project: no browser]
+        FEAT[features/*.feature] -->|bddgen| BDD[bdd-chromium / bdd-chromium-guest / bdd-api]
     end
 
     subgraph "Test layer"
         SPEC[tests/ui · tests/api] --> FIX[fixtures: ui.ts / api.ts]
+        STEPS[BDD steps] -->|mergeTests| FIX
         FIX --> POM[Page Objects · HeaderComponent]
         FIX --> SOM[UsersApi Service Object]
         SOM --> ZOD[Zod strict contracts]
@@ -76,7 +78,11 @@ graph TD
 | `tests/ui/checkout.spec.ts` | full purchase, item total / 8% tax / total oracle, 3 required fields | 5 |
 | `tests/api/users.spec.ts` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
 | `tests/unit/failureClassifier.spec.ts` | failure classifier fed with real error messages (no browser) | 11 |
-| **Total** | **28 UI × 3 browsers + 7 API + 11 unit** | **46** |
+| `features/guest/login.feature` | BDD v2: login, required fields, 5 security payloads (no JS dialog may open) — Chromium | 10 |
+| `features/ui/cart.feature` | BDD v2: add/remove, badge, button state — Chromium | 5 |
+| `features/ui/checkout.feature` | BDD v2: purchase, empty-info error — Chromium | 2 |
+| `features/api/user_api.feature` | BDD v2: GET list, POST, PUT, DELETE with strict contracts | 4 |
+| **Total** | **28 UI × 3 browsers + 7 API + 11 unit + 21 BDD** | **67** |
 
 ### 🐞 App defects found by this suite
 
@@ -120,10 +126,11 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 
 | Command | What it does |
 | :--- | :--- |
-| `npm test` | full suite: setup + 3 browsers + API |
+| `npm test` | full suite: bddgen + setup + 3 browsers + API + unit + BDD |
 | `npm run test:chromium` | UI on Chromium only |
 | `npm run test:api` | API only |
 | `npm run test:unit` | framework unit tests (classifier) |
+| `npm run test:bdd` | generate tests from `features/` and run the BDD layer (Chromium + API) |
 | `npx playwright test tests/ui/cart.spec.ts --project=chromium --ui` | one spec in UI mode |
 | `npm run report` | open the HTML report |
 | `npm run typecheck` | TypeScript strict check |
@@ -135,7 +142,7 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 
 `.github/workflows/playwright.yml` runs on every push and pull request to `main` (and on demand):
 1. **Quality gates:** `typecheck` + `docs:lint` + classifier unit tests.
-2. **API job** and a **UI matrix** (Chromium, Firefox, WebKit) in parallel, each uploading its HTML/JUnit reports and failure artifacts.
+2. **API job**, **BDD job** (`bddgen` + the Gherkin layer on Chromium and API) and a **UI matrix** (Chromium, Firefox, WebKit) in parallel, each uploading its HTML/JUnit reports and failure artifacts.
 
 ---
 
@@ -153,7 +160,7 @@ Governed by the [Agents Context Framework](https://github.com/Kal9941/agents-con
 ## 🔮 Roadmap
 
 * [x] **v1.0 — Foundation:** POM + fixtures, 4 domains, strict API contracts, failure tooling, cross-browser CI.
-* [ ] **v2.0 — BDD & mocks:** `playwright-bdd` with the Cypress `.feature` files; hermetic `BaseMock` mode.
+* [ ] **v2.0 — BDD & mocks:** [x] `playwright-bdd` layer with the 21 Cypress scenarios (`features/`); [ ] hermetic mock mode (`USE_MOCKS`).
 * [ ] **v3.0 — Quality layers:** accessibility (axe), visual baselines, k6 performance.
 
 ---

@@ -15,5 +15,21 @@ export const PRODUCTS = {
 
 export type ProductSlug = keyof typeof PRODUCTS;
 
+/**
+ * Resolves the short name a Gherkin step uses ("backpack", "bike light") to its slug,
+ * by the end of the catalog name. Fails on zero or several matches, so a typo in a
+ * .feature never silently picks another product.
+ */
+export function productSlugByAlias(alias: string): ProductSlug {
+  const wanted = alias.trim().toLowerCase();
+  const matches = (Object.keys(PRODUCTS) as ProductSlug[]).filter((slug) =>
+    PRODUCTS[slug].name.toLowerCase().endsWith(wanted),
+  );
+  if (matches.length !== 1) {
+    throw new Error(`Product alias "${alias}" matched ${matches.length} products: ${matches.join(', ') || 'none'}`);
+  }
+  return matches[0]!;
+}
+
 /** SauceDemo applies a flat 8% tax on the item total. */
 export const TAX_RATE = 0.08;
