@@ -1,6 +1,6 @@
 {
   "name": "playwright-e2e-portfolio",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Playwright + TypeScript E2E and API automation portfolio (SauceDemo & JSONPlaceholder)",
   "private": true,
   "scripts": {

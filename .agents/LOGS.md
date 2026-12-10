@@ -15,6 +15,8 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-10 · P1-02 hermetic mock mode (v2.0, second block) · commit 1217aa2, run 48622453970 · 7/7 jobs green, incl. the new `api-mock` job (unreachable `API_URL`).
+  `UsersApi` over an `HttpClient` (real `request` or `MockUsersBackend`, `USE_MOCKS`, default false); mock rules from measurements, pinned by 9 unit tests; data via `npm run mocks:record`. v2.0 closed: releases `v1.0.0` (5824748) and `v2.0.0`.
 - 2026-12-10 · P1-03 BDD layer (v2.0, first block) · commit 63a2e16, run 48617597346 · 6/6 jobs green after a rerun (1st WebKit attempt hit a runner image without Ubuntu apt sources, `AGENTS.md` §1.8).
   21 `qa-cypress-portfolio` scenarios on `playwright-bdd` (`bdd-chromium`, `bdd-chromium-guest`, `bdd-api`), steps over the v1 fixtures via `mergeTests`; parity, not new coverage.
 - 2026-12-10 · P0-01 first green CI · commit 4107689, run 48605376034 · 5/5 jobs green (quality gates, API, UI chromium/firefox/webkit); repository public at Kal9941/playwright-e2e-portfolio.

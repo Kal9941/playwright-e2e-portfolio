@@ -1,4 +1,4 @@
-# 🎭 Playwright E2E & API Automation Portfolio (v1.0)
+# 🎭 Playwright E2E & API Automation Portfolio (v2.0)
 
 [![Playwright Tests Pipeline](https://img.shields.io/github/actions/workflow/status/Kal9941/playwright-e2e-portfolio/playwright.yml?branch=main&label=Playwright%20Tests%20Pipeline&logo=github&style=for-the-badge)](https://github.com/Kal9941/playwright-e2e-portfolio/actions/workflows/playwright.yml)
 ![Playwright](https://img.shields.io/badge/Playwright-v1.65-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
@@ -165,7 +165,7 @@ Governed by the [Agents Context Framework](https://github.com/Kal9941/agents-con
 ## 🔮 Roadmap
 
 * [x] **v1.0 — Foundation:** POM + fixtures, 4 domains, strict API contracts, failure tooling, cross-browser CI.
-* [ ] **v2.0 — BDD & mocks:** [x] `playwright-bdd` layer with the 21 Cypress scenarios (`features/`); [ ] hermetic mock mode (`USE_MOCKS`, in progress).
+* [x] **v2.0 — BDD & mocks:** `playwright-bdd` layer with the 21 Cypress scenarios (`features/`); hermetic API mock mode (`USE_MOCKS`) built from measured responses.
 * [ ] **v3.0 — Quality layers:** accessibility (axe), visual baselines, k6 performance.
 
 ---
