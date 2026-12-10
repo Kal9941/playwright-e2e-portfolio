@@ -201,6 +201,8 @@ Use them when a new screen appears or an element must be identified without DevT
 - Push rejected with `refusing to allow an OAuth App to create or update workflow … without workflow scope` → the `gh` token lacks `workflow`; the operator runs `gh auth refresh -h github.com -s workflow` (interactive, never by the agent). (2026-12-10, commit 4107689)
 - `.gitattributes` (`* text=auto eol=lf`) keeps LF in the repository: the operator's Windows has `core.autocrlf=true` and CI runs on Linux. (2026-12-10)
 - CI = `.github/workflows/playwright.yml`: quality gates (typecheck, docs:lint, unit) → API job + BDD job (`bddgen`, then the 3 `bdd-*` projects, Chromium only) + UI matrix per browser; the setup project always installs Chromium. First green run: 48605376034. (2026-12-10)
+- `playwright install --with-deps` fails with `Unable to locate package …` (code 100) and apt fetched only `packages.microsoft.com` → runner image without Ubuntu apt sources (ubuntu-26.04 20261207.23.1), not a test failure: compare the job's `Image:`/`Version:` with a green job. (2026-12-10, run 48617597346)
+- A push to `main` cancels the run still in progress for the previous commit (`cancel-in-progress`): wait for it to finish before pushing again. (2026-12-10, run 48614589215)
 - After a push, follow the run with `gh run watch <id> --exit-status` and confirm the README badge (`shields.io` title `build: passing`). (2026-12-10)
 
 ### 2.3 Failure signatures (Grep the log/error)
