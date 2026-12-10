@@ -1,0 +1,165 @@
+# 🎭 Playwright E2E & API Automation Portfolio (v1.0)
+
+[![Playwright Tests Pipeline](https://img.shields.io/github/actions/workflow/status/Kal9941/playwright-e2e-portfolio/playwright.yml?branch=main&label=Playwright%20Tests%20Pipeline&logo=github&style=for-the-badge)](https://github.com/Kal9941/playwright-e2e-portfolio/actions/workflows/playwright.yml)
+![Playwright](https://img.shields.io/badge/Playwright-v1.65-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Zod](https://img.shields.io/badge/Contracts-Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
+[![AI Governance](https://img.shields.io/badge/AI%20Governance-.agents%20Framework-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
+
+> Playwright + TypeScript counterpart of [qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio): the same SauceDemo and JSONPlaceholder scope, built with the engineering depth of [cypress-enterprise-suite](https://github.com/Kal9941/cypress-enterprise-suite) — failure classification, failure traces, strict API contracts and agent governance.
+
+---
+
+## ⚡ Executive Summary & Engineering ROI
+
+| Capability / Metric | Technical Implementation | Value Delivered |
+| :--- | :--- | :--- |
+| **Cross-browser coverage** | 28 UI tests × Chromium, Firefox, WebKit + 7 API + 11 unit tests = **102 executions** | One suite proves behavior on the three browser engines |
+| **Fast authenticated runs** | `setup` project logs in once → `storageState` reused by every UI project | No repeated login in cart/checkout specs; login itself stays fully tested |
+| **Contract stability** | **Zod `.strict()`** schemas on every `/users` response | Any field drift fails with the complete list of mismatches |
+| **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator in the error | A red test arrives with category, cause and next action — not just a stack trace |
+| **Independent oracles** | Expected prices, tax and totals computed from the catalog, in cents | Checkout math is verified, not copied from the screen |
+| **Flakiness discipline** | Two WebKit-only app races measured and handled: side menu (~7% → 151/151) and checkout field clearing (~1.5% → 201/201) | Intermittency handled at its cause, without retries or sleeps |
+| **Self-tested tooling** | 11 unit tests pin the failure classifier against real Playwright error messages | Diagnostics stay trustworthy as signatures are added |
+| **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Deterministic agent behavior, auditable decisions |
+
+---
+
+## 🔍 Curated Code Tour (Architecture Deep Dive)
+
+* **[src/fixtures/ui.ts](src/fixtures/ui.ts):** the single entry point of UI specs — injects Page Objects, the `inspector` and the auto fixture that records every failure.
+* **[src/support/failureTrace.ts](src/support/failureTrace.ts) + [domProbe.ts](src/support/domProbe.ts):** on failure, rebuilds each locator quoted in the error and reports whether it exists, Playwright's visible/enabled verdict, **why it is hidden** (`display`, `hidden`, `aria-hidden`, zero size, off-viewport), what covers it and which ancestor clips it.
+* **[src/support/failureClassifier.ts](src/support/failureClassifier.ts) + [failureArtifacts.ts](src/support/failureArtifacts.ts):** classifies into 9 root causes, refines "not found" vs "hidden" using the trace, masks secrets and writes per-session artifacts.
+* **[src/support/inspector.ts](src/support/inspector.ts):** discovery helpers to inspect an element, snapshot the DOM or one component — no DevTools, no forced failures.
+* **[src/api/schemas.ts](src/api/schemas.ts) + [src/support/contract.ts](src/support/contract.ts):** strict runtime contracts with a typed `assertContract`.
+* **[src/pages/HeaderComponent.ts](src/pages/HeaderComponent.ts):** shared header component, including the documented handling of SauceDemo's side-menu race.
+* **[tests/ui/checkout.spec.ts](tests/ui/checkout.spec.ts):** totals verified against an independent catalog oracle.
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+graph TD
+    subgraph "Execution"
+        CFG[playwright.config.ts] --> SETUP[setup project: login once]
+        SETUP -->|storageState| UI[chromium / firefox / webkit]
+        CFG --> API[api project: no browser]
+    end
+
+    subgraph "Test layer"
+        SPEC[tests/ui · tests/api] --> FIX[fixtures: ui.ts / api.ts]
+        FIX --> POM[Page Objects · HeaderComponent]
+        FIX --> SOM[UsersApi Service Object]
+        SOM --> ZOD[Zod strict contracts]
+        SPEC --> DATA[catalog oracle · Faker factories]
+    end
+
+    subgraph "Failure observability"
+        FIX --> DIAG[auto fixture: failureDiagnostics]
+        DIAG --> CLS[9-category classifier]
+        DIAG --> TRACE[failure trace: locator probes, network, console]
+        TRACE -->|refines| CLS
+        DIAG --> ART[reports/failures · reports/trace per SESSION_LABEL]
+    end
+```
+
+---
+
+## 🧪 Test Suite Distribution
+
+| Spec | Scope | Tests |
+| :--- | :--- | :---: |
+| `tests/ui/login.spec.ts` | valid/locked/invalid login, required fields, direct-access guard, 5 security payloads (no JS dialog may open) | 12 |
+| `tests/ui/inventory.spec.ts` | catalog vs oracle, 3 sort orders, logout with session invalidation | 5 |
+| `tests/ui/cart.spec.ts` | add/remove from both pages, badge, button state, persistence after reload | 6 |
+| `tests/ui/checkout.spec.ts` | full purchase, item total / 8% tax / total oracle, 3 required fields | 5 |
+| `tests/api/users.spec.ts` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
+| `tests/unit/failureClassifier.spec.ts` | failure classifier fed with real error messages (no browser) | 11 |
+| **Total** | **28 UI × 3 browsers + 7 API + 11 unit** | **46** |
+
+### 🐞 App defects found by this suite
+
+| Defect (SauceDemo, WebKit) | Evidence | Test-side handling |
+| :--- | :--- | :--- |
+| Side menu opened right after page load is hidden again by a late `hidden` attribute | `aria-hidden="false"` + `hidden="true"` on the same node; the library applies `hidden` 70–600 ms after load | `HeaderComponent.openMenu()` waits for the menu's settled state |
+| First checkout field filled right after arrival is cleared ~7 ms later | 3/80 in an isolated probe; the component has no reset code | `CheckoutInfoPage.fill()` confirms every value before submitting |
+
+---
+
+## 🩺 Failure Diagnostics
+
+Every failed test produces, under `reports/` (namespaced by `SESSION_LABEL`, so parallel sessions never collide):
+
+| Artifact | Content |
+| :--- | :--- |
+| `failures/<label>/last-failure.log` | category, cause, recommended action, test, URL and replay command |
+| `failures/<label>/failures.log` | consolidated run with a category summary on top |
+| `failures/<label>/last-failure-dom.html` | the real, sanitized DOM at the moment of failure |
+| `trace/last.json` | browser/window state, last 80 requests, app console errors and a probe of every locator in the error |
+
+Example (real case found while building this suite):
+
+```text
+[ELEMENT_NOT_ACTIONABLE] Element is in the DOM but hidden: getByTestId('logout-sidebar-link')
+  (zero size (0x0); display:none on div.bm-menu-wrap; hidden attribute on div.bm-menu-wrap)
+```
+
+---
+
+## ⚙️ Getting Started
+
+```bash
+git clone https://github.com/Kal9941/playwright-e2e-portfolio.git
+cd playwright-e2e-portfolio
+npm ci
+npx playwright install --with-deps
+```
+
+Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SAUCE_PASSWORD`.
+
+| Command | What it does |
+| :--- | :--- |
+| `npm test` | full suite: setup + 3 browsers + API |
+| `npm run test:chromium` | UI on Chromium only |
+| `npm run test:api` | API only |
+| `npm run test:unit` | framework unit tests (classifier) |
+| `npx playwright test tests/ui/cart.spec.ts --project=chromium --ui` | one spec in UI mode |
+| `npm run report` | open the HTML report |
+| `npm run typecheck` | TypeScript strict check |
+| `npm run docs:lint` | validate `.agents/` (hot/cold rules) |
+
+---
+
+## ⚙️ CI/CD Pipeline (GitHub Actions)
+
+`.github/workflows/playwright.yml` runs on every push and pull request to `main` (and on demand):
+1. **Quality gates:** `typecheck` + `docs:lint` + classifier unit tests.
+2. **API job** and a **UI matrix** (Chromium, Firefox, WebKit) in parallel, each uploading its HTML/JUnit reports and failure artifacts.
+
+---
+
+## 🤖 AI Agent Governance (`.agents/`)
+
+Governed by the [Agents Context Framework](https://github.com/Kal9941/agents-context-framework):
+* `AGENTS.md` — operating rules with stable anchors (`[R-*]`), including the core directives ported from `cypress-enterprise-suite`.
+* `PROJECT_CONTEXT.md` — architecture, measured contracts and the canonical test inventory.
+* `ROADMAP.md` — prioritized backlog (P0/P1/P2) and session coordination.
+* `HISTORICO.md` — write-only log of validations and deliveries.
+* `skills/` — `inicia-contexto-projeto`, `atualiza-context`, `pre-commit`.
+
+---
+
+## 🔮 Roadmap
+
+* [ ] **v1.0 — Foundation:** POM + fixtures, 4 domains, strict API contracts, failure tooling, cross-browser CI.
+* [ ] **v2.0 — BDD & mocks:** `playwright-bdd` with the Cypress `.feature` files; hermetic `BaseMock` mode.
+* [ ] **v3.0 — Quality layers:** accessibility (axe), visual baselines, k6 performance.
+
+---
+
+## 👤 Author
+
+**Klismam Monteiro** — QA Automation Engineer
+* **LinkedIn:** [klismam-monteiro](https://www.linkedin.com/in/klismam-monteiro-17bb37201)
+* **GitHub:** [@Kal9941](https://github.com/Kal9941)

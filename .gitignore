@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Playwright artifacts
+test-results/
+reports/
+blob-report/
+playwright/.cache/
+
+# Authenticated session state (contains session cookies)
+playwright/.auth/
+
+# Local environment
+.env
+
+# Editor
+.vscode/
+.idea/

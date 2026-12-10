@@ -1,0 +1,17 @@
+# HISTORICO.md — Validation and Delivery Changelog · playwright-e2e-portfolio
+
+> **Write-only:** never read at session start; look things up with `Grep` by issue, PR, test title or date. Writing rules in `AGENTS.md` §0.1 `[R-DOC]` and §6.2.
+> **Read triggers (`AGENTS.md` map):** (1) operator cites an issue/PR → Grep before acting; (2) `[F-CREATE]` step 1 → something removed on purpose is not recreated; (3) a test documented as validated is breaking → when and how it was validated; (4) question about what was done; (5) `atualiza-context` before writing → complete the existing entry, never duplicate it.
+
+## 1. Validations and increments
+> One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-10 (initial) · `checkout.spec › Checkout › *` [webkit] · no issue · first full regression: 1/92 red (first name cleared by the app); probe 3/80; after the re-fill loop in `CheckoutInfoPage.fill()`: 201/201 on WebKit. Classifier mislabel (ASSERTION as NOT_FOUND) fixed and pinned by `tests/unit/failureClassifier.spec.ts` (11 tests).
+- 2026-12-10 (initial) · `inventory.spec › Inventory › Should log out and return to the login page [webkit]` · no issue · ~7% intermittent failure traced to the SauceDemo side-menu race (`AGENTS.md` §4.1); after `HeaderComponent.openMenu()` waits for the settled state: 151/151 WebKit, 61/61 Chromium+Firefox.
+- 2026-12-10 (initial) · failure tooling (`failureTrace`, `failureArtifacts`, `inspector`, `refineWithTrace`) · no issue · validated with throwaway `zz-tool-check` specs (deleted): ELEMENT_NOT_FOUND, ELEMENT_NOT_ACTIONABLE, API_CONTRACT, API_STATUS classified correctly.
+- 2026-12-10 (initial) · all specs · no issue · first full run: 35 tests, 91 executions green except the WebKit logout intermittency above.
+
+## 2. Executive delivery log (newest first)
+> A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+
+## 3. Historical notes
+- 2026-12-10 · Project created as the Playwright counterpart of `qa-cypress-portfolio` (same SauceDemo + JSONPlaceholder scope).

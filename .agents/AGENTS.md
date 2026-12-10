@@ -1,0 +1,246 @@
+# AGENTS.md — Agent Operating Rules · playwright-e2e-portfolio
+
+> **Updated:** 2026-12-10 · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `HISTORICO.md`.
+> **How to read:** hot down to `<!-- fim-quente -->` (the `inicia-contexto-projeto` skill reads only that); the rest is cold, opened on demand via the **Reading map** below. Section numbers are kept on both sides.
+> **Framework:** [Agents Context Framework](https://github.com/Kal9941/agents-context-framework). File names, the `<!-- fim-quente -->` marker and skill names are ACF protocol tokens and stay verbatim. §0 is ported from `cypress-enterprise-suite`; anchor map in §0.2 (cold).
+
+## Reading map (on demand)
+> **Hot** = everything above `<!-- fim-quente -->`. **Cold** = sections below the marker, original numbering; open with `Grep '^### <n>'` → `Read` from that line to the next heading. The "Read when" column is the trigger: no trigger, no read.
+
+| Section (cold) | Answers | Read when |
+|---|---|---|
+| §0.2 Anchor map | which Cypress-suite rule each anchor ports, and which were left out | comparing with `cypress-enterprise-suite`; a rule seems missing |
+| §1.2.1 Diagnostic techniques | how to measure before assuming (trace, probes, repeat-each) | opening any investigation; `[F-FAIL]` |
+| §1.7 `[R-TOOLS]` | failure trace, inspector, snapshots and project scripts | before picking a selector on a new screen; reading any failure |
+| §2.3 Failure signatures | what each recurring message/symptom means | `[F-FAIL]`, with the failure log at hand |
+| §3.3 `[R-MOCK]` | network mocking lessons (`page.route`) | before writing or changing any mock |
+| §3.4 `[R-SCHEMA]` | contract rules per route | before touching `src/api/schemas.ts` or an API spec |
+| §3.5 `[R-SEL]` | selectors, documented exceptions, web-first waits | before picking a selector; "not found" / "not visible" errors |
+| §3.6 `[R-AFP]` | assertions that pass without proving anything | writing or reviewing an assertion |
+| §4.x `[R-UI]` | how SauceDemo really behaves, incl. measured app defects | the task touches that screen; before assuming behavior |
+| §5 `[R-ERR]` | failure categories, artifacts, reporters | reading a failure; changing reporter/runner config |
+| `PROJECT_CONTEXT.md` §6+ | business rules, contracts, inventory | see that file's map |
+| `ROADMAP.md` §5 | full body of each backlog item | picking an item from table §2 (`Grep "#### <ID>"`) |
+| `HISTORICO.md` (Grep by issue/PR/id) | what was validated, how, and what was removed on purpose | operator cites an issue/PR; `[F-CREATE]` step 1; a validated test breaks |
+
+---
+
+## 0. Core directives — always check `[R-CHECK]`
+Operating discipline checklist, not testing technique (that is §1–§5). Valid for **every** turn, not only when the operator asks.
+
+| When | Check |
+|---|---|
+| Planning the turn: 2+ tasks, none depending on another's result `[R-AGENTS]` | **Delegate each independent task to a subagent, all in the same message so they run in parallel**, instead of doing them in series. Rules: (1) only independent, non-trivial tasks — what the next action needs, or fits in 1–2 Grep/Read calls, stays in the main conversation; (2) self-contained briefing (goal, files, what was ruled out, narrow scope) — the subagent cannot see the chat; (3) a subagent never decides: `[R-DIAG]`, `[R-PLAN]`, `[R-ONLY]` bind it too, and two subagents never edit the same file; (4) its result is input, not truth: verify before stating it to the operator; (5) a run against a real target by a subagent counts in the same `[R-DIAG]` budget; (6) auditing several specs: **one subagent per spec**, all in one message. |
+| First action of every session `[R-START]` | **Every session starts by invoking the `inicia-contexto-projeto` skill**, before reading an issue, investigating or editing, even when the operator opens with a direct request. A session that started without it (direct request, resume, compacted context) invokes it in its 1st turn, before acting. |
+| Any mention of a skill (`atualiza-context`, `pre-commit`, `inicia-contexto-projeto`) `[R-SKILL-MANUAL]` | **Never suggest, offer or invoke a skill on your own** — not at the end of a turn, not as "next steps", not as "after your ok I run it": the operator runs skills manually. "validated"/"ok" only authorizes removing `.only` and syncing docs (`[R-ONLY]`, `[R-SYNC]`). Only exception: `[R-START]`. |
+| Answering about an issue `[R-ISSUE]` | First line `Issue <repo>#<n> —`, with the number **the operator stated in the chat**, never inferred from pasted text. No number stated → ask (`[R-ASK]`) before doing anything. |
+| Starting or validating a new story/issue `[R-ONLY]` | First step of the turn: `grep -rn "test\.only\|describe\.only" tests/` on **this session's** files. A `.only` the operator already validated → remove it now, before adding new ones; never wait for the operator to notice. |
+| Own `.only` without "validated" `[R-LOCK]` | Locks the session: do not write, change or run another test, even for a new issue. New issue → 1st action: `[R-ASK]` with each pending item ("validated" / "still pending"). Never assume validation. |
+| Before writing or mocking a new/changed test `[R-REAL]` | **Measure on the real target first** (SauceDemo / JSONPlaceholder, with the failure trace and inspector, §1.7) and only then decide what needs a mock. A mock is the exception for what the real target cannot produce deterministically, and it is **born from the measurement** (shape, fields, order), never from an assumption or the issue text. A mock that contradicts the real target is a test bug (`[R-CAUSE]`). |
+| An issue or request lists tests to write `[R-TRIAGE]` | No test is written before the `[F-TRIAGE]` triage (§2.6) is approved through `[R-ASK]`. |
+| Reading an issue or PR (link or number) `[R-READ]` | Read the body **and every comment** (`gh issue view <n> --json body,comments`, same for `gh pr view`) and the linked PRs: decisions and measurements live in the comments and change the contract. |
+| A throwaway diagnostic is needed `[R-SCRATCH]` | Write it as `tests/**/zz-<topic>.spec.ts` or a script in the session scratch folder, **outside the canonical suite**; delete it in the same turn; a `zz-*` file is never committed. |
+| Needing an operator decision (choice, plan approval, data only they have) `[R-ASK]` | **Always use the question tool (`AskUserQuestion`), never a loose question in the reply text.** 1–4 questions per call, every decision of the turn in the same call; 2–4 options each, recommended first with "(Recommended)"; `multiSelect` when choices do not exclude each other. Covers `[R-PLAN]`, the `[R-DIAG]` check-in, a missing issue number and any "may I proceed?". The tool's answer is the decision. |
+| Before coding | `[R-EVID]`: real trace/DOM/error first, never guess a selector or command; `[R-CRIT]`: assess the operator's technical suggestion before implementing it blindly. |
+| Creating/changing a test | `[R-NAME]` ("Should …"), `[R-POM]`, `[R-ONLY]` mandatory on every new test, with the delivery footer (§1.3) — never remove the `.only` without the operator's explicit "ok". |
+| A test needs a name, user or value `[R-POM]` | Use the shared modules (`src/config/env.ts`, `src/data/users.ts`, `products.ts`, `factories.ts`), never a hard-coded string in the spec body. |
+| A test would depend on specific data `[R-TIMELESS]` | **Block and rewrite**: no test is tied to a fixed record. Order: (1) **create** the data in the test (factories); (2) **discover** it at run time (catalog oracle, list endpoint); (3) prove the **relative rule**, never a boundary measured on one day; (4) no data available → `test.skip(true, '<reason>')`, never red and never a fallback id. Fixed ids only for what never changes (`999_999` as "not found"). |
+| Writing any comment (code, `.agents/`, commit) `[R-LANG]` | **English**, without exception (operator decision, 2026-12-10). |
+| Citing a test in a reply, report or doc `[R-TEST-ID]` | Always with its spec: `<spec> › <describe> › <title> [project]`, e.g. `cart.spec › Shopping cart › Should keep the cart after a page reload [webkit]`. Never the title alone. |
+| Writing a commit message or PR description `[R-COMMIT]` | Conventional Commits in English. **Never** an AI attribution (`Co-Authored-By: Claude …`, "Generated with Claude Code"), even if a tool or template suggests it. |
+| Running tests `[R-RUN]` | Isolate: one spec + `--project=chromium` + `-g "<title>"`. **Never the full suite or the 3 browsers without the operator's explicit request for a regression.** Flakiness hunt = `--repeat-each=N` on that one test, with `SESSION_LABEL=<topic>`. |
+| Fixing a failure | `[R-DIAG]`: same presumed cause 2× in a row or 3 fix attempts on the same test → stop and `[R-ASK]`, never insist alone; `[R-CAUSE]`: separate a product bug from a test bug before "fixing". |
+| Closing the turn (any test created/changed) | `[R-WHO]` proactive: cite each test (`[R-TEST-ID]`) without being asked; `[R-SYNC]` in the same turn: `PROJECT_CONTEXT.md` (§1, §10) + `ROADMAP.md` (§1, §4) + `README.md`; delivery footer (§1.3). |
+| Checking the backlog, or any turn that touches a `ROADMAP.md` item `[R-BACKLOG]` | Keep `ROADMAP.md` true to reality in the same turn: (1) a **done** item leaves §2 and §5 and becomes ≤ 3 lines in `HISTORICO.md` §2; (2) an **outdated** item is rewritten in place; (3) only what was verified (`gh`, code, `HISTORICO.md`) is written; (4) table §2 and body §5 change together. |
+| Touching `.env` or run flags | Never edit the operator's `.env` — overrides go on the command line (`BASE_URL=… npx playwright test`). |
+
+### 0.1 Maintaining this base `[R-DOC]`
+- **Single source of truth = `.agents/`.** Other agent files (`CLAUDE.md`, `.cursorrules`…) are not project policy; on conflict, `.agents/` wins.
+- **Hot × cold:** each file has the `<!-- fim-quente -->` marker. Above it, only what changes the next turn's action for any task; below it, lookup via map/Grep, numbering preserved. A new lesson goes **into the cold section of its topic**, never into the hot part.
+- New lesson = 1 line in the owning section (symptom → cause → rule), dated `YYYY-MM-DD`, with issue/PR. A superseded rule is rewritten in place; never stack "Update (date)".
+- **Short lines:** `npm run docs:lint` (`scripts/lint-agents.js`) fails on an over-long line, a hot part above its ceiling or a missing marker.
+- Generic tool names (Grep, Read, Bash, `node`), never IDE-specific ones.
+
+---
+
+## 1. Agent governance
+
+### 1.1 Conduct `[R-GOV]`
+| Anchor | Rule |
+|---|---|
+| `R-EVID` | Before coding: trace, real error, real code. Never guess. Missing input → `[R-ASK]`. |
+| `R-CRIT` | Critically assess every technical suggestion; if a more robust approach exists, present it before implementing. |
+| `R-PLAN` | Architecture changes only with explicit approval (`[R-ASK]`). Pre-authorized: syncing docs after a change (`[R-SYNC]`). |
+| `R-DELTA` | A fix is the smallest diff; refactoring is a separate proposal, never in the same diff as the fix. |
+| `R-CAUSE` | Separate product defects from test/environment defects; never force a green run. |
+| `R-INCR` | Discovered a behavior, contract or fragility → record it in `.agents/` in the same turn, `[R-DOC]` format. |
+| `R-WHO` | Every turn summary names what was created/changed (file, `[R-TEST-ID]`) without being asked. |
+
+### 1.2 Diagnostic budget `[R-DIAG]`
+| Trigger | Limit | Action when reached |
+|---|---|---|
+| Same presumed root cause | 2 attempts in a row | stop and escalate (`[R-ASK]`) |
+| Fix attempts on the same target | 3, even with new evidence | ask: continue, rescope or declare unfeasible |
+| Expensive investigation (repeat-each, several browsers) | state the estimate up front | proactive check-in when exceeded |
+| Reading/searching without a hypothesis | 5 to 8 calls per turn | stop, report the diagnosis and align |
+- Measurement techniques: **§1.2.1**, on demand. Evidence comes from the failure trace (§1.7) before any hypothesis.
+
+### 1.3 Execution and delivery footer `[R-RUN]`
+- Single test: `npx playwright test tests/ui/cart.spec.ts --project=chromium -g "<title>"`. API: `npx playwright test tests/api --project=api -g "<title>"`. Framework unit tests: `npm run test:unit`.
+- Visual debugging for the operator: `npx playwright test <spec> --project=chromium --ui` (or `--headed`).
+- **Delivery footer** (every turn that created/changed a test): (1) file, line and `[R-TEST-ID]` of each test; (2) `grep` result for `.only` in the touched files; (3) the command for the operator to watch it (`--ui`); (4) commit-style summary; (5) issues validated in the session.
+
+### 1.4 Multi-session `[R-MULTI]`
+- Single-operator repository: no locks. Artifacts are namespaced by `SESSION_LABEL` (§5), so two terminals never overwrite each other's `last-failure.*`. Before committing, read `ROADMAP.md` §4.
+
+### 1.5 Documentation sync `[R-SYNC]`
+- Created/changed/removed a test → same turn: `PROJECT_CONTEXT.md` §1 (counts) and §10 (inventory); `ROADMAP.md` §1; README test distribution table.
+- Backlog item delivered → leaves `ROADMAP.md` §2/§5 and becomes ≤ 3 lines in `HISTORICO.md` §2.
+- Change to a skill, fixture, reporter, the classifier or the failure tooling → README (architecture section) and §1.7/§5 here, same turn.
+
+---
+
+## 2. Canonical flows
+
+### 2.1 Create or change a test `[F-CREATE]`
+0. **Check the map** and open the cold sections of the topic before any step.
+1. **Does it exist?** Grep `PROJECT_CONTEXT.md` §10 and `HISTORICO.md` (removed on purpose is not recreated).
+2. **Measure on the real target** (`[R-REAL]`): `inspector.element()` / `inspector.snapshot()` (§1.7) instead of guessing selectors or texts.
+3. **Write** following §3: Page Object / Service Object first, then the spec through the fixtures, with `.only` (`[R-ONLY]`).
+4. **Validate** the single test (`[R-RUN]`) → `npm run typecheck` → docs `[R-SYNC]` → delivery footer (§1.3).
+
+### 2.2 Fix a failure `[F-FAIL]`
+0. Read the evidence **in this order**: `reports/failures/<label>/last-failure.log` → `reports/trace/last.json` (locator probes) → `last-failure-dom.html` → Playwright `trace.zip` (§5).
+1. Use the category already computed by the classifier (§5); first step per category in §2.3.
+2. Smallest fix `[R-DELTA]` → validate only the target (`--repeat-each` if it was intermittent) → report `[R-REPORT]`.
+
+### 2.4 Failure report to the operator `[R-REPORT]`
+Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) probable root cause (1 to 3 ranked hypotheses); (4) proposed action; (5) side effects. "It seems that…" is not allowed.
+
+### 2.6 Test triage `[F-TRIAGE]`
+1. List every test the issue/request asks for, one line each.
+2. Classify each: **automate (UI)** · **automate (API)** · **already covered** (Grep §10, cite `[R-TEST-ID]`) · **not reproducible** on the public target (say why) · **manual only**.
+3. Submit the table through `[R-ASK]` (`multiSelect` for the ones to automate). Write only what was approved.
+
+---
+
+## 3. Writing standards
+
+### 3.1 Structure `[R-POM]`
+- Locators and actions live only in `src/pages/*` (UI) and `src/api/*` (API). Specs never call `page.locator`/`page.getByTestId` directly.
+- Specs import `test`/`expect` only from `src/fixtures/ui.ts` or `src/fixtures/api.ts`, never from `@playwright/test`: the fixtures inject Page Objects, the inspector and the failure tooling.
+- Arrange-Act-Assert with a blank line between blocks; titles start with "Should" (`[R-NAME]`).
+- Authenticated specs reuse the `setup` project session; only `login.spec.ts` opts out (`test.use({ storageState: empty })`).
+
+---
+
+## 6. Project particulars for the skills `[R-SKILL]`
+> The skills in `.agents/skills/` are generic: what is specific to this repository lives here, and each skill reads its subsection before acting.
+
+### 6.1 `inicia-contexto-projeto`
+1. No session registration (single operator). Report the `SESSION_LABEL` in use if the operator set one.
+2. Besides the hot part of the 3 files, read `PROJECT_CONTEXT.md` §10.0 (index, marked `[QUENTE]`).
+3. In the report: measured state (`git status`, `grep -rn "\.only(\|\.skip(\|\.fixme(" tests/`), leftover `zz-*` files, P0/P1 titles from `ROADMAP.md` §2 only.
+
+### 6.2 `atualiza-context`
+- Counts only in `PROJECT_CONTEXT.md` §1 and `ROADMAP.md` §1; inventory in §10.x; README test distribution table.
+- Validation → `HISTORICO.md` §1 (1 line). Delivery → `HISTORICO.md` §2 (≤ 3 lines).
+- Residue: `tests/**/zz-*.spec.ts`, `reports/snapshots/`, stray `*.log`.
+- Before closing: `npm run typecheck`; `npm run docs:lint`.
+
+### 6.3 `pre-commit`
+- Environment flags: none yet (mock mode is `ROADMAP.md` P1-02; when it lands, the commit requires the hermetic default).
+- Branch/PR policy: direct commits to `main` allowed while the portfolio is single-maintainer; feature branches for multi-commit work.
+- Message: Conventional Commits, English, no AI attribution (`[R-COMMIT]`); single quotes inside the message.
+- Blocking checks: `npm run docs:lint` green; `npm run typecheck` green; no `.only` and no `zz-*` file in `tests/`.
+
+---
+
+<!-- fim-quente -->
+
+# On-demand sections (cold) — open via the map; original numbering preserved
+
+### 0.2 Anchor map to `cypress-enterprise-suite` §0
+| Here | Cypress suite | Note |
+|---|---|---|
+| `R-AGENTS` | `R-AGENTES` | statusline item dropped (machine-specific) |
+| `R-START` | `R-INICIO` | lock monitor dropped (no locks here) |
+| `R-SKILL-MANUAL`, `R-ISSUE`, `R-ONLY`, `R-REAL`, `R-RUN`, `R-DIAG`, `R-BACKLOG`, `R-COMMIT` | same names | `R-ISSUE` tab auto-rename hook not ported |
+| `R-LOCK` · `R-TRIAGE` · `R-READ` · `R-ASK` · `R-TIMELESS` · `R-TEST-ID` · `R-LANG` | `R-TRAVA` · `R-TRIAGEM` · `R-LEITURA` · `R-PERGUNTA` · `R-ATEMPORAL` · `R-TESTE-ID` · `R-COMENT` | `R-LANG` is English here by operator decision |
+| `R-SCRATCH` | `R-LOCK-ZZ` | kept the `zz-*` scratch idea; no lock to wait for |
+| — | `R-MULTI` locks, `R-MONITOR`, `sessions.json` | not applicable: single operator |
+| — | `R-FRONT`, `R-BACKEND` | not applicable: no own backend/frontend repositories |
+| — | `R-ENVCHECK` | not applicable until the mock mode exists (`ROADMAP.md` P1-02) |
+| — | `R-BANCO` | not applicable: no database |
+
+### 1.2.1 Measurement and diagnostic techniques `[R-DIAG]` (cold)
+- Read `reports/trace/last.json` → `locatorsInError[].samples[].hiddenReasons` before any hypothesis about a hidden/missing element. (2026-12-10)
+- Intermittent failure: `SESSION_LABEL=<topic> npx playwright test <spec> --project=<p> -g "<title>" --repeat-each=100 --workers=8`; each repetition gets its own entry (`-x<n>` in the file name). (2026-12-10)
+- Timing of an app-side state (e.g. when a library applies an attribute): a throwaway script in the scratch folder with `page.waitForFunction`, sampled 10× per browser (`[R-SCRATCH]`). (2026-12-10)
+
+### 1.7 Inspection and diagnostic tools `[R-TOOLS]`
+Use them when a new screen appears or an element must be identified without DevTools and without forcing artificial failures.
+| Tool | Use |
+|---|---|
+| `inspector.element(locator, 'label')` (UI fixture) | console table + `inspect-<label>.json` attachment: data-test, role, aria-*, real size, display/visibility/opacity, pointer-events, `hiddenReasons`, `coveredBy`, `clippedBy`, and Playwright's visible/enabled/editable verdicts |
+| `inspector.snapshot('id')` | full sanitized document in `reports/snapshots/snapshot_<ts>_<id>.html` |
+| `inspector.html(locator, 'id')` | outerHTML of one component in `reports/snapshots/element_<ts>_<id>.html` |
+| `reports/trace/last.json` (`src/support/failureTrace.ts`) | written on every UI failure: browser and version, window focus, `prefers-reduced-motion`, last 80 requests, app console errors, page errors and, **for each locator quoted in the error**, count, Playwright verdicts and the DOM probe. One copy per test in `reports/trace/<SESSION_LABEL>/` |
+| `reports/failures/<SESSION_LABEL>/` | `last-failure.log/.json`, `last-failure-dom.html`, `entries/`, and `failures.log/.json` consolidated by `globalTeardown` |
+| `npx playwright show-trace <trace.zip>` | step-by-step replay; the path is printed in every failure record |
+| `npx playwright codegen https://www.saucedemo.com` | discover `data-test` values interactively |
+| `npm run docs:lint` | validate `.agents/` against the ACF hot/cold rules |
+- `inspector.*` calls are diagnostic: never left in a committed spec. (2026-12-10)
+- Locator parsing from errors covers getByTestId/Text/Label/Placeholder/Role, `locator`, `first`/`last`/`nth`; a text argument containing parentheses is not parsed (probe it with the inspector instead). (2026-12-10)
+
+### 2.3 Failure signatures (Grep the log/error)
+| Symptom | Probable cause |
+|---|---|
+| `ELEMENT_NOT_ACTIONABLE … hidden attribute on div.bm-menu-wrap` + `aria-hidden=false but display:none` | side-menu race of SauceDemo (§4.1); `HeaderComponent.openMenu()` must wait for the settled state |
+| `ASSERTION_MISMATCH` `Received: "Error: First Name is required"` on a test that filled it (WebKit) | checkout first-field clear race (§4.1); `CheckoutInfoPage.fill()` must keep its re-fill loop |
+| `ELEMENT_NOT_FOUND` on every authenticated spec | `setup` project failed or `playwright/.auth/` is stale (cookie lasts 10 min): rerun setup |
+| `Epic sadface: You can only access ... when you are logged in` | spec ran without the shared `storageState` |
+| `Contract violation [GET /users]` with an unknown key | JSONPlaceholder added a field; schemas are `.strict()` on purpose |
+| `TIMEOUT` with no locator in the trace | an action without its own timeout; `actionTimeout` (10 s) must stay below the test timeout (30 s) |
+
+### 3.3 Network mocking `[R-MOCK]`
+| Rule | Why / symptom |
+|---|---|
+| No mocks yet: UI and API hit the real public targets | planned as a Strategy-pattern `BaseMock` (`ROADMAP.md` P1-02), born from real measurements (`[R-REAL]`) |
+
+### 3.4 Contract rules per route `[R-SCHEMA]`
+| Route / context | Required — pitfall |
+|---|---|
+| All `/users` schemas | `.strict()`: an extra field is a contract violation, not noise |
+| `POST /users` | echoes the payload + new `id`; nothing is persisted (fake API) |
+| `PATCH /users/:id` | returns the full user merged with the patch |
+
+### 3.5 Selectors and synchronization `[R-SEL]`
+- Hierarchy: (1) `getByTestId` (`data-test`, set as `testIdAttribute`); (2) `getByRole` with accessible name when no `data-test` exists; (3) nothing else. CSS chains and XPath are forbidden.
+- Documented exception: `.bm-menu-wrap` (third-party menu container, no data-test or role), used only to wait for the menu's settled state in `HeaderComponent`. (2026-12-10)
+- Web-first assertions only; `page.waitForTimeout` is forbidden in specs and Page Objects.
+
+### 3.6 Anti-false-positive `[R-AFP]`
+- No assertion only inside an `if`; no bare `toBeVisible()` when the content matters — assert text/count/value.
+- Negative paths are asserted explicitly (`toBeHidden`, `not.toHaveURL`), never inferred from the absence of an error.
+- Security payloads also assert that no JavaScript dialog opened.
+
+## 4. System heuristics `[R-UI]`
+### 4.1 SauceDemo
+- Session = cookie `session-username`; cart = `localStorage['cart-contents']`. Both are captured by `storageState`. (2026-12-10)
+- Every SauceDemo user shares the same password; `locked_out_user` is rejected at login with a dedicated message. (2026-12-10)
+- Checkout tax is a flat 8% of the item total, rounded to cents. (2026-12-10)
+- **App defect (measured):** after page load, react-burger-menu applies `hidden` to the closed menu 70–600 ms later; a click inside that window opens the menu (`aria-hidden="false"`) and the late `hidden` hides it → Logout never shows. Hit ~7% of runs on WebKit, rarely elsewhere. Test-side handling: wait for `.bm-menu-wrap[hidden]` before clicking (151/151 on WebKit after the change). (2026-12-10)
+- **App defect (measured, cause unconfirmed):** on checkout step one, WebKit clears the first field filled right after arrival ~7 ms later (3/80 in a probe; the component holds plain `useState('')`, no reset code → likely a remount). Instrumenting the page hides the race. Test-side handling: `CheckoutInfoPage.fill()` re-fills until the form holds every value (201/201 on WebKit). Root cause: `ROADMAP.md` P2-04. (2026-12-10)
+- The `session-username` cookie expires 10 minutes after login: a `storageState` older than that (e.g. reused by a throwaway script) lands on the login page. Regenerate with `npx playwright test --project=setup`. (2026-12-10)
+
+## 5. Reports, runner and diagnostics `[R-ERR]`
+- Reporters: `list` locally / `github` on CI, HTML in `reports/html`, JUnit in `reports/junit/results.xml`. `actionTimeout` 10 s and `navigationTimeout` 15 s stay below the 30 s test timeout so a stuck action names its locator.
+- Classifier (`src/support/failureClassifier.ts`, 9 categories + UNCLASSIFIED): API_CONTRACT, API_STATUS, STRICT_MODE_VIOLATION, ELEMENT_NOT_FOUND, ELEMENT_NOT_ACTIONABLE, ASSERTION_MISMATCH, NAVIGATION_NETWORK, BROWSER_CLOSED, TIMEOUT.
+- **Trace refinement** (`refineWithTrace`): a locator timeout is ELEMENT_NOT_FOUND only if the element is absent; if the trace shows it in the DOM but hidden, it becomes ELEMENT_NOT_ACTIONABLE with the measured reasons in the title.
+- Artifacts (auto fixture, UI and API): annotation `failure-category` in the HTML report + attachments `failure-diagnosis.json`, `failure-trace.json`, `dom-snapshot.html`; files under `reports/failures/<SESSION_LABEL>/` and `reports/trace/<SESSION_LABEL>/`. `globalSetup` cleans only this session's namespace, so a green run leaves no residue.
+- `last-failure.log` gets a sanity warning when the DOM snapshot is missing or < 5 KB (blank/error page, not the real screen).
+- Secrets (`SAUCE_PASSWORD`, password input values) are masked in every artifact (`src/support/sanitize.ts`).
+- A new recurring signature goes into `RULES` in the classifier, into §2.3 above **and** into `tests/unit/failureClassifier.spec.ts` with the real message as fixture.
+- `ELEMENT_NOT_FOUND` requires an element that never resolved ("element(s) not found", or "waiting for" without "locator resolved to"); an assertion on a resolved element is ASSERTION_MISMATCH. (2026-12-10, found by the first full regression)
