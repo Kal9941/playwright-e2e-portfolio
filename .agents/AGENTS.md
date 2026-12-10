@@ -13,6 +13,7 @@
 | §0.2 Anchor map | which Cypress-suite rule each anchor ports, and which were left out | comparing with `cypress-enterprise-suite`; a rule seems missing |
 | §1.2.1 Diagnostic techniques | how to measure before assuming (trace, probes, repeat-each) | opening any investigation; `[F-FAIL]` |
 | §1.7 `[R-TOOLS]` | failure trace, inspector, snapshots and project scripts | before picking a selector on a new screen; reading any failure |
+| §1.8 `[R-REPO]` | GitHub publishing, CI layout and git pitfalls of this machine | before a push, a new workflow file or a CI change; a push is rejected |
 | §2.3 Failure signatures | what each recurring message/symptom means | `[F-FAIL]`, with the failure log at hand |
 | §3.3 `[R-MOCK]` | network mocking lessons (`page.route`) | before writing or changing any mock |
 | §3.4 `[R-SCHEMA]` | contract rules per route | before touching `src/api/schemas.ts` or an API spec |
@@ -193,6 +194,12 @@ Use them when a new screen appears or an element must be identified without DevT
 | `npm run docs:lint` | validate `.agents/` against the ACF hot/cold rules |
 - `inspector.*` calls are diagnostic: never left in a committed spec. (2026-12-10)
 - Locator parsing from errors covers getByTestId/Text/Label/Placeholder/Role, `locator`, `first`/`last`/`nth`; a text argument containing parentheses is not parsed (probe it with the inspector instead). (2026-12-10)
+
+### 1.8 Repository, CI and publishing `[R-REPO]`
+- Push rejected with `refusing to allow an OAuth App to create or update workflow … without workflow scope` → the `gh` token lacks `workflow`; the operator runs `gh auth refresh -h github.com -s workflow` (interactive, never by the agent). (2026-12-10, commit 4107689)
+- `.gitattributes` (`* text=auto eol=lf`) keeps LF in the repository: the operator's Windows has `core.autocrlf=true` and CI runs on Linux. (2026-12-10)
+- CI = `.github/workflows/playwright.yml`: quality gates (typecheck, docs:lint, unit) → API job + UI matrix per browser; the setup project always installs Chromium. First green run: 48605376034. (2026-12-10)
+- After a push, follow the run with `gh run watch <id> --exit-status` and confirm the README badge (`shields.io` title `build: passing`). (2026-12-10)
 
 ### 2.3 Failure signatures (Grep the log/error)
 | Symptom | Probable cause |
