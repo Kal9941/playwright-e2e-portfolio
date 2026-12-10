@@ -3,9 +3,9 @@
 > **Updated:** 2026-12-10 · **How to read:** hot down to `<!-- fim-quente -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **67 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · API 7 · unit 11 · BDD 21 (same source as `PROJECT_CONTEXT.md` §1); 123 executions across 3 browsers + API + unit + BDD.
+- **76 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · API 7 · unit 20 · BDD 21 (same source as `PROJECT_CONTEXT.md` §1); 132 executions across 3 browsers + API + unit + BDD (+11 in mock mode on CI).
 - Active exceptions (`.only`/`@only`, `.skip`, `.fixme`, intentionally red): none.
-- Version: **v1.0** delivered and green on CI (run 48605376034); v2.0 in progress: BDD layer (P1-03) delivered and green on CI (run 48617597346); P1-02 (mocks) next.
+- Version: **v1.0** delivered and green on CI (run 48605376034); v2.0 in progress: BDD layer (P1-03) delivered (run 48617597346); P1-02 (mocks) validated locally, pending its first green CI run.
 
 ---
 

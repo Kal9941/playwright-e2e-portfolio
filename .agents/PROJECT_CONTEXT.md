@@ -27,11 +27,12 @@ Playwright + TypeScript counterpart of `qa-cypress-portfolio`: Web E2E on [Sauce
 | `tests/ui/checkout.spec.ts` | 5 | purchase, totals oracle, 3 required fields | |
 | `tests/api/users.spec.ts` | 7 | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | |
 | `tests/unit/failureClassifier.spec.ts` | 11 | failure classifier fed with real error messages | framework self-test, no browser |
+| `tests/unit/mockUsersBackend.spec.ts` | 9 | mock backend pinned to the measured API behavior | framework self-test, no network |
 | `features/guest/login.feature` | 10 | BDD v2: login, required fields, 5 security payloads | `bdd-chromium-guest` (no session) |
 | `features/ui/cart.feature` | 5 | BDD v2: add/remove, badge, button state | `bdd-chromium` only |
 | `features/ui/checkout.feature` | 2 | BDD v2: purchase, empty-info error | `bdd-chromium` only |
 | `features/api/user_api.feature` | 4 | BDD v2: GET list, POST, PUT, DELETE with strict contracts | `bdd-api` |
-| **Total** | **67** | 28 UI × 3 browsers + 7 API + 11 unit + 21 BDD = **123 executions** (+1 setup) | |
+| **Total** | **76** | 28 UI × 3 browsers + 7 API + 20 unit + 21 BDD = **132 executions** (+1 setup; CI reruns the 11 API/BDD-API tests in mock mode) | |
 
 Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -50,9 +51,11 @@ Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: 
 .agents/                 ACF governance (this folder) + skills/
 .github/workflows/       playwright.yml
 scripts/lint-agents.js   docs:lint for .agents/
+scripts/record-api-mocks.mts  mocks:record (real GET /users → src/api/mocks/users.json)
 src/config/env.ts        validated environment (Zod) + auth state path
 src/pages/               Page Objects (BasePage, HeaderComponent, Login, Inventory, Cart, Checkout*)
-src/api/                 UsersApi (Service Object) + Zod schemas
+src/api/                 UsersApi (Service Object) over an HttpClient (http.ts) + Zod schemas
+src/api/mocks/           MockUsersBackend + users.json (recorded), used when USE_MOCKS=true
 src/data/                users, product catalog oracle, Faker factories
 src/fixtures/            ui.ts / api.ts — the only test entry points
 src/support/             classifier, failure trace, artifacts, inspector, DOM probe, sanitize, session, money, contract
@@ -68,6 +71,7 @@ reports/  test-results/  generated (git-ignored)
 
 ## 4. Environment variables and configuration
 - `BASE_URL` (default `https://www.saucedemo.com`), `API_URL` (default `https://jsonplaceholder.typicode.com`), `SAUCE_PASSWORD` (default `secret_sauce`) — validated at startup by `src/config/env.ts`.
+- `USE_MOCKS` — `false` (default): API layer hits JSONPlaceholder; `true`: hermetic in-memory backend (`AGENTS.md` [R-MOCK]). UI is always real.
 - `SESSION_LABEL` — optional; namespaces `reports/failures/` and `reports/trace/` (default `session-pid-<pid>`).
 - `CI` — enables `forbidOnly`, 2 retries, 2 workers and the `github` reporter.
 - Timeouts: test 30 s · action 10 s · navigation 15 s · expect 5 s.
@@ -77,6 +81,7 @@ reports/  test-results/  generated (git-ignored)
 ## 5. Architecture
 - **Projects:** `setup` logs in once and saves `playwright/.auth/standard_user.json`; `chromium`/`firefox`/`webkit` depend on it and start authenticated; `api` runs without a browser.
 - **Fixtures as the only entry point:** Page Objects, `usersApi`, `inspector` and the auto fixture `failureDiagnostics` are injected; specs never build them.
+- **API transport (Strategy):** `UsersApi` takes an `HttpClient`; the API fixture injects Playwright's `request` or `MockUsersBackend` by `USE_MOCKS` and annotates the test with `api-mode`.
 - **Failure pipeline:** classifier (9 categories) → trace refinement → artifacts per session (`AGENTS.md` §5).
 - **Oracles:** expected values come from `src/data/products.ts` (catalog, prices, tax rate), never from the screen under test.
 
@@ -100,11 +105,11 @@ reports/  test-results/  generated (git-ignored)
 | `[ROUTE]` | Contract | Origin |
 |---|---|---|
 | `GET /users` | 200, array of 10 users, unique ids, `UserSchema` strict | measured 2026-12-10 |
-| `GET /users/:id` | 200 `UserSchema`; unknown id → 404 `{}` | measured 2026-12-10 |
-| `POST /users` | 201, echoes payload + `id` (11), not persisted | measured 2026-12-10 |
-| `PUT /users/:id` | 200, payload + same `id` | measured 2026-12-10 |
-| `PATCH /users/:id` | 200, full user merged with the patch | measured 2026-12-10 |
-| `DELETE /users/:id` | 200 `{}` | measured 2026-12-10 |
+| `GET /users/:id` | 200 `UserSchema`; unknown **or non-numeric** id → 404 `{}` | measured 2026-12-10 |
+| `POST /users` | 201, echoes payload + `id` (11 = list length + 1, **always**: an `id` in the payload is overwritten; `{}` → `{"id":11}`), not persisted | measured 2026-12-10 |
+| `PUT /users/:id` | 200, payload + same `id`; unknown id → 404 `{}` | measured 2026-12-10 |
+| `PATCH /users/:id` | 200, full user merged with the patch; **quirk:** unknown id → 200 with only the patch echoed | measured 2026-12-10 |
+| `DELETE /users/:id` | 200 `{}`, **even for an unknown id** | measured 2026-12-10 |
 
 ## 9. Cross-browser behavior
 - WebKit clicks reach the side-menu race window more often (~7% vs rare on Chromium/Firefox); see `AGENTS.md` §4.1. (2026-12-10)
@@ -122,6 +127,7 @@ reports/  test-results/  generated (git-ignored)
 | `tests/ui/checkout.spec.ts` | 5 | checkout | `/checkout-step-one.html` → `/checkout-complete.html` |
 | `tests/api/users.spec.ts` | 7 | REST `/users` | JSONPlaceholder |
 | `tests/unit/failureClassifier.spec.ts` | 11 | framework self-test | — |
+| `tests/unit/mockUsersBackend.spec.ts` | 9 | framework self-test (mock mode) | `/users` (in memory) |
 | `tests/setup/auth.setup.ts` | 1 (setup) | session bootstrap | `/` |
 | `features/guest/login.feature` | 10 | BDD authentication & security | `/`, `/inventory.html` |
 | `features/ui/cart.feature` | 5 | BDD cart | `/inventory.html`, `/cart.html` |
@@ -203,3 +209,16 @@ reports/  test-results/  generated (git-ignored)
 | 19 | `api/user_api.feature` (11) | Should create a new user successfully (POST) | 201 + contract + full echo | idem |
 | 20 | `api/user_api.feature` (16) | Should update user information successfully (PUT) | 200 + contract + full echo with id | idem |
 | 21 | `api/user_api.feature` (21) | Should delete a user successfully (DELETE) | 200 + body `{}` | idem |
+
+### 10.8 `tests/unit/mockUsersBackend.spec.ts`
+| # | L: | Title | Validates |
+|---|---|---|---|
+| 1 | 15 | Should keep the recorded fixture valid against the strict list contract | 200, content-type, strict list, unique ids |
+| 2 | 24 | Should answer a known id and 404 {} for unknown or non-numeric ids (GET) | measured 404 rule |
+| 3 | 36 | Should echo the payload with the next id and overwrite a payload id (POST) | id = length + 1, payload id ignored |
+| 4 | 47 | Should replace a known user and answer 404 {} for an unknown id (PUT) | |
+| 5 | 59 | Should merge the patch and echo only the patch for an unknown id (PATCH) | quirk reproduced |
+| 6 | 71 | Should answer 200 {} for any id, known or not (DELETE) | quirk reproduced |
+| 7 | 79 | Should not persist anything between requests | stateless like the real API |
+| 8 | 88 | Should return a fresh copy on every read | no cross-test leak |
+| 9 | 96 | Should fail loudly on a request it does not mock | no invented answers |

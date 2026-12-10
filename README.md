@@ -53,6 +53,8 @@ graph TD
         STEPS[BDD steps] -->|mergeTests| FIX
         FIX --> POM[Page Objects · HeaderComponent]
         FIX --> SOM[UsersApi Service Object]
+        SOM -->|USE_MOCKS=false| REAL[JSONPlaceholder]
+        SOM -->|USE_MOCKS=true| MOCK[MockUsersBackend: recorded fixture]
         SOM --> ZOD[Zod strict contracts]
         SPEC --> DATA[catalog oracle · Faker factories]
     end
@@ -78,11 +80,12 @@ graph TD
 | `tests/ui/checkout.spec.ts` | full purchase, item total / 8% tax / total oracle, 3 required fields | 5 |
 | `tests/api/users.spec.ts` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
 | `tests/unit/failureClassifier.spec.ts` | failure classifier fed with real error messages (no browser) | 11 |
+| `tests/unit/mockUsersBackend.spec.ts` | mock backend pinned to the measured API behavior, quirks included (no network) | 9 |
 | `features/guest/login.feature` | BDD v2: login, required fields, 5 security payloads (no JS dialog may open) — Chromium | 10 |
 | `features/ui/cart.feature` | BDD v2: add/remove, badge, button state — Chromium | 5 |
 | `features/ui/checkout.feature` | BDD v2: purchase, empty-info error — Chromium | 2 |
 | `features/api/user_api.feature` | BDD v2: GET list, POST, PUT, DELETE with strict contracts | 4 |
-| **Total** | **28 UI × 3 browsers + 7 API + 11 unit + 21 BDD** | **67** |
+| **Total** | **28 UI × 3 browsers + 7 API + 20 unit + 21 BDD** | **76** |
 
 ### 🐞 App defects found by this suite
 
@@ -128,7 +131,9 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 | :--- | :--- |
 | `npm test` | full suite: bddgen + setup + 3 browsers + API + unit + BDD |
 | `npm run test:chromium` | UI on Chromium only |
-| `npm run test:api` | API only |
+| `npm run test:api` | API only (real JSONPlaceholder) |
+| `USE_MOCKS=true npm run test:api` | API against the hermetic mock backend (PowerShell: `$env:USE_MOCKS='true'; npm run test:api`) |
+| `npm run mocks:record` | refresh the mock fixture from the real API (strict contract checked first) |
 | `npm run test:unit` | framework unit tests (classifier) |
 | `npm run test:bdd` | generate tests from `features/` and run the BDD layer (Chromium + API) |
 | `npx playwright test tests/ui/cart.spec.ts --project=chromium --ui` | one spec in UI mode |
@@ -142,7 +147,7 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 
 `.github/workflows/playwright.yml` runs on every push and pull request to `main` (and on demand):
 1. **Quality gates:** `typecheck` + `docs:lint` + classifier unit tests.
-2. **API job**, **BDD job** (`bddgen` + the Gherkin layer on Chromium and API) and a **UI matrix** (Chromium, Firefox, WebKit) in parallel, each uploading its HTML/JUnit reports and failure artifacts.
+2. **API job** (real), **API mock job** (`USE_MOCKS=true` with an unreachable `API_URL`, so nothing can leak to the network), **BDD job** (`bddgen` + the Gherkin layer on Chromium and API) and a **UI matrix** (Chromium, Firefox, WebKit) in parallel, each uploading its HTML/JUnit reports and failure artifacts.
 
 ---
 
@@ -160,7 +165,7 @@ Governed by the [Agents Context Framework](https://github.com/Kal9941/agents-con
 ## 🔮 Roadmap
 
 * [x] **v1.0 — Foundation:** POM + fixtures, 4 domains, strict API contracts, failure tooling, cross-browser CI.
-* [ ] **v2.0 — BDD & mocks:** [x] `playwright-bdd` layer with the 21 Cypress scenarios (`features/`); [ ] hermetic mock mode (`USE_MOCKS`).
+* [ ] **v2.0 — BDD & mocks:** [x] `playwright-bdd` layer with the 21 Cypress scenarios (`features/`); [ ] hermetic mock mode (`USE_MOCKS`, in progress).
 * [ ] **v3.0 — Quality layers:** accessibility (axe), visual baselines, k6 performance.
 
 ---

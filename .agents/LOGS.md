@@ -5,6 +5,7 @@
 
 ## 1. Validations and increments
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-10 (p1-02) · `mockUsersBackend.spec › Mock users backend › *` [unit] (9) · P1-02 · validated by the operator; API + BDD-API 11/11 in mock mode with an unreachable `API_URL` and 11/11 in real mode; inverse proof: real mode on that URL fails with ECONNREFUSED.
 - 2026-12-10 (bdd-f4) · `features/**` (21 scenarios) [bdd-chromium, bdd-chromium-guest, bdd-api] · P1-03 · 19 ported scenarios validated by the operator; whole BDD layer green with `CI=1` (forbidOnly, retries): 22/22 incl. setup, no flaky.
 - 2026-12-10 (bdd-f1) · `cart.feature › … › Should add an item to the cart and display it in the cart page [bdd-chromium]`, `user_api.feature › … › Should fetch list of users successfully (GET) [bdd-api]` · P1-03 · BDD pilots green, validated by the operator; failure pipeline proved on BDD with a throwaway `zz-pipeline` scenario (deleted).
 - 2026-12-10 (initial) · `checkout.spec › Checkout › *` [webkit] · no issue · first full regression: 1/92 red (first name cleared by the app); probe 3/80; after the re-fill loop in `CheckoutInfoPage.fill()`: 201/201 on WebKit. Classifier mislabel (ASSERTION as NOT_FOUND) fixed and pinned by `tests/unit/failureClassifier.spec.ts` (11 tests).

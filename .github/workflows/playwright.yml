@@ -46,6 +46,32 @@ jobs:
           path: reports/
           retention-days: 14
 
+  api-mock:
+    name: API tests (hermetic mock mode)
+    needs: quality-gates
+    runs-on: ubuntu-latest
+    env:
+      USE_MOCKS: 'true'
+      # Unreachable on purpose: a request that escapes the mock fails the job instead of passing on the network.
+      API_URL: http://127.0.0.1:9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx bddgen
+      # Same specs and scenarios as the real-mode API and BDD jobs, now against the recorded backend.
+      - run: npx playwright test --project=api --project=bdd-api
+      - name: Upload API mock report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-api-mock
+          path: reports/
+          retention-days: 14
+
   bdd:
     name: BDD tests (Chromium + API)
     needs: quality-gates

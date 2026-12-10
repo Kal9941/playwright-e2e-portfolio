@@ -7,10 +7,12 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "noEmit": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "features", "playwright.config.ts"]
+  "include": ["src", "tests", "features", "scripts/**/*.mts", "playwright.config.ts"]
 }

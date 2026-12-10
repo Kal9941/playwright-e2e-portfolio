@@ -88,7 +88,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 - Measurement techniques: **§1.2.1**, on demand. Evidence comes from the failure trace (§1.7) before any hypothesis.
 
 ### 1.3 Execution and delivery footer `[R-RUN]`
-- Single test: `npx playwright test tests/ui/cart.spec.ts --project=chromium -g "<title>"`. API: `npx playwright test tests/api --project=api -g "<title>"`. Framework unit tests: `npm run test:unit`.
+- Single test: `npx playwright test tests/ui/cart.spec.ts --project=chromium -g "<title>"`. API: `npx playwright test tests/api --project=api -g "<title>"`. Framework unit tests: `npm run test:unit`. API in mock mode: prefix `USE_MOCKS=true` (PowerShell: `$env:USE_MOCKS='true'`).
 - BDD scenario: `npx bddgen` first (after any `.feature`/step change), then `npx playwright test --project=bdd-chromium -g "<scenario>"` (or `bdd-api`). A scenario's `.only` is the `@only` tag, generated as `test.only`.
 - Visual debugging for the operator: `npx playwright test <spec> --project=chromium --ui` (or `--headed`).
 - **Delivery footer** (every turn that created/changed a test): (1) file, line and `[R-TEST-ID]` of each test; (2) `grep` result for `.only` in the touched files; (3) the command for the operator to watch it (`--ui`); (4) commit-style summary; (5) issues validated in the session.
@@ -153,7 +153,7 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 - Before closing: `npm run typecheck`; `npm run docs:lint`.
 
 ### 6.3 `pre-commit`
-- Environment flags: none yet (mock mode is `ROADMAP.md` P1-02; when it lands, the commit requires the hermetic default).
+- Environment flags: `USE_MOCKS` defaults to `false` in `src/config/env.ts` (operator decision 2026-12-10: real API by default); no flag file to check before a commit. A changed `src/api/mocks/users.json` must come from `npm run mocks:record`, never from hand edits.
 - Branch/PR policy: direct commits to `main` allowed while the portfolio is single-maintainer; feature branches for multi-commit work.
 - Message: Conventional Commits, English, no AI attribution (`[R-COMMIT]`); single quotes inside the message.
 - Blocking checks: `npm run docs:lint` green; `npm run typecheck` green; no `.only` and no `zz-*` file in `tests/`; no `@only` and no `zz-*` file in `features/` (`grep -rn "@only" features/`).
@@ -174,7 +174,7 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 | `R-SCRATCH` | `R-LOCK-ZZ` | kept the `zz-*` scratch idea; no lock to wait for |
 | — | `R-MULTI` locks, `R-MONITOR`, `sessions.json` | not applicable: single operator |
 | — | `R-FRONT`, `R-BACKEND` | not applicable: no own backend/frontend repositories |
-| — | `R-ENVCHECK` | not applicable until the mock mode exists (`ROADMAP.md` P1-02) |
+| — | `R-ENVCHECK` | not ported: the mock flag lives in `env.ts` with a real-API default (operator decision), no `env.json` to guard |
 | — | `R-BANCO` | not applicable: no database |
 
 ### 1.2.1 Measurement and diagnostic techniques `[R-DIAG]` (cold)
@@ -200,7 +200,7 @@ Use them when a new screen appears or an element must be identified without DevT
 ### 1.8 Repository, CI and publishing `[R-REPO]`
 - Push rejected with `refusing to allow an OAuth App to create or update workflow … without workflow scope` → the `gh` token lacks `workflow`; the operator runs `gh auth refresh -h github.com -s workflow` (interactive, never by the agent). (2026-12-10, commit 4107689)
 - `.gitattributes` (`* text=auto eol=lf`) keeps LF in the repository: the operator's Windows has `core.autocrlf=true` and CI runs on Linux. (2026-12-10)
-- CI = `.github/workflows/playwright.yml`: quality gates (typecheck, docs:lint, unit) → API job + BDD job (`bddgen`, then the 3 `bdd-*` projects, Chromium only) + UI matrix per browser; the setup project always installs Chromium. First green run: 48605376034. (2026-12-10)
+- CI = `.github/workflows/playwright.yml`: quality gates (typecheck, docs:lint, unit) → API job + API mock job (`USE_MOCKS=true`, unreachable `API_URL`) + BDD job (`bddgen`, then the 3 `bdd-*` projects, Chromium only) + UI matrix per browser; the setup project always installs Chromium. First green run: 48605376034. (2026-12-10)
 - `playwright install --with-deps` fails with `Unable to locate package …` (code 100) and apt fetched only `packages.microsoft.com` → runner image without Ubuntu apt sources (ubuntu-26.04 20261207.23.1), not a test failure: compare the job's `Image:`/`Version:` with a green job. (2026-12-10, run 48617597346)
 - A push to `main` cancels the run still in progress for the previous commit (`cancel-in-progress`): wait for it to finish before pushing again. (2026-12-10, run 48614589215)
 - After a push, follow the run with `gh run watch <id> --exit-status` and confirm the README badge (`shields.io` title `build: passing`). (2026-12-10)
@@ -218,7 +218,11 @@ Use them when a new screen appears or an element must be identified without DevT
 ### 3.3 Network mocking `[R-MOCK]`
 | Rule | Why / symptom |
 |---|---|
-| No mocks yet: UI and API hit the real public targets | planned as a Strategy-pattern `BaseMock` (`ROADMAP.md` P1-02), born from real measurements (`[R-REAL]`) |
+| `USE_MOCKS=true` swaps the API transport (`MockUsersBackend`), never the specs | `page.route` does not intercept Playwright's `request` client and SauceDemo makes no API calls; UI stays real (2026-12-10) |
+| Each mock rule reproduces a measured behavior, quirks included (`PROJECT_CONTEXT.md` §8), pinned in `tests/unit/mockUsersBackend.spec.ts` | a mock answering what the real API would not is a test bug (`[R-CAUSE]`) |
+| An unmocked request throws `[USE_MOCKS] No mock for …` | never answer an invented default; measure first, then add the rule |
+| Data comes only from `npm run mocks:record` (strict contract checked before writing) | a hand-edited fixture can teach the mock a shape the specs reject |
+| Hermetic proof: `USE_MOCKS=true` with `API_URL=http://127.0.0.1:9` (CI `api-mock` job) | in real mode that URL fails with `ECONNREFUSED`, so green means nothing left the process |
 
 ### 3.4 Contract rules per route `[R-SCHEMA]`
 | Route / context | Required — pitfall |
