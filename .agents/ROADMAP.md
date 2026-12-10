@@ -5,7 +5,7 @@
 ## 1. Status
 - **46 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · API 7 · unit 11 (same source as `PROJECT_CONTEXT.md` §1); 102 executions across 3 browsers + API + unit.
 - Active exceptions (`.only`, `.skip`, `.fixme`, intentionally red): none.
-- Version: **v1.0** in progress (foundation: POM, fixtures, 4 domains, API contracts, failure tooling, CI).
+- Version: **v1.0** delivered and green on CI (run 48605376034); v2.0 (BDD + mocks) next.
 
 ---
 
@@ -14,7 +14,6 @@
 
 | ID | Item | Summary | Detail |
 |---|---|---|---|
-| P0-01 | First green CI run | push the repository and validate the 4 jobs on GitHub Actions | §5 P0-01 |
 | P1-01 | Special SauceDemo users | cover `problem_user`, `error_user`, `performance_glitch_user`, `visual_user` | §5 P1-01 |
 | P1-02 | Hermetic mock mode (`BaseMock`) | Strategy-pattern `page.route` layer with `USE_MOCKS`, born from real measurements | §5 P1-02 |
 | P1-03 | BDD layer (v2.0) | `playwright-bdd` with the same `.feature` files as `qa-cypress-portfolio` | §5 P1-03 |
@@ -46,9 +45,6 @@
 
 ### 🔴 P0 — Infrastructure and stability
 
-#### P0-01 · First green CI run
-- Create the public GitHub repository `playwright-e2e-portfolio`, push `main` and confirm the 4 jobs (quality gates, API, UI × 3 browsers).
-- Watch the WebKit job specifically: the side-menu race (`AGENTS.md` §4.1) was fixed locally with 151/151 runs.
 
 ### 🟡 P1 — Pending rules and features
 

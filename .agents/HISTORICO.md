@@ -12,6 +12,7 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-10 · P0-01 first green CI · commit 4107689, run 48605376034 · 5/5 jobs green (quality gates, API, UI chromium/firefox/webkit); repository public at Kal9941/playwright-e2e-portfolio.
 
 ## 3. Historical notes
 - 2026-12-10 · Project created as the Playwright counterpart of `qa-cypress-portfolio` (same SauceDemo + JSONPlaceholder scope).

@@ -152,7 +152,7 @@ Governed by the [Agents Context Framework](https://github.com/Kal9941/agents-con
 
 ## 🔮 Roadmap
 
-* [ ] **v1.0 — Foundation:** POM + fixtures, 4 domains, strict API contracts, failure tooling, cross-browser CI.
+* [x] **v1.0 — Foundation:** POM + fixtures, 4 domains, strict API contracts, failure tooling, cross-browser CI.
 * [ ] **v2.0 — BDD & mocks:** `playwright-bdd` with the Cypress `.feature` files; hermetic `BaseMock` mode.
 * [ ] **v3.0 — Quality layers:** accessibility (axe), visual baselines, k6 performance.
 
