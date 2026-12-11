@@ -11,6 +11,7 @@
     "test:unit": "playwright test --project=unit",
     "bddgen": "bddgen",
     "mocks:record": "node scripts/record-api-mocks.mts",
+    "har:record": "node scripts/record-sauce-har.mts",
     "test:smoke": "bddgen && playwright test --grep @smoke",
     "test:security": "bddgen && playwright test --grep @security",
     "test:contract": "bddgen && playwright test --grep @contract",

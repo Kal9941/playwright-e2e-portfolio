@@ -6,7 +6,7 @@
 ![Zod](https://img.shields.io/badge/Contracts-Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **134 tests · 290 executions** on Chromium, Firefox, WebKit and 2 emulated phones · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Playwright + TypeScript counterpart of [qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same scenario titles.
+> **139 tests · 305 executions** on Chromium, Firefox, WebKit and 2 emulated phones · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Playwright + TypeScript counterpart of [qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same scenario titles.
 
 ---
 
@@ -14,7 +14,7 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 73 UI tests × Chromium, Firefox, WebKit + 6 on 2 emulated phones + 7 API + 31 unit + 21 BDD | **290 executions** per run |
+| **Cross-browser coverage** | 78 UI tests × Chromium, Firefox, WebKit + 6 on 2 emulated phones + 7 API + 31 unit + 21 BDD | **305 executions** per run |
 | **Fast authenticated runs** | `setup` project logs in once → `storageState` reused by every UI project | One login per run; `login.spec.ts` still covers login with 12 tests |
 | **Contract stability** | **Zod `.strict()`** schemas on every `/users` response | An extra, missing or retyped field fails with the full list of mismatches |
 | **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator in the error | A red test arrives with category, cause and next action |
@@ -85,6 +85,7 @@ graph TD
 | `tests/ui/visual.spec.ts` | full-page screenshots per browser, footer masked (Linux baselines) | 6 |
 | `tests/ui/personas/*.spec.ts` | special SauceDemo users as known defects (`persona` option): problem, error, performance glitch, visual | 23 |
 | `tests/ui/context.spec.ts` | context emulation: footer year per time zone (`timezoneId` + `page.clock`), offline cart and page loads | 4 |
+| `tests/ui/network.spec.ts` | network control: deep-link 404, no images, no app bundle, `page.route` vs `context.route`, HAR replay with zero live requests | 5 |
 | `tests/ui/mobile.spec.ts` | Pixel 7 + iPhone 15 (also run `@smoke`): single-column catalog, full-width menu by tap | 2 |
 | `tests/api/users.spec.ts` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
 | `tests/unit/failureClassifier.spec.ts` | failure classifier fed with real error messages (no browser) | 11 |
@@ -95,7 +96,7 @@ graph TD
 | `features/ui/cart.feature` | BDD v2: add/remove, badge, button state — Chromium | 5 |
 | `features/ui/checkout.feature` | BDD v2: purchase, empty-info error — Chromium | 2 |
 | `features/api/user_api.feature` | BDD v2: GET list, POST, PUT, DELETE with strict contracts | 4 |
-| **Total** | **73 UI × 3 browsers + 6 on 2 phones + 7 API + 31 unit + 21 BDD** | **134** |
+| **Total** | **78 UI × 3 browsers + 6 on 2 phones + 7 API + 31 unit + 21 BDD** | **139** |
 
 ### 🐞 App defects found by this suite
 
@@ -144,6 +145,7 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 | `npm run test:api` | API only (real JSONPlaceholder) |
 | `npx playwright test --project=api-mock --project=bdd-api-mock` | API + BDD-API against the hermetic mock backend (`apiMode: 'mock'` projects; `USE_MOCKS=true` flips the default of the other API projects) |
 | `npm run mocks:record` | refresh the mock fixture from the real API (strict contract checked first) |
+| `npm run har:record` | re-record the SauceDemo HAR replayed by `network.spec.ts` (Chromium, images left out) |
 | `npm run test:unit` | framework unit tests (classifier) |
 | `npm run test:bdd` | generate tests from `features/` and run the BDD layer (Chromium + API) |
 | `npm run test:smoke` | critical path only (`@smoke`), across every project incl. BDD |

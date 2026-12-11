@@ -85,6 +85,19 @@ export class InventoryPage extends BasePage {
     return messages;
   }
 
+  /**
+   * Product images by outcome: `loaded` (has pixels) or `broken` (finished without pixels: failed or
+   * aborted); images still loading count in neither, so a poll settles only on a final state. Probe for
+   * `expect.poll`, not a `@step`: a poll calls it many times.
+   */
+  async imageLoadState(): Promise<{ loaded: number; broken: number }> {
+    return this.items.getByRole('img').evaluateAll((images) => {
+      const done = (images as HTMLImageElement[]).filter((image) => image.complete);
+      const loaded = done.filter((image) => image.naturalWidth > 0).length;
+      return { loaded, broken: done.length - loaded };
+    });
+  }
+
   /** File names of the product images in display order, without the bundler hash (`sl-404.jpg`). */
   @step()
   async getImageFiles(): Promise<string[]> {
