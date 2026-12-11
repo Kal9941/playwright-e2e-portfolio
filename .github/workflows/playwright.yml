@@ -11,6 +11,8 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Every test job writes one blob (BLOB_REPORT names it); the `merge` job turns them into a single
+# HTML + JUnit report and one step summary (merge.config.ts).
 jobs:
   quality-gates:
     name: Type check, docs lint & unit tests
@@ -26,10 +28,33 @@ jobs:
       - run: npm run docs:lint
       - run: npm run test:unit
 
-  api:
-    name: API tests
+  changed:
+    # PR fast gate: only the spec files changed against main (and the files they import).
+    name: Changed specs (PR gate, Chromium)
+    if: github.event_name == 'pull_request'
     needs: quality-gates
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium
+      - run: npx playwright test --project=chromium --only-changed=origin/main --pass-with-no-tests
+
+  api:
+    name: API tests
+    needs: [quality-gates, changed]
+    # `changed` is skipped on push: run unless something upstream failed.
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      BLOB_REPORT: api
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,21 +63,32 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright test --project=api
-      - name: Upload API report
+      - name: Upload blob
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: report-api
-          path: reports/
+          name: blob-${{ env.BLOB_REPORT }}
+          path: reports/blob/
+          retention-days: 1
+      - name: Upload failure evidence
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-${{ env.BLOB_REPORT }}
+          path: |
+            reports/failures/
+            reports/trace/
           retention-days: 14
 
   api-mock:
     name: API tests (hermetic mock mode)
-    needs: quality-gates
+    needs: [quality-gates, changed]
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     env:
       # Unreachable on purpose: a request that escapes the mock fails the job instead of passing on the network.
       API_URL: http://127.0.0.1:9
+      BLOB_REPORT: api-mock
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -63,18 +99,30 @@ jobs:
       - run: npx bddgen
       # Same specs and scenarios as the real-mode API and BDD jobs; these projects set apiMode: mock.
       - run: npx playwright test --project=api-mock --project=bdd-api-mock
-      - name: Upload API mock report
+      - name: Upload blob
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: report-api-mock
-          path: reports/
+          name: blob-${{ env.BLOB_REPORT }}
+          path: reports/blob/
+          retention-days: 1
+      - name: Upload failure evidence
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-${{ env.BLOB_REPORT }}
+          path: |
+            reports/failures/
+            reports/trace/
           retention-days: 14
 
   bdd:
     name: BDD tests (Chromium + API)
-    needs: quality-gates
+    needs: [quality-gates, changed]
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
+    env:
+      BLOB_REPORT: bdd
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -87,24 +135,35 @@ jobs:
       # Generates .features-gen/ from features/; fails on a step without a definition.
       - run: npx bddgen
       - run: npx playwright test --project=bdd-chromium --project=bdd-chromium-guest --project=bdd-api
-      - name: Upload BDD report
+      - name: Upload blob
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: report-bdd
+          name: blob-${{ env.BLOB_REPORT }}
+          path: reports/blob/
+          retention-days: 1
+      - name: Upload failure evidence
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-${{ env.BLOB_REPORT }}
           path: |
-            reports/
-            test-results/
+            reports/failures/
+            reports/trace/
           retention-days: 14
 
   ui:
-    name: UI tests · ${{ matrix.browser }}
-    needs: quality-gates
+    name: UI tests · ${{ matrix.browser }} · ${{ matrix.shardIndex }}/2
+    needs: [quality-gates, changed]
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
+        shardIndex: [1, 2]
+    env:
+      BLOB_REPORT: ui-${{ matrix.browser }}-${{ matrix.shardIndex }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -115,13 +174,50 @@ jobs:
       # The setup project (login + storageState) always runs on Chromium.
       - name: Install browsers
         run: npx playwright install --with-deps chromium ${{ matrix.browser }}
-      - run: npx playwright test --project=${{ matrix.browser }}
-      - name: Upload ${{ matrix.browser }} report
+      - run: npx playwright test --project=${{ matrix.browser }} --shard=${{ matrix.shardIndex }}/2
+      - name: Upload blob
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: report-${{ matrix.browser }}
+          name: blob-${{ env.BLOB_REPORT }}
+          path: reports/blob/
+          retention-days: 1
+      - name: Upload failure evidence
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-${{ env.BLOB_REPORT }}
           path: |
-            reports/
-            test-results/
+            reports/failures/
+            reports/trace/
+          retention-days: 14
+
+  merge:
+    name: Merge reports & summary
+    needs: [api, api-mock, bdd, ui]
+    # Runs even when a test job failed, so the merged report shows the failure.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Download blobs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: blob-*
+          merge-multiple: true
+          path: reports/blob
+      - run: npx playwright merge-reports --config merge.config.ts reports/blob
+      - name: Upload merged report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-merged
+          path: |
+            reports/html/
+            reports/junit/
           retention-days: 14

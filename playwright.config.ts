@@ -5,6 +5,7 @@ import type { ApiOptions } from './src/fixtures/api';
 import { authStateFile, resolveSessionLabel } from './src/support/session';
 
 const isCI = !!process.env.CI;
+const BLOB_REPORT = process.env.BLOB_REPORT;
 
 // Resolved once in the runner; workers inherit it (namespaces reports/failures and reports/trace).
 process.env.SESSION_LABEL ??= resolveSessionLabel();
@@ -47,11 +48,15 @@ export default defineConfig<ApiOptions>({
   globalSetup: './src/support/globalSetup.ts',
   globalTeardown: './src/support/globalTeardown.ts',
 
-  reporter: [
-    [isCI ? 'github' : 'list'],
-    ['html', { outputFolder: 'reports/html', open: 'never' }],
-    ['junit', { outputFile: 'reports/junit/results.xml' }],
-  ],
+  // BLOB_REPORT=<job name> (CI): each job writes one blob, merged once by merge.config.ts.
+  // A unique file name keeps shards of different browsers from overwriting each other.
+  reporter: BLOB_REPORT
+    ? [[isCI ? 'github' : 'list'], ['blob', { outputDir: 'reports/blob', fileName: `${BLOB_REPORT}.zip` }]]
+    : [
+        [isCI ? 'github' : 'list'],
+        ['html', { outputFolder: 'reports/html', open: 'never' }],
+        ['junit', { outputFile: 'reports/junit/results.xml' }],
+      ],
 
   use: {
     baseURL: env.BASE_URL,

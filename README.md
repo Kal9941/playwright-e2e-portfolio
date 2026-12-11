@@ -14,7 +14,7 @@
 
 | Capability / Metric | Technical Implementation | Value Delivered |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 28 UI tests × Chromium, Firefox, WebKit + 7 API + 11 unit tests = **102 executions** | One suite proves behavior on the three browser engines |
+| **Cross-browser coverage** | 28 UI tests × Chromium, Firefox, WebKit + 7 API + 29 unit + 21 BDD = **141 executions** | One suite proves behavior on the three browser engines |
 | **Fast authenticated runs** | `setup` project logs in once → `storageState` reused by every UI project | No repeated login in cart/checkout specs; login itself stays fully tested |
 | **Contract stability** | **Zod `.strict()`** schemas on every `/users` response | Any field drift fails with the complete list of mismatches |
 | **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator in the error | A red test arrives with category, cause and next action — not just a stack trace |
@@ -85,11 +85,12 @@ graph TD
 | `tests/unit/failureClassifier.spec.ts` | failure classifier fed with real error messages (no browser) | 11 |
 | `tests/unit/mockUsersBackend.spec.ts` | mock backend pinned to the measured API behavior, quirks included (no network) | 9 |
 | `tests/unit/matchers.spec.ts` | domain matchers: `toMatchSchema` pass/fail/negation, failure still classified API_CONTRACT | 3 |
+| `tests/unit/summaryReporter.spec.ts` | CI step summary: totals, per project, failures by classifier category, retries, escaping | 6 |
 | `features/guest/login.feature` | BDD v2: login, required fields, 5 security payloads (no JS dialog may open) — Chromium | 10 |
 | `features/ui/cart.feature` | BDD v2: add/remove, badge, button state — Chromium | 5 |
 | `features/ui/checkout.feature` | BDD v2: purchase, empty-info error — Chromium | 2 |
 | `features/api/user_api.feature` | BDD v2: GET list, POST, PUT, DELETE with strict contracts | 4 |
-| **Total** | **28 UI × 3 browsers + 7 API + 23 unit + 21 BDD** | **79** |
+| **Total** | **28 UI × 3 browsers + 7 API + 29 unit + 21 BDD** | **85** |
 
 ### 🐞 App defects found by this suite
 
@@ -153,8 +154,10 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 ## ⚙️ CI/CD Pipeline (GitHub Actions)
 
 `.github/workflows/playwright.yml` runs on every push and pull request to `main` (and on demand):
-1. **Quality gates:** `typecheck` + `docs:lint` + classifier unit tests.
-2. **API job** (real), **API mock job** (`api-mock` + `bdd-api-mock` projects with an unreachable `API_URL`, so nothing can leak to the network), **BDD job** (`bddgen` + the Gherkin layer on Chromium and API) and a **UI matrix** (Chromium, Firefox, WebKit) in parallel, each uploading its HTML/JUnit reports and failure artifacts.
+1. **Quality gates:** `typecheck` + `docs:lint` + framework unit tests.
+2. **PR gate** (pull requests only): `--only-changed=origin/main` on Chromium runs just the specs a PR touches before the full matrix.
+3. **API job** (real), **API mock job** (`api-mock` + `bdd-api-mock` projects with an unreachable `API_URL`, so nothing can leak to the network), **BDD job** (`bddgen` + the Gherkin layer on Chromium and API) and a **UI matrix** (Chromium, Firefox, WebKit × 2 shards) in parallel. Each job writes a `blob` report (`BLOB_REPORT=<job>`) and uploads failure evidence only when it fails.
+4. **Merge job:** `npx playwright merge-reports --config merge.config.ts` turns every blob into one HTML + JUnit report and writes a Markdown summary (totals, per project, failures by classifier category) to the run page via [summaryReporter.ts](src/support/reporters/summaryReporter.ts).
 
 ---
 
