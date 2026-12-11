@@ -240,6 +240,7 @@ Use them when a new screen appears or an element must be identified without DevT
 
 ### 3.5 Selectors and synchronization `[R-SEL]`
 - Hierarchy: (1) `getByTestId` (`data-test`, set as `testIdAttribute`); (2) `getByRole` with accessible name when no `data-test` exists; (3) nothing else. CSS chains and XPath are forbidden.
+- Extra target (the-internet, P1-10): no `data-test` at all → roles and visible text first; a single element id (`#file-upload`, `#result`, `#lat-value`…) or `frame[name]` only where no role/text exists, kept inside `src/pages/extra/`. (2026-12-11)
 - Documented exception: `.bm-menu-wrap` (third-party menu container, no data-test or role), used only to wait for the menu's settled state in `HeaderComponent`. (2026-12-10)
 - Web-first assertions only; `page.waitForTimeout` is forbidden in specs and Page Objects.
 
@@ -262,6 +263,13 @@ Use them when a new screen appears or an element must be identified without DevT
 - A screenshot `mask` is sized to the element: masking text that changes (visual_user random prices, 50-61 px wide) still differs between runs (CI: 1008 px). Hide the text with a `stylePath` CSS (`visibility: hidden`, box kept) instead (`src/pages/styles/hide-prices.css`). (2026-12-11, P1-01)
 - WebKit reports repeated identical uncaught errors as **one** `pageerror` (3 throws → 1; Chromium → 3): assert distinct messages. WebKit also updates the URL before the SPA renders a page: wait for an element of the new page, not only `toHaveURL`. (2026-12-11, P1-01)
 - The `session-username` cookie expires 10 minutes after login: a `storageState` older than that (e.g. reused by a throwaway script) lands on the login page. Since P1-06 the `cleanup` teardown deletes it at the end of every run: for a script, keep one with `SESSION_LABEL=<x> npx playwright test --project=setup --no-deps` (file in `playwright/.auth/<x>/`; delete it after). (2026-12-10, updated 2026-12-11)
+
+### 4.2 the-internet (extra target, measured 2026-12-11, P1-10)
+- Every capability page answers 200 (`/basic_auth` 401 without credentials); page loads take up to ~11 s (Firefox, `/entry_ad`), hence the `extra` budgets.
+- Drag-and-drop on `/drag_and_drop` swaps the columns on Chromium/Firefox but never completes on WebKit (HTML5 DnD): left out by operator decision.
+- `/entry_ad` shows its modal 0.1–0.2 s after load (Firefox: already at load); `addLocatorHandler` closes it on the next action. TinyMCE on `/iframe` is read-only (notice shown): read, never type.
+- `/upload` lists every uploaded file publicly: neutral file name and content only.
+- SauceDemo receipt: `generate-pdf-order` builds a ~2.8 KB PDF in the browser; its name `swag-labs-order-<YYYY-MM-DD_HH-MM-SS>.pdf` uses **UTC**, whatever `timezoneId` (measured with a fixed clock in São Paulo and Kiritimati, Chromium/WebKit).
 
 ## 5. Reports, runner and diagnostics `[R-ERR]`
 - Reporters: `list` locally / `github` on CI, HTML in `reports/html`, JUnit in `reports/junit/results.xml`. With `BLOB_REPORT=<name>` only `list`/`github` + `blob` (`reports/blob/<name>.zip`); `merge.config.ts` holds the HTML, JUnit and `summaryReporter` for `merge-reports`, so the summary runs once. `actionTimeout` 10 s and `navigationTimeout` 15 s stay below the 30 s test timeout so a stuck action names its locator. (2026-12-11, P1-07)

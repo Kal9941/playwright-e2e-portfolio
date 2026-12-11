@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { buildCheckoutCustomer } from '../../src/data/factories';
 import { PRODUCTS, TAX_RATE, type ProductSlug } from '../../src/data/products';
 import { expect, test } from '../../src/fixtures/ui';
@@ -29,6 +30,29 @@ test.describe('Checkout', { tag: '@known-defect', annotation: FIRST_FIELD_CLEAR 
 
     await expect(checkoutCompletePage.completeHeader).toHaveText('Thank you for your order!');
     await expect(checkoutCompletePage.header.cartBadge).toBeHidden();
+  });
+
+  test.describe('receipt', () => {
+    // 14 h ahead of UTC: the file name must still carry the UTC time of the click (measured 2026-12-11).
+    test.use({ timezoneId: 'Pacific/Kiritimati' });
+
+    test('Should download the order receipt as a PDF named after the UTC time of the click', async ({
+      page,
+      checkoutInfoPage,
+      checkoutOverviewPage,
+      checkoutCompletePage,
+    }) => {
+      await page.clock.setFixedTime(new Date('2026-12-31T12:00:00Z'));
+      await checkoutInfoPage.submit(buildCheckoutCustomer());
+      await checkoutOverviewPage.finish();
+
+      const receipt = await checkoutCompletePage.downloadReceipt();
+
+      expect(receipt.suggestedFilename()).toBe('swag-labs-order-2026-12-31_12-00-00.pdf');
+      const pdf = await readFile(await receipt.path());
+      expect(pdf.subarray(0, 5).toString('latin1')).toBe('%PDF-');
+      expect(pdf.length).toBeGreaterThan(1_000);
+    });
   });
 
   test('Should calculate item total, 8% tax and grand total correctly', async ({

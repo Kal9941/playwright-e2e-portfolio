@@ -24,7 +24,7 @@ Playwright + TypeScript counterpart of `qa-cypress-portfolio`: Web E2E on [Sauce
 | `tests/ui/login.spec.ts` | 12 | authentication, required fields, direct-access guard, 5 security payloads | opts out of the shared session |
 | `tests/ui/inventory.spec.ts` | 5 | catalog, 3 sort orders, logout | |
 | `tests/ui/cart.spec.ts` | 6 | add/remove, badge, button state, persistence | |
-| `tests/ui/checkout.spec.ts` | 5 | purchase, totals oracle, 3 required fields | |
+| `tests/ui/checkout.spec.ts` | 6 | purchase, totals oracle, 3 required fields, receipt PDF download (UTC-named) | |
 | `tests/ui/a11y.spec.ts` | 12 | axe vs measured baseline + ARIA structure of `main`, 6 flow pages | `@a11y`; axe tests `@known-defect` |
 | `tests/ui/visual.spec.ts` | 6 | full-page screenshot per flow page, footer masked | `@visual`; Linux only (skipped elsewhere) |
 | `tests/ui/personas/problem-user.spec.ts` | 9 | problem_user defects: images, sort, id parity cart, links, checkout | `persona: 'problem'`; `@known-defect` |
@@ -34,6 +34,9 @@ Playwright + TypeScript counterpart of `qa-cypress-portfolio`: Web E2E on [Sauce
 | `tests/ui/context.spec.ts` | 4 | context emulation: footer year per `timezoneId` (+ `page.clock`) × 2, offline cart/SPA navigation, offline full load fails then recovers | desktop browsers |
 | `tests/ui/network.spec.ts` | 5 | network control: deep-link 404 (`@known-defect`), no images, no app bundle, `page.route` vs `context.route` scope, HAR replay with zero live requests | desktop browsers; HAR `src/mocks/saucedemo-session.har` |
 | `tests/ui/mobile.spec.ts` | 2 | phone layout: single column without horizontal scroll, full-width side menu by tap + logout | `@mobile`; `mobile-chrome` + `mobile-safari` only |
+| `tests/extra/files.spec.ts` | 2 | upload through the file input, multi-file chooser of the drop zone | `extra` project (the-internet, Chromium) |
+| `tests/extra/page-structure.spec.ts` | 7 | nested frames, editor iframe, alert / confirm / prompt, new tab, shadow DOM | `extra` |
+| `tests/extra/interaction.spec.ts` | 4 | hover caption, HTTP Basic auth, emulated geolocation, entry ad closed by `addLocatorHandler` | `extra` |
 | `tests/api/users.spec.ts` | 7 | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | |
 | `tests/unit/failureClassifier.spec.ts` | 11 | failure classifier fed with real error messages | framework self-test, no browser |
 | `tests/unit/mockUsersBackend.spec.ts` | 9 | mock backend pinned to the measured API behavior | framework self-test, no network |
@@ -44,7 +47,7 @@ Playwright + TypeScript counterpart of `qa-cypress-portfolio`: Web E2E on [Sauce
 | `features/ui/cart.feature` | 5 | BDD v2: add/remove, badge, button state | `bdd-chromium` only |
 | `features/ui/checkout.feature` | 2 | BDD v2: purchase, empty-info error | `bdd-chromium` only |
 | `features/api/user_api.feature` | 4 | BDD v2: GET list, POST, PUT, DELETE with strict contracts | `bdd-api` |
-| **Total** | **145** | 78 UI × 3 browsers + 6 on 2 phones (4 `@smoke` + 2 `@mobile`) + 7 API + 37 unit + 21 BDD = **311 executions** (21 `@visual` skipped off Linux); + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **322** (+1 setup, +1 teardown) | |
+| **Total** | **159** | 79 UI × 3 browsers + 6 on 2 phones (4 `@smoke` + 2 `@mobile`) + 13 extra (Chromium) + 7 API + 37 unit + 21 BDD = **327 executions** (21 `@visual` skipped off Linux); + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **338** (+1 setup, +1 teardown) | |
 
 Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -74,10 +77,11 @@ src/support/discovery/       pure logic of the four tools (unit-tested; no relat
 src/support/sauceAssets.ts    URL patterns of what SauceDemo fetches (site, app bundle, images, browser PWA metadata) + HAR path
 src/config/env.ts        validated environment (Zod) + auth state path
 src/pages/               Page Objects (BasePage, HeaderComponent, Login, Inventory, Cart, Checkout*)
+src/pages/extra/         Page Objects of the extra target the-internet (ExtraPage base, roles/text first, ids where none)
 src/api/                 UsersApi (Service Object) over an HttpClient (http.ts) + Zod schemas
 src/api/mocks/           MockUsersBackend + users.json (recorded), used when apiMode is 'mock'
 src/data/                users, product catalog oracle, Faker factories
-src/fixtures/            ui.ts / api.ts — the only test entry points
+src/fixtures/            ui.ts / api.ts / extra.ts — the only test entry points
 src/support/             classifier, failure trace, artifacts, inspector, DOM probe, sanitize, session, money, contract
 src/support/reporters/   summaryReporter (CI step summary, wired only in merge.config.ts)
 src/support/a11y.ts      A11yScanner (axe → violated rule ids), fixture `a11y`
@@ -113,6 +117,7 @@ reports/  test-results/  generated (git-ignored)
 - **Failure pipeline:** classifier (9 categories) → trace refinement → artifacts per session (`AGENTS.md` §5).
 - **Steps and tags (v3 P1-04):** Page Object / `UsersApi` actions are boxed `test.step`s via the `@step` decorator (`src/support/step.ts`); tests carry intent tags (`@smoke` 25, `@security` 20, `@contract` 11, `@known-defect` 110, `@a11y` 36, `@visual` 21, `@mobile` 4 executions) and `known-defect` annotations.
 - **Personas (v3 P1-01):** worker option `persona` (`standard` default = the `setup` session); any other persona logs in once per worker (`personaState`, file `playwright/.auth/<label>/<user>-w<n>.json`, removed by `cleanup`) and overrides `storageState`. A worker option must be set at the top of a spec file.
+- **Extra target (v3 P1-10):** `the-internet.herokuapp.com` (`EXTRA_URL`) holds the browser capabilities SauceDemo lacks; project `extra` (Chromium, 60 s test / 30 s navigation budgets), fixture `src/fixtures/extra.ts`, own CI job. No login, no `setup` dependency.
 - **Discovery (v3 P2-03):** `audit:routes` gates every push/PR; `scan:elements`, `schema:drift` and JS coverage run in the scheduled `discovery.yml`. JS coverage is the `jsCoverage` auto fixture (`JS_COVERAGE=1`, Chromium only) writing `reports/coverage/raw/` + the bundle source; the site has no source map, so the report anchors on `data-test` literals.
 - **Network (v3 P1-09):** route patterns live in `src/support/sauceAssets.ts` (hash-agnostic). The HAR is recorded by `npm run har:record` (Chromium, no images, ~590 KB: almost all the JS bundle) and replayed with `notFound: 'fallback'` over a tripwire route that collects any request that would reach the live site.
 - **Emulation (v3 P1-08):** projects `mobile-chrome` (Pixel 7) and `mobile-safari` (iPhone 15) run `grep: /@smoke|@mobile/`; desktop projects `grepInvert: /@mobile/`. Context options are set per `describe` with `test.use` (`timezoneId`) or on the fixture `context` (`setOffline`); time is frozen with `page.clock`.
@@ -164,12 +169,13 @@ reports/  test-results/  generated (git-ignored)
 | `tests/ui/login.spec.ts` | 12 | authentication & security | `/`, `/inventory.html` |
 | `tests/ui/inventory.spec.ts` | 5 | catalog, sorting, logout | `/inventory.html` |
 | `tests/ui/cart.spec.ts` | 6 | cart | `/inventory.html`, `/cart.html` |
-| `tests/ui/checkout.spec.ts` | 5 | checkout | `/checkout-step-one.html` → `/checkout-complete.html` |
+| `tests/ui/checkout.spec.ts` | 6 | checkout + receipt download | `/checkout-step-one.html` → `/checkout-complete.html` |
 | `tests/ui/a11y.spec.ts` | 12 | accessibility (axe + ARIA structure) | 6 flow pages, `/` → `/checkout-complete.html` |
 | `tests/ui/visual.spec.ts` | 6 | visual regression (Linux only) | 6 flow pages |
 | `tests/ui/personas/*.spec.ts` | 23 | special users as known defects (P1-01) | inventory, product, cart, checkout |
 | `tests/ui/context.spec.ts` + `mobile.spec.ts` | 6 | device and context emulation (P1-08) | inventory, cart, menu, footer |
 | `tests/ui/network.spec.ts` | 5 | network control (P1-09) | inventory, cart, login |
+| `tests/extra/*.spec.ts` | 13 | browser capabilities on the extra target (P1-10) | the-internet: `/upload`, frames, alerts, windows, shadow DOM, hovers, auth, geolocation, entry ad |
 | `tests/api/users.spec.ts` | 7 | REST `/users` | JSONPlaceholder |
 | `tests/unit/failureClassifier.spec.ts` | 11 | framework self-test | — |
 | `tests/unit/mockUsersBackend.spec.ts` | 9 | framework self-test (mock mode) | `/users` (in memory) |
@@ -220,6 +226,7 @@ reports/  test-results/  generated (git-ignored)
 | 1 | 16 | Should complete a purchase from cart to order confirmation | confirmation + cart emptied |
 | 2 | 28 | Should calculate item total, 8% tax and grand total correctly | independent oracle in cents |
 | 3–5 | 52 | Should require {firstName · lastName · postalCode} before continuing | message per field, stays on step one |
+| 6 | 39 | receipt › Should download the order receipt as a PDF named after the UTC time of the click | `Pacific/Kiritimati` + fixed clock → `swag-labs-order-2026-12-31_12-00-00.pdf`, `%PDF-` header, > 1 KB |
 
 ### 10.5 `tests/api/users.spec.ts`
 | # | L: | Title | Validates |
@@ -359,3 +366,20 @@ reports/  test-results/  generated (git-ignored)
 | 4 | 55 | Discovery: API routes › Should count the spec files that call each UsersApi method and flag the untested ones | callers per `@step` method, empty list = untested |
 | 5 | 81 | Discovery: JS coverage › Should keep only executed bytes, honoring nested unexecuted blocks | innermost V8 range wins |
 | 6 | 88 | Discovery: JS coverage › Should split data-test ids by whether their code ran | id literal offset inside / outside executed ranges |
+
+### 10.17 Extra target — `tests/extra/` (P1-10, project `extra`)
+| # | L: | Spec › Title | Validates |
+|---|---|---|---|
+| 1 | 6 | files › Files › Should upload a file through the file input | `setInputFiles` + submit → "File Uploaded!" + file name |
+| 2 | 18 | files › Files › Should open a multi-file chooser from the drop zone | `filechooser` event, `isMultiple()` |
+| 3 | 5 | page-structure › Should read every frame of a nested frameset | nested `frameLocator`: LEFT, MIDDLE, RIGHT, BOTTOM |
+| 4 | 14 | page-structure › Should read the editor content inside its iframe | TinyMCE iframe paragraph |
+| 5 | 20 | page-structure › Should accept a JS alert | dialog type/message + result |
+| 6 | 30 | page-structure › Should dismiss a JS confirm | "You clicked: Cancel" |
+| 7 | 39 | page-structure › Should answer a JS prompt | empty default, "You entered: playwright" |
+| 8 | 49 | page-structure › Should follow a link into a new tab | `context.waitForEvent('page')`, URL + heading, 2 pages |
+| 9 | 59 | page-structure › Should style the shadow DOM paragraph and render the slotted text | shadow `<p>` background `#666` + slotted text |
+| 10 | 5 | interaction › Should reveal an avatar caption on hover | hidden → visible after `hover()` |
+| 11 | 18 | interaction › with HTTP credentials › Should pass HTTP Basic auth | `httpCredentials` (public demo admin/admin) |
+| 12 | 28 | interaction › with an emulated position › Should report the emulated geolocation | `geolocation` + permission → printed coordinates |
+| 13 | 37 | interaction › Should close an entry ad through a locator handler before acting | `addLocatorHandler` ran once, modal hidden |

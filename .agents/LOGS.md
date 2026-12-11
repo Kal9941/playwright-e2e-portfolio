@@ -5,6 +5,7 @@
 
 ## 1. Validations and increments
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-11 (p1-10) · `tests/extra/*` (13, new, project `extra`) + `checkout.spec › Checkout › receipt › *` (1 × 3 browsers) · P1-10 · all green; `extra` 39/39 with `--repeat-each=3`; receipt name pinned to UTC (fixed clock, Kiritimati). Validated by the operator; `.only` removed.
 - 2026-12-11 (p2-03) · `discovery.spec › *` (6 unit, new) · P2-03 · RED first (module missing), then green; tools run against the live targets: audit 6/6 methods, scan 0 missing / 47 unused ids, drift 7/7 routes, JS coverage 44.9% bytes, 68/83 ids (Dynamic Catalog never reached; measured with one full Chromium UI run). Validated by the operator; `.only` removed.
 - 2026-12-11 (p1-09) · `network.spec › *` (5, new) · P1-09 · measured first (throwaway `zz-p109*`, deleted); 15 green on chromium/firefox/webkit; the HAR tripwire caught Firefox `manifest.json` / WebKit `icon-192x192.png` on the first run (now blocked explicitly). Validated by the operator; `.only` removed.
 - 2026-12-11 (p1-08) · `context.spec › *` (4, new), `mobile.spec › Mobile layout › *` (2, new) · P1-08 · measured first (throwaway `zz-p108*`, deleted); 12 green on chromium/firefox/webkit, 4 on mobile-chrome/mobile-safari, the 4 UI `@smoke` green on both phones. Validated by the operator; `.only` removed.

@@ -1,4 +1,5 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Download, Locator, Page } from '@playwright/test';
+import { step } from '../support/step';
 import { BasePage } from './BasePage';
 import { HeaderComponent } from './HeaderComponent';
 
@@ -11,6 +12,7 @@ export class CheckoutCompletePage extends BasePage {
   readonly completeHeader: Locator;
   readonly completeText: Locator;
   readonly backHomeButton: Locator;
+  private readonly generatePdfButton: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -19,5 +21,14 @@ export class CheckoutCompletePage extends BasePage {
     this.completeHeader = this.byTestId('complete-header');
     this.completeText = this.byTestId('complete-text');
     this.backHomeButton = this.byTestId('back-to-products');
+    this.generatePdfButton = this.byTestId('generate-pdf-order');
+  }
+
+  /** "Generate PDF order": the receipt is built in the browser and handed over as a download (P1-10). */
+  @step()
+  async downloadReceipt(): Promise<Download> {
+    const download = this.page.waitForEvent('download');
+    await this.generatePdfButton.click();
+    return download;
   }
 }

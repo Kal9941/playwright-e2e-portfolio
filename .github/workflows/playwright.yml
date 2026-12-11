@@ -243,9 +243,44 @@ jobs:
             reports/trace/
           retention-days: 14
 
+  extra:
+    name: Extra target (browser capabilities)
+    needs: [quality-gates, changed]
+    if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
+    runs-on: ubuntu-latest
+    env:
+      BLOB_REPORT: extra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium
+      # v3 P1-10: the-internet.herokuapp.com, no login (no setup project).
+      - run: npx playwright test --project=extra
+      - name: Upload blob
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-${{ env.BLOB_REPORT }}
+          path: reports/blob/
+          retention-days: 1
+      - name: Upload failure evidence
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-${{ env.BLOB_REPORT }}
+          path: |
+            reports/failures/
+            reports/trace/
+          retention-days: 14
+
   merge:
     name: Merge reports & summary
-    needs: [api, api-mock, bdd, ui, mobile]
+    needs: [api, api-mock, bdd, ui, mobile, extra]
     # Runs even when a test job failed, so the merged report shows the failure.
     if: ${{ !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
@@ -255,6 +290,7 @@ jobs:
         api api-mock bdd
         ui-chromium-1 ui-chromium-2 ui-firefox-1 ui-firefox-2 ui-webkit-1 ui-webkit-2
         mobile-chrome mobile-safari
+        extra
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
