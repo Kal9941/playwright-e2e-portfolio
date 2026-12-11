@@ -20,6 +20,8 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-11 · P2-01 accessibility and visual checks (v3 F2) · PR #2 (main 368e5a5, 4d2e026), baselines run 48811394080, PR run 48812401659, main run 48816723710 · all jobs green, merged JUnit 191 tests 0 failures.
+  axe vs measured baseline (no h1 on every page, login logo outside a landmark), ARIA snapshot of `main`, full-page screenshots (18 Linux PNGs, footer masked); `@a11y`/`@visual`; 18 tests (105).
 - 2026-12-11 · P1-07 CI at scale (v3 F1, closes F1) · PR #1, rebased on main as 1f76c0f, df9eef6, cf31bc4; PR run 48806122128, main run 48808380374 (`changed` skipped on push, tests still ran) · 12/12 jobs green, 9/9 blobs, merged JUnit 137 tests 0 failures.
   UI 3 browsers × 2 shards, `blob` per job + `merge` job (one HTML/JUnit + Markdown summary, "incomplete" when a blob is missing), PR `--only-changed` gate; 8 unit tests (87 tests).
 - 2026-12-11 · P1-06 fixtures and projects (v3 F1) · commit e6ad953, run 48724052682 · 7/7 jobs green, mock job now via `api-mock`/`bdd-api-mock`.

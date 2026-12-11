@@ -7,8 +7,8 @@
 - Active exceptions (`.only`/`@only`, `.skip`, `.fixme`, intentionally red): none (`visual.spec` skips off Linux by design).
 - Version: **v2.0** delivered (BDD layer P1-03 + hermetic mock mode P1-02, run 48622453970); releases `v1.0.0` and `v2.0.0` on GitHub.
 - Next: **v3.0 — Playwright feature depth** (plan approved 2026-12-11): 5 phases by layer, each phase a milestone; release `v3.0.0` when phase 5 closes. Goal: exercise the widest set of Playwright features inside real-domain tests, never as isolated showcase specs.
-- **v3 progress (2026-12-11):** 4 of 12 items delivered — **F1 closed** (P1-04, P1-05, P1-06, P1-07; `LOGS.md` §2). Remaining: **F2** P2-01, P1-01 (now also owns the `persona` option + per-worker login), P1-08 · **F3** P1-09, P2-03 · **F4** P1-10 · **F5** P2-02, P2-04.
-- **Resume here:** F2 — P2-01 (accessibility and visual checks), then P1-01 and P1-08. P1-07 is on PR #1 until the operator merges it.
+- **v3 progress (2026-12-11):** 5 of 12 items delivered — **F1 closed** (P1-04, P1-05, P1-06, P1-07) · **F2** P2-01 (`LOGS.md` §2). Remaining: **F2** P1-01 (now also owns the `persona` option + per-worker login), P1-08 · **F3** P1-09, P2-03 · **F4** P1-10 · **F5** P2-02, P2-04.
+- **Resume here:** F2 — P1-01 (special SauceDemo users + `persona` option; `visual_user` reuses the P2-01 visual layer), then P1-08.
 
 ---
 
@@ -19,7 +19,6 @@
 
 | ID | v3 | Item | Summary | Detail |
 |---|---|---|---|---|
-| P2-01 | F2 | Accessibility and visual checks | axe scan + `toMatchAriaSnapshot` + `toHaveScreenshot` baselines | §5 P2-01 |
 | P1-01 | F2 | Special SauceDemo users | `problem_user`, `error_user`, `performance_glitch_user`, `visual_user`; `persona` option + per-worker login | §5 P1-01 |
 | P1-08 | F2 | Device and context emulation | mobile projects, locale/timezone, `colorScheme`, offline | §5 P1-08 |
 | P1-09 | F3 | Network control on SauceDemo | `route.fulfill`/`abort`, `routeFromHAR` record/replay, `waitForResponse` | §5 P1-09 |
@@ -74,11 +73,6 @@
 - Triage the list with `[F-TRIAGE]` after measuring; an item without a stage is dropped, never faked.
 
 ### 🟢 P2 — Continuous improvement
-
-#### P2-01 · Accessibility and visual checks (v3 F2)
-- `@axe-core/playwright` scan per page with a documented baseline of known violations.
-- `toMatchAriaSnapshot` for the structure of each SauceDemo page (stable across browsers, cheaper than pixels).
-- `toHaveScreenshot` with `mask` for dynamic areas and `stylePath` to hide noise; baselines per browser, updated only via `--update-snapshots` on an approved change.
 
 #### P2-02 · Performance (v3 F5)
 - Port `performance/user_api_load.js` (p95 < 500 ms, errors < 1%) and run it as a separate CI job.
