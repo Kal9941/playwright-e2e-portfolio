@@ -11,11 +11,11 @@ export class HeaderComponent {
   readonly aboutLink: Locator;
   /** Burger icon image inside the menu button (`open-menu`). */
   readonly menuIcon: Locator;
-  /** Third-party container without data-test or role: documented `[R-SEL]` exception. */
-  private readonly menuContainer: Locator;
+  /** Side menu panel. Third-party container without data-test or role: documented `[R-SEL]` exception. */
+  readonly menu: Locator;
 
   constructor(page: Page) {
-    this.menuContainer = page.locator('.bm-menu-wrap');
+    this.menu = page.locator('.bm-menu-wrap');
     this.cartLink = page.getByTestId('shopping-cart-link');
     this.cartBadge = page.getByTestId('shopping-cart-badge');
     // The burger button has no data-test attribute; its accessible name is the next most stable hook.
@@ -41,7 +41,7 @@ export class HeaderComponent {
    */
   @step()
   async openMenu(): Promise<void> {
-    await expect(this.menuContainer).toHaveAttribute('hidden');
+    await expect(this.menu).toHaveAttribute('hidden');
     await this.menuButton.click();
     await expect(this.logoutLink).toBeVisible();
   }
@@ -50,5 +50,13 @@ export class HeaderComponent {
   async logout(): Promise<void> {
     await this.openMenu();
     await this.logoutLink.click();
+  }
+
+  /** Touch variant of `openMenu` for `hasTouch` devices (same settle wait, `tap` instead of `click`). */
+  @step()
+  async tapOpenMenu(): Promise<void> {
+    await expect(this.menu).toHaveAttribute('hidden');
+    await this.menuButton.tap();
+    await expect(this.logoutLink).toBeVisible();
   }
 }

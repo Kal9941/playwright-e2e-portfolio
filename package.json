@@ -16,6 +16,7 @@
     "test:contract": "bddgen && playwright test --grep @contract",
     "test:a11y": "playwright test --grep @a11y",
     "test:visual": "playwright test --grep @visual",
+    "test:mobile": "playwright test --project=mobile-chrome --project=mobile-safari",
     "test:bdd": "bddgen && playwright test --project=bdd-chromium --project=bdd-chromium-guest --project=bdd-api",
     "test:headed": "playwright test --project=chromium --headed",
     "test:debug": "playwright test --project=chromium --debug",

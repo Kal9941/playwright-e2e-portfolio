@@ -27,6 +27,16 @@ export abstract class BasePage {
     return raw ? (JSON.parse(raw) as number[]) : [];
   }
 
+  /** Whether the document is wider than the viewport (a responsive layout never needs it). Probe, not a step. */
+  async hasHorizontalScroll(): Promise<boolean> {
+    return this.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  }
+
+  /** The browser's own connectivity flag (`navigator.onLine`), switched by `context.setOffline`. Probe, not a step. */
+  async isOnline(): Promise<boolean> {
+    return this.page.evaluate(() => navigator.onLine);
+  }
+
   /** The page's `main` landmark: scope of the ARIA structure snapshots (P2-01). */
   get main(): Locator {
     return this.page.getByRole('main');

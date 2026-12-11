@@ -3,7 +3,7 @@
 > **Updated:** 2026-12-11 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **128 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · a11y 12 · visual 6 · personas 23 · API 7 · unit 31 · BDD 21 (same source as `PROJECT_CONTEXT.md` §1); 266 executions across 3 browsers + API + unit + BDD (21 `@visual` run on Linux only), +11 in mock mode (`api-mock`, `bdd-api-mock`) = 277.
+- **134 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · a11y 12 · visual 6 · personas 23 · context 4 · mobile 2 · API 7 · unit 31 · BDD 21 (same source as `PROJECT_CONTEXT.md` §1); 290 executions across 3 browsers + 2 phones + API + unit + BDD (21 `@visual` run on Linux only), +11 in mock mode (`api-mock`, `bdd-api-mock`) = 301.
 - Active exceptions (`.only`/`@only`, `.skip`, `.fixme`, intentionally red): none (`@visual` skips off Linux by design).
 - Version: **v2.0** delivered (BDD layer P1-03 + hermetic mock mode P1-02, run 48622453970); releases `v1.0.0` and `v2.0.0` on GitHub.
 - Next: **v3.0 — Playwright feature depth** (plan approved 2026-12-11): 5 phases by layer, each phase a milestone; release `v3.0.0` when phase 5 closes. Goal: exercise the widest set of Playwright features inside real-domain tests, never as isolated showcase specs.
