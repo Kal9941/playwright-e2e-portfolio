@@ -166,7 +166,12 @@ Governed by the [Agents Context Framework](https://github.com/Kal9941/agents-con
 
 * [x] **v1.0 — Foundation:** POM + fixtures, 4 domains, strict API contracts, failure tooling, cross-browser CI.
 * [x] **v2.0 — BDD & mocks:** `playwright-bdd` layer with the 21 Cypress scenarios (`features/`); hermetic API mock mode (`USE_MOCKS`) built from measured responses.
-* [ ] **v3.0 — Quality layers:** accessibility (axe), visual baselines, k6 performance.
+* [ ] **v3.0 — Playwright feature depth:** five phases, each one exercising more of Playwright inside real-domain tests:
+  * **F1 Runner foundation:** tags, boxed steps, custom matchers, soft/poll assertions, worker and option fixtures, sharding + merged reports.
+  * **F2 Quality layers:** accessibility (axe + ARIA snapshots), visual baselines, special SauceDemo users, device emulation.
+  * **F3 Network & API:** route fulfill/abort, HAR record/replay, schema drift and discovery tools, JS coverage.
+  * **F4 Browser capabilities:** downloads, uploads, frames, dialogs, popups, auth, geolocation and more on an extra public target.
+  * **F5 Performance & diagnostics:** k6 load job, Performance API budgets, CDP throttling, WebKit race root cause.
 
 ---
 
