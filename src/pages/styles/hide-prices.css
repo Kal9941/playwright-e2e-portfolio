@@ -1,0 +1,5 @@
+/* Screenshot style: hides the price text but keeps its box. visual_user prices are random and their width
+   changes with the digits (50-61 px), so a mask (sized to the element) would differ between runs. */
+[data-test="inventory-item-price"] {
+  visibility: hidden !important;
+}
