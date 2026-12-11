@@ -7,8 +7,8 @@
 - Active exceptions (`.only`/`@only`, `.skip`, `.fixme`, intentionally red): none (`@visual` skips off Linux by design).
 - Version: **v2.0** delivered (BDD layer P1-03 + hermetic mock mode P1-02, run 48622453970); releases `v1.0.0` and `v2.0.0` on GitHub.
 - Next: **v3.0 — Playwright feature depth** (plan approved 2026-12-11): 5 phases by layer, each phase a milestone; release `v3.0.0` when phase 5 closes. Goal: exercise the widest set of Playwright features inside real-domain tests, never as isolated showcase specs.
-- **v3 progress (2026-12-11):** 8 of 12 items delivered — **F1 closed** (P1-04, P1-05, P1-06, P1-07) · **F2 closed** (P2-01, P1-01, P1-08) · **F3** P1-09 (`LOGS.md` §2). Remaining: **F3** P2-03 · **F4** P1-10 · **F5** P2-02, P2-04.
-- **Resume here:** F3 — P2-03 (discovery tools: measure first), then F4 P1-10.
+- **v3 progress (2026-12-11):** 9 of 12 items delivered — **F1 closed** (P1-04, P1-05, P1-06, P1-07) · **F2 closed** (P2-01, P1-01, P1-08) · **F3 closed** (P1-09, P2-03) (`LOGS.md` §2). Remaining: **F4** P1-10 · **F5** P2-02, P2-04.
+- **Resume here:** F4 — P1-10 (browser capabilities on `the-internet.herokuapp.com`, plus SauceDemo's PDF download: measure first), then F5.
 
 ---
 
@@ -19,7 +19,6 @@
 
 | ID | v3 | Item | Summary | Detail |
 |---|---|---|---|---|
-| P2-03 | F3 | Discovery tools | `scan:elements`, `audit:routes`, scheduled `schema:drift`, Chromium `page.coverage` | §5 P2-03 |
 | P1-10 | F4 | Browser capabilities (extra target) | downloads, uploads, frames, dialogs, popups, drag-drop, shadow DOM, auth, geolocation… | §5 P1-10 |
 | P2-02 | F5 | Performance | k6 load job + Playwright-side metrics (Performance API, CDP throttling) | §5 P2-02 |
 | P2-04 | F5 | Checkout first-field clear: root cause | confirm the suspected WebKit remount with an `addInitScript` MutationObserver | §5 P2-04 |
@@ -60,11 +59,6 @@
 #### P2-02 · Performance (v3 F5)
 - Port `performance/user_api_load.js` (p95 < 500 ms, errors < 1%) and run it as a separate CI job.
 - Playwright side: navigation/paint metrics via `page.evaluate` on the Performance API with a budget assertion; CDP session (Chromium) for network/CPU throttling on the `@smoke` path.
-
-#### P2-03 · Discovery tools (v3 F3)
-- `scan:elements`: download the SauceDemo bundle, inventory every `data-test`, alert on new/removed values used by Page Objects.
-- `audit:routes`: static check of `UsersApi` methods × API specs (method without test). `schema:drift`: compare live responses with the Zod schemas on a schedule.
-- Chromium `page.coverage` (JS) over the UI suite: report which bundle code the tests exercise, as input for gaps.
 
 #### P2-04 · Checkout first-field clear: root cause (v3 F5)
 - Measured: WebKit only, 1–4% of runs, first field cleared ~7 ms after fill; component has no reset code (bundle read 2026-12-10).
