@@ -14,6 +14,8 @@ import { A11yScanner } from '../support/a11y';
 import { recordFailure } from '../support/failureArtifacts';
 import { FailureTraceRecorder } from '../support/failureTrace';
 import { Inspector } from '../support/inspector';
+import { saveBundleCoverage } from '../support/jsCoverage';
+import { SAUCE_ASSETS } from '../support/sauceAssets';
 import { AUTH_DIR, sessionLabel } from '../support/session';
 
 interface PersonaFixtures {
@@ -50,6 +52,8 @@ export interface UiFixtures {
    * writes the classified diagnosis, the failure trace and the real DOM (see `failureArtifacts.ts`).
    */
   failureDiagnostics: void;
+  /** Auto, opt-in with `JS_COVERAGE=1` (Chromium only): saves the bundle code each test executed (P2-03). */
+  jsCoverage: void;
 }
 
 /**
@@ -126,6 +130,19 @@ export const test = base.extend<UiFixtures, PersonaFixtures>({
       const recorder = new FailureTraceRecorder(page);
       await use();
       await recordFailure(testInfo, { page, recorder });
+    },
+    { auto: true },
+  ],
+
+  jsCoverage: [
+    async ({ page, browserName }, use, testInfo) => {
+      if (!env.JS_COVERAGE || browserName !== 'chromium') return use();
+      await page.coverage.startJSCoverage({ resetOnNavigation: false });
+      await use();
+      // A test may close its page; no coverage then rather than a teardown error.
+      const entries = await page.coverage.stopJSCoverage().catch(() => []);
+      const bundle = entries.find((entry) => SAUCE_ASSETS.appBundle.test(entry.url));
+      if (bundle) saveBundleCoverage(testInfo, bundle);
     },
     { auto: true },
   ],

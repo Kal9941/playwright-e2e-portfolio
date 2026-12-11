@@ -32,6 +32,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run docs:lint
       - run: npm run test:unit
+      # P2-03: every UsersApi method must have a caller in tests/api or the BDD steps.
+      - run: npm run audit:routes
 
   changed:
     # PR fast gate: only the spec files changed against main (and the files they import).
