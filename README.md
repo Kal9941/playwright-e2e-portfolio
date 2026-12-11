@@ -1,31 +1,31 @@
-# 🎭 Playwright E2E & API Automation Portfolio (v2.0)
+# 🎭 Playwright E2E & API Portfolio — Cross-Browser Web, REST API & BDD
 
-[![Playwright Tests Pipeline](https://img.shields.io/github/actions/workflow/status/Kal9941/playwright-e2e-portfolio/playwright.yml?branch=main&label=Playwright%20Tests%20Pipeline&logo=github&style=for-the-badge)](https://github.com/Kal9941/playwright-e2e-portfolio/actions/workflows/playwright.yml)
-![Playwright](https://img.shields.io/badge/Playwright-v1.65-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
+[![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/playwright-e2e-portfolio/playwright.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/playwright-e2e-portfolio/actions/workflows/playwright.yml)
+![Playwright](https://img.shields.io/badge/Playwright-1.65-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Zod](https://img.shields.io/badge/Contracts-Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
-[![AI Governance](https://img.shields.io/badge/AI%20Governance-.agents%20Framework-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
+[![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> Playwright + TypeScript counterpart of [qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio): the same SauceDemo and JSONPlaceholder scope, built with the engineering depth of [cypress-enterprise-suite](https://github.com/Kal9941/cypress-enterprise-suite) — failure classification, failure traces, strict API contracts and agent governance.
+> **134 tests · 290 executions** on Chromium, Firefox, WebKit and 2 emulated phones · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Playwright + TypeScript counterpart of [qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same scenario titles.
 
 ---
 
-## ⚡ Executive Summary & Engineering ROI
+## ⚡ Executive Summary
 
-| Capability / Metric | Technical Implementation | Value Delivered |
+| Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 73 UI tests × Chromium, Firefox, WebKit + 6 on 2 emulated phones + 7 API + 31 unit + 21 BDD = **290 executions** | One suite proves behavior on the three browser engines |
-| **Fast authenticated runs** | `setup` project logs in once → `storageState` reused by every UI project | No repeated login in cart/checkout specs; login itself stays fully tested |
-| **Contract stability** | **Zod `.strict()`** schemas on every `/users` response | Any field drift fails with the complete list of mismatches |
-| **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator in the error | A red test arrives with category, cause and next action — not just a stack trace |
+| **Cross-browser coverage** | 73 UI tests × Chromium, Firefox, WebKit + 6 on 2 emulated phones + 7 API + 31 unit + 21 BDD | **290 executions** per run |
+| **Fast authenticated runs** | `setup` project logs in once → `storageState` reused by every UI project | One login per run; `login.spec.ts` still covers login with 12 tests |
+| **Contract stability** | **Zod `.strict()`** schemas on every `/users` response | An extra, missing or retyped field fails with the full list of mismatches |
+| **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator in the error | A red test arrives with category, cause and next action |
 | **Independent oracles** | Expected prices, tax and totals computed from the catalog, in cents | Checkout math is verified, not copied from the screen |
-| **Flakiness discipline** | Two WebKit-only app races measured and handled: side menu (~7% → 151/151) and checkout field clearing (~1.5% → 201/201) | Intermittency handled at its cause, without retries or sleeps |
-| **Self-tested tooling** | 11 unit tests pin the failure classifier against real Playwright error messages | Diagnostics stay trustworthy as signatures are added |
-| **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Deterministic agent behavior, auditable decisions |
+| **Flakiness at the cause** | Two WebKit-only app races measured and handled in the Page Objects | Side menu ~7% → 151/151; checkout field clearing ~1.5% → 201/201, with no retries or sleeps |
+| **Self-tested tooling** | 31 unit tests (11 on the classifier, fed with real Playwright errors) | Diagnostics, mock backend and CI summary checked without a browser |
+| **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Startup context 50% smaller than the full memory ([measured](https://github.com/Kal9941/agents-context-framework#-measured-on-the-production-projects)) |
 
 ---
 
-## 🔍 Curated Code Tour (Architecture Deep Dive)
+## 🔍 Code Tour
 
 * **[src/fixtures/ui.ts](src/fixtures/ui.ts):** the single entry point of UI specs — injects Page Objects, the `inspector` and the auto fixture that records every failure.
 * **[src/fixtures/api.ts](src/fixtures/api.ts):** the API entry point — a worker-scoped `APIRequestContext` shared by each worker's tests and an `apiMode` option fixture that the `api-mock` / `bdd-api-mock` projects set to run the same specs hermetically.
@@ -73,7 +73,7 @@ graph TD
 
 ---
 
-## 🧪 Test Suite Distribution
+## 🧪 Test Distribution
 
 | Spec | Scope | Tests |
 | :--- | :--- | :---: |
@@ -159,7 +159,7 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 
 ---
 
-## ⚙️ CI/CD Pipeline (GitHub Actions)
+## 🔄 CI/CD
 
 `.github/workflows/playwright.yml` runs on every push and pull request to `main` (and on demand):
 1. **Quality gates:** `typecheck` + `docs:lint` + framework unit tests.
@@ -172,12 +172,16 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 
 ## 🤖 AI Agent Governance (`.agents/`)
 
-Governed by the [Agents Context Framework](https://github.com/Kal9941/agents-context-framework):
-* `AGENTS.md` — operating rules with stable anchors (`[R-*]`), including the core directives ported from `cypress-enterprise-suite`.
-* `PROJECT_CONTEXT.md` — architecture, measured contracts and the canonical test inventory.
-* `ROADMAP.md` — prioritized backlog (P0/P1/P2) and session coordination.
-* `LOGS.md` — write-only log of validations and deliveries.
-* `skills/` — `init-project-context`, `update-context`, `pre-commit`.
+AI coding agents work on this repository under the [Agents Context Framework](https://github.com/Kal9941/agents-context-framework): rules, system facts, backlog and history live in four files, each split into a hot part read at every session start and a cold part opened on demand.
+
+| File | Holds |
+| :--- | :--- |
+| [`AGENTS.md`](.agents/AGENTS.md) | operating rules with stable anchors (`[R-*]`): evidence before any fix, a diagnostic budget, isolated runs, the README standard |
+| [`PROJECT_CONTEXT.md`](.agents/PROJECT_CONTEXT.md) | architecture, measured API contracts and the canonical test inventory |
+| [`ROADMAP.md`](.agents/ROADMAP.md) | prioritized backlog (P0–P2) and session coordination |
+| [`LOGS.md`](.agents/LOGS.md) | what was validated and delivered, and what was removed on purpose |
+
+Session skills in `.agents/skills/`: `init-project-context`, `update-context`, `pre-commit`. `npm run docs:lint` checks the structure in CI.
 
 ---
 
@@ -199,3 +203,6 @@ Governed by the [Agents Context Framework](https://github.com/Kal9941/agents-con
 **Klismam Monteiro** — QA Automation Engineer
 * **LinkedIn:** [klismam-monteiro](https://www.linkedin.com/in/klismam-monteiro-17bb37201)
 * **GitHub:** [@Kal9941](https://github.com/Kal9941)
+* **Email:** [klismammonteiro1994@gmail.com](mailto:klismammonteiro1994@gmail.com)
+
+**License:** distributed under the MIT License — see [LICENSE](LICENSE).
