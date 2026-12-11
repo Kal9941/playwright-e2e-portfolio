@@ -1,0 +1,7 @@
+- main:
+  - form "Checkout information":
+    - textbox "First Name"
+    - textbox "Last Name"
+    - textbox "Zip/Postal Code"
+    - button "Cancel"
+    - button "Continue"

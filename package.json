@@ -14,7 +14,9 @@
     "test:smoke": "bddgen && playwright test --grep @smoke",
     "test:security": "bddgen && playwright test --grep @security",
     "test:contract": "bddgen && playwright test --grep @contract",
-    "test:bdd":"bddgen && playwright test --project=bdd-chromium --project=bdd-chromium-guest --project=bdd-api",
+    "test:a11y": "playwright test --grep @a11y",
+    "test:visual": "playwright test --grep @visual",
+    "test:bdd": "bddgen && playwright test --project=bdd-chromium --project=bdd-chromium-guest --project=bdd-api",
     "test:headed": "playwright test --project=chromium --headed",
     "test:debug": "playwright test --project=chromium --debug",
     "report": "playwright show-report reports/html",
@@ -34,6 +36,7 @@
     "node": ">=20"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@faker-js/faker": "^10.6.0",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.12",

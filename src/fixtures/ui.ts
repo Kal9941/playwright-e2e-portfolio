@@ -5,17 +5,25 @@ import { CheckoutInfoPage } from '../pages/CheckoutInfoPage';
 import { CheckoutOverviewPage } from '../pages/CheckoutOverviewPage';
 import { InventoryPage } from '../pages/InventoryPage';
 import { LoginPage } from '../pages/LoginPage';
+import { A11yScanner } from '../support/a11y';
 import { recordFailure } from '../support/failureArtifacts';
 import { FailureTraceRecorder } from '../support/failureTrace';
 import { Inspector } from '../support/inspector';
 
-interface UiFixtures {
+export interface UiFixtures {
   loginPage: LoginPage;
   inventoryPage: InventoryPage;
   cartPage: CartPage;
   checkoutInfoPage: CheckoutInfoPage;
   checkoutOverviewPage: CheckoutOverviewPage;
   checkoutCompletePage: CheckoutCompletePage;
+  /** The flow's Page Objects as one object, for data-driven specs over `FLOW_PAGES`. */
+  flow: Pick<
+    UiFixtures,
+    'loginPage' | 'inventoryPage' | 'cartPage' | 'checkoutInfoPage' | 'checkoutOverviewPage' | 'checkoutCompletePage'
+  >;
+  /** axe scan of the current page (P2-01). */
+  a11y: A11yScanner;
   /** Discovery helpers (element inspection, DOM/component snapshots). Diagnostic use only. */
   inspector: Inspector;
   /**
@@ -47,6 +55,12 @@ export const test = base.extend<UiFixtures>({
   },
   checkoutCompletePage: async ({ page }, use) => {
     await use(new CheckoutCompletePage(page));
+  },
+  flow: async ({ loginPage, inventoryPage, cartPage, checkoutInfoPage, checkoutOverviewPage, checkoutCompletePage }, use) => {
+    await use({ loginPage, inventoryPage, cartPage, checkoutInfoPage, checkoutOverviewPage, checkoutCompletePage });
+  },
+  a11y: async ({ page }, use) => {
+    await use(new A11yScanner(page));
   },
   inspector: async ({ page }, use, testInfo) => {
     await use(new Inspector(page, testInfo));

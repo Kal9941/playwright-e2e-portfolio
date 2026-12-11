@@ -43,7 +43,13 @@ export default defineConfig<ApiOptions>({
   retries: isCI ? 2 : 0,
   workers: isCI ? 2 : undefined,
   timeout: 30_000,
-  expect: { timeout: 5_000 },
+  expect: {
+    timeout: 5_000,
+    // ARIA trees measured identical on the 3 engines: one file per page, no project/platform suffix.
+    toMatchAriaSnapshot: { pathTemplate: '{testDir}/__snapshots__/{testFilePath}/{arg}{ext}' },
+  },
+  // CI never writes a missing baseline (it would pass silently); the update mode passes --update-snapshots.
+  updateSnapshots: isCI ? 'none' : 'missing',
   outputDir: 'test-results',
   globalSetup: './src/support/globalSetup.ts',
   globalTeardown: './src/support/globalTeardown.ts',

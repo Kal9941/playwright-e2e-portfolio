@@ -1,0 +1,6 @@
+- main:
+  - text: QTY Description 1
+  - button "View details for Sauce Labs Backpack"
+  - text: "/carry\\.allTheThings\\(\\) with the sleek, streamlined Sly Pack that melds uncompromising style with unequaled laptop and tablet protection\\. \\$\\d+\\.\\d+ Payment Information: SauceCard #\\d+ Shipping Information: Free Pony Express Delivery! Price Total Item total: \\$\\d+\\.\\d+ Tax: \\$\\d+\\.\\d+ Total: \\$\\d+\\.\\d+/"
+  - button "Cancel"
+  - button "Finish"

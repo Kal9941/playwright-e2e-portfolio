@@ -27,6 +27,16 @@ export abstract class BasePage {
     return raw ? (JSON.parse(raw) as number[]) : [];
   }
 
+  /** The page's `main` landmark: scope of the ARIA structure snapshots (P2-01). */
+  get main(): Locator {
+    return this.page.getByRole('main');
+  }
+
+  /** The page's footer (`contentinfo`): holds the copyright year, masked in screenshots. */
+  get footer(): Locator {
+    return this.page.getByRole('contentinfo');
+  }
+
   protected byTestId(testId: string): Locator {
     return this.page.getByTestId(testId);
   }

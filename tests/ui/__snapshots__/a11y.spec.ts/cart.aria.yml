@@ -1,0 +1,7 @@
+- main:
+  - text: QTY Description 1
+  - button "View details for Sauce Labs Backpack"
+  - text: /carry\.allTheThings\(\) with the sleek, streamlined Sly Pack that melds uncompromising style with unequaled laptop and tablet protection\. \$\d+\.\d+/
+  - button "Remove"
+  - button "Continue Shopping"
+  - button "Checkout"
