@@ -7,8 +7,8 @@
 - Active exceptions (`.only`/`@only`, `.skip`, `.fixme`, intentionally red): none (`@visual` skips off Linux by design).
 - Version: **v2.0** delivered (BDD layer P1-03 + hermetic mock mode P1-02, run 48622453970); releases `v1.0.0` and `v2.0.0` on GitHub.
 - Next: **v3.0 — Playwright feature depth** (plan approved 2026-12-11): 5 phases by layer, each phase a milestone; release `v3.0.0` when phase 5 closes. Goal: exercise the widest set of Playwright features inside real-domain tests, never as isolated showcase specs.
-- **v3 progress (2026-12-11):** 6 of 12 items delivered — **F1 closed** (P1-04, P1-05, P1-06, P1-07) · **F2** P2-01, P1-01 (`LOGS.md` §2). Remaining: **F2** P1-08 · **F3** P1-09, P2-03 · **F4** P1-10 · **F5** P2-02, P2-04.
-- **Resume here:** F2 — P1-08 (design approved 2026-12-11: `mobile-chrome`/`mobile-safari` projects on `@smoke`+`@mobile`, `context.spec` timezone+clock and offline), then F3.
+- **v3 progress (2026-12-11):** 7 of 12 items delivered — **F1 closed** (P1-04, P1-05, P1-06, P1-07) · **F2 closed** (P2-01, P1-01, P1-08) (`LOGS.md` §2). Remaining: **F3** P1-09, P2-03 · **F4** P1-10 · **F5** P2-02, P2-04.
+- **Resume here:** F3 — P1-09 (network control on SauceDemo: measure first), then P2-03.
 
 ---
 
@@ -19,7 +19,6 @@
 
 | ID | v3 | Item | Summary | Detail |
 |---|---|---|---|---|
-| P1-08 | F2 | Device and context emulation | mobile projects, locale/timezone, `colorScheme`, offline | §5 P1-08 |
 | P1-09 | F3 | Network control on SauceDemo | `route.fulfill`/`abort`, `routeFromHAR` record/replay, `waitForResponse` | §5 P1-09 |
 | P2-03 | F3 | Discovery tools | `scan:elements`, `audit:routes`, scheduled `schema:drift`, Chromium `page.coverage` | §5 P2-03 |
 | P1-10 | F4 | Browser capabilities (extra target) | downloads, uploads, frames, dialogs, popups, drag-drop, shadow DOM, auth, geolocation… | §5 P1-10 |
@@ -50,10 +49,6 @@
 
 
 ### 🟡 P1 — Pending rules and features
-
-#### P1-08 · Device and context emulation (v3 F2)
-- Mobile projects from `devices` (one iPhone on WebKit, one Pixel on Chromium) running the `@smoke` subset; measure SauceDemo's responsive layout first.
-- Context options exercised with a real assertion each: `locale`/`timezoneId`, `colorScheme`, `context.setOffline(true)`, `reducedMotion`.
 
 #### P1-09 · Network control on SauceDemo (v3 F3)
 - `page.route` with `fulfill`/`abort` for what SauceDemo cannot produce on demand: broken product images, failed static assets; `[R-MOCK]` applies (mock born from measurement).

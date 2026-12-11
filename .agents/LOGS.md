@@ -22,6 +22,8 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-11 · P1-08 device and context emulation (v3 F2, closes F2) · PR #4 (main 0a78963), PR run 48838781037, main run 48839932827 · all jobs green incl. the new `Mobile tests` jobs, merged JUnit 288 tests 0 failures.
+  `mobile-chrome`/`mobile-safari` projects on `@smoke`+`@mobile`; `context.spec` footer year per `timezoneId` + `page.clock`, offline in-app vs full load; `locale`/`colorScheme`/`reducedMotion` left out (site ignores them); 6 tests (134).
 - 2026-12-11 · P1-01 special SauceDemo users (v3 F2) · PR #3 (main 7878508, 327c2e5, c1ce0e7, 41462dc), baselines runs 48823718154 / 48825627631, PR run 48828315486, main run 48833684964 · all jobs green, merged JUnit 260 tests 0 failures.
   `persona` worker option + per-worker login; problem/error/performance_glitch/visual users as `@known-defect` (id-parity cart rules, sort, links, checkout, layout drift); visual_user prices hidden by `stylePath` (a mask varied 1008 px); 23 tests (128).
 - 2026-12-11 · P2-01 accessibility and visual checks (v3 F2) · PR #2 (main 368e5a5, 4d2e026), baselines run 48811394080, PR run 48812401659, main run 48816723710 · all jobs green, merged JUnit 191 tests 0 failures.
