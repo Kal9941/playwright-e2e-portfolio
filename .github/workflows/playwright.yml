@@ -198,6 +198,11 @@ jobs:
     # Runs even when a test job failed, so the merged report shows the failure.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    env:
+      # One name per BLOB_REPORT above (UI = browser × shard): keep in sync with the jobs.
+      EXPECTED_BLOBS: >-
+        api api-mock bdd
+        ui-chromium-1 ui-chromium-2 ui-firefox-1 ui-firefox-2 ui-webkit-1 ui-webkit-2
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -211,7 +216,21 @@ jobs:
           pattern: blob-*
           merge-multiple: true
           path: reports/blob
-      - run: npx playwright merge-reports --config merge.config.ts reports/blob
+      # A job that died before its upload leaves no blob: name it instead of a silent partial "passed".
+      - name: Check missing blobs
+        id: blobs
+        run: |
+          missing=""
+          for name in $EXPECTED_BLOBS; do
+            [ -f "reports/blob/$name.zip" ] || missing="${missing:+$missing,}$name"
+          done
+          echo "MISSING_BLOBS=$missing" >> "$GITHUB_ENV"
+          if ls reports/blob/*.zip >/dev/null 2>&1; then echo "any=true" >> "$GITHUB_OUTPUT"; else
+            echo "## Playwright summary — no results" >> "$GITHUB_STEP_SUMMARY"
+            echo "> ⚠️ No test job produced a report (missing: \`${missing//,/\`, \`}\`)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: ${{ steps.blobs.outputs.any == 'true' }}
+        run: npx playwright merge-reports --config merge.config.ts reports/blob
       - name: Upload merged report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4

@@ -38,12 +38,18 @@ export function toSummaryRow(test: TestCase): SummaryRow {
   };
 }
 
-/** Markdown for the CI step summary: totals, per-project table and, when red, failures by category. */
-export function renderSummary(rows: SummaryRow[], status: string): string {
+/**
+ * Markdown for the CI step summary: totals, per-project table and, when red, failures by category.
+ * `missing` = jobs whose blob never reached the merge: the report is then partial, never "passed".
+ */
+export function renderSummary(rows: SummaryRow[], status: string, missing: string[] = []): string {
   const totals = countBy(rows, (r) => r.outcome);
   const lines = [
-    `## Playwright summary — ${status}`,
+    `## Playwright summary — ${missing.length > 0 ? 'incomplete' : status}`,
     '',
+    ...(missing.length > 0
+      ? [`> ⚠️ Missing results from: ${missing.map((name) => `\`${name}\``).join(', ')}`, '']
+      : []),
     COLUMNS.map(([outcome, label]) => `${totals.get(outcome) ?? 0} ${label}`).join(' · '),
     '',
     `| Project | ${COLUMNS.map(([, label]) => label[0]!.toUpperCase() + label.slice(1)).join(' | ')} |`,
@@ -79,7 +85,9 @@ export default class SummaryReporter implements Reporter {
   }
 
   onEnd(result: FullResult): void {
-    const markdown = renderSummary((this.suite?.allTests() ?? []).map(toSummaryRow), result.status);
+    // Set by the CI merge job: expected blobs that were not downloaded (job died before its upload).
+    const missing = (process.env.MISSING_BLOBS ?? '').split(',').map((name) => name.trim()).filter(Boolean);
+    const markdown = renderSummary((this.suite?.allTests() ?? []).map(toSummaryRow), result.status, missing);
     const target = process.env.GITHUB_STEP_SUMMARY;
     if (target) appendFileSync(target, markdown);
     else console.log(markdown);

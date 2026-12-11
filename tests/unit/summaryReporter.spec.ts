@@ -1,6 +1,8 @@
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import type { TestCase } from '@playwright/test/reporter';
-import { renderSummary, toSummaryRow, type SummaryRow } from '../../src/support/reporters/summaryReporter';
+import type { FullConfig, FullResult, Suite, TestCase } from '@playwright/test/reporter';
+import SummaryReporter, { renderSummary, toSummaryRow, type SummaryRow } from '../../src/support/reporters/summaryReporter';
 
 const row = (project: string, outcome: SummaryRow['outcome'], extra: Partial<SummaryRow> = {}): SummaryRow => ({
   project,
@@ -66,6 +68,36 @@ test.describe('Summary reporter', () => {
     const md = renderSummary([row('chromium', 'expected'), row('api', 'flaky')], 'passed');
 
     expect(md).not.toContain('Failures by category');
+  });
+
+  test('Should flag the summary as incomplete when expected blobs are missing', () => {
+    const md = renderSummary([row('chromium', 'expected')], 'passed', ['ui-webkit-2', 'bdd']);
+
+    expect(md).toContain('## Playwright summary — incomplete');
+    expect(md).not.toContain('— passed');
+    expect(md).toContain('Missing results from: `ui-webkit-2`, `bdd`');
+  });
+
+  test('Should append to the step summary and read missing blobs from the environment', () => {
+    const file = join(test.info().outputPath(), 'summary.md');
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, 'previous step\n');
+    process.env.GITHUB_STEP_SUMMARY = file;
+    process.env.MISSING_BLOBS = 'api';
+    const reporter = new SummaryReporter();
+
+    try {
+      reporter.onBegin({} as FullConfig, { allTests: () => [] } as unknown as Suite);
+      reporter.onEnd({ status: 'passed' } as FullResult);
+    } finally {
+      delete process.env.GITHUB_STEP_SUMMARY;
+      delete process.env.MISSING_BLOBS;
+    }
+
+    const written = readFileSync(file, 'utf8');
+    expect(written.startsWith('previous step\n')).toBe(true);
+    expect(written).toContain('## Playwright summary — incomplete');
+    expect(written).toContain('Missing results from: `api`');
   });
 
   test('Should escape pipes in test titles', () => {
