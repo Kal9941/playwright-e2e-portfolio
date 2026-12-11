@@ -21,6 +21,8 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-11 · P1-01 special SauceDemo users (v3 F2) · PR #3 (main 7878508, 327c2e5, c1ce0e7, 41462dc), baselines runs 48823718154 / 48825627631, PR run 48828315486, main run 48833684964 · all jobs green, merged JUnit 260 tests 0 failures.
+  `persona` worker option + per-worker login; problem/error/performance_glitch/visual users as `@known-defect` (id-parity cart rules, sort, links, checkout, layout drift); visual_user prices hidden by `stylePath` (a mask varied 1008 px); 23 tests (128).
 - 2026-12-11 · P2-01 accessibility and visual checks (v3 F2) · PR #2 (main 368e5a5, 4d2e026), baselines run 48811394080, PR run 48812401659, main run 48816723710 · all jobs green, merged JUnit 191 tests 0 failures.
   axe vs measured baseline (no h1 on every page, login logo outside a landmark), ARIA snapshot of `main`, full-page screenshots (18 Linux PNGs, footer masked); `@a11y`/`@visual`; 18 tests (105).
 - 2026-12-11 · P1-07 CI at scale (v3 F1, closes F1) · PR #1, rebased on main as 1f76c0f, df9eef6, cf31bc4; PR run 48806122128, main run 48808380374 (`changed` skipped on push, tests still ran) · 12/12 jobs green, 9/9 blobs, merged JUnit 137 tests 0 failures.

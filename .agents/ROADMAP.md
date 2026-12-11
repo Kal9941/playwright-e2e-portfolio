@@ -7,8 +7,8 @@
 - Active exceptions (`.only`/`@only`, `.skip`, `.fixme`, intentionally red): none (`@visual` skips off Linux by design).
 - Version: **v2.0** delivered (BDD layer P1-03 + hermetic mock mode P1-02, run 48622453970); releases `v1.0.0` and `v2.0.0` on GitHub.
 - Next: **v3.0 — Playwright feature depth** (plan approved 2026-12-11): 5 phases by layer, each phase a milestone; release `v3.0.0` when phase 5 closes. Goal: exercise the widest set of Playwright features inside real-domain tests, never as isolated showcase specs.
-- **v3 progress (2026-12-11):** 5 of 12 items delivered — **F1 closed** (P1-04, P1-05, P1-06, P1-07) · **F2** P2-01 (`LOGS.md` §2). Remaining: **F2** P1-01 (now also owns the `persona` option + per-worker login), P1-08 · **F3** P1-09, P2-03 · **F4** P1-10 · **F5** P2-02, P2-04.
-- **Resume here:** F2 — P1-01 (special SauceDemo users + `persona` option; `visual_user` reuses the P2-01 visual layer), then P1-08.
+- **v3 progress (2026-12-11):** 6 of 12 items delivered — **F1 closed** (P1-04, P1-05, P1-06, P1-07) · **F2** P2-01, P1-01 (`LOGS.md` §2). Remaining: **F2** P1-08 · **F3** P1-09, P2-03 · **F4** P1-10 · **F5** P2-02, P2-04.
+- **Resume here:** F2 — P1-08 (design approved 2026-12-11: `mobile-chrome`/`mobile-safari` projects on `@smoke`+`@mobile`, `context.spec` timezone+clock and offline), then F3.
 
 ---
 
@@ -19,7 +19,6 @@
 
 | ID | v3 | Item | Summary | Detail |
 |---|---|---|---|---|
-| P1-01 | F2 | Special SauceDemo users | `problem_user`, `error_user`, `performance_glitch_user`, `visual_user`; `persona` option + per-worker login | §5 P1-01 |
 | P1-08 | F2 | Device and context emulation | mobile projects, locale/timezone, `colorScheme`, offline | §5 P1-08 |
 | P1-09 | F3 | Network control on SauceDemo | `route.fulfill`/`abort`, `routeFromHAR` record/replay, `waitForResponse` | §5 P1-09 |
 | P2-03 | F3 | Discovery tools | `scan:elements`, `audit:routes`, scheduled `schema:drift`, Chromium `page.coverage` | §5 P2-03 |
@@ -52,12 +51,6 @@
 
 ### 🟡 P1 — Pending rules and features
 
-#### P1-01 · Special SauceDemo users
-- `problem_user` (broken images/sorting), `error_user` (checkout errors), `performance_glitch_user` (slow login → timing assertions), `visual_user` (layout drift → visual checks, links with P2-01).
-- Measure each behavior first (`[R-REAL]`), then triage (`[F-TRIAGE]`).
-- v3 phase F2: uses the F1 toolkit (`expect.poll`/`toPass` for `performance_glitch_user`, tags) and the P2-01 visual layer for `visual_user`.
-- From P1-06 (operator decision 2026-12-11): `persona` option fixture (`test.use({ persona: 'problem' })`) with a worker-scoped login overriding `storageState`; `standard` keeps the `setup` project file.
-
 #### P1-08 · Device and context emulation (v3 F2)
 - Mobile projects from `devices` (one iPhone on WebKit, one Pixel on Chromium) running the `@smoke` subset; measure SauceDemo's responsive layout first.
 - Context options exercised with a real assertion each: `locale`/`timezoneId`, `colorScheme`, `context.setOffline(true)`, `reducedMotion`.
@@ -69,6 +62,7 @@
 
 #### P1-10 · Browser capabilities on an extra target (v3 F4)
 - New target `the-internet.herokuapp.com` (operator decision 2026-12-11): new `EXTRA_URL` in `env.ts`, own project and Page Objects; SauceDemo/JSONPlaceholder stay the main domain.
+- SauceDemo already has a real download (measured 2026-12-11, operator decision: here, not in P1-08): checkout complete → `generate-pdf-order` saves `swag-labs-order-<timestamp>.pdf`, order date formatted `en-US` in the browser time zone.
 - Candidates, each kept only if the target exposes it (`[R-REAL]`): downloads (`waitForEvent('download')`), uploads (`setInputFiles`, `filechooser`), frames (`frameLocator`), dialogs (`page.on('dialog')`), new tabs (`context.waitForEvent('page')`), drag-and-drop, hovers, shadow DOM, basic auth (`httpCredentials`), geolocation and permissions, `addLocatorHandler` for an overlay, `page.clock`, `routeWebSocket`.
 - Triage the list with `[F-TRIAGE]` after measuring; an item without a stage is dropped, never faked.
 
