@@ -29,12 +29,12 @@ Playwright + TypeScript counterpart of `qa-cypress-portfolio`: Web E2E on [Sauce
 | `tests/unit/failureClassifier.spec.ts` | 11 | failure classifier fed with real error messages | framework self-test, no browser |
 | `tests/unit/mockUsersBackend.spec.ts` | 9 | mock backend pinned to the measured API behavior | framework self-test, no network |
 | `tests/unit/matchers.spec.ts` | 3 | `toMatchSchema` pass, failure message (API_CONTRACT) and `.not` | framework self-test, no browser |
-| `tests/unit/summaryReporter.spec.ts` | 6 | CI step summary: totals, per project, failures by category, retries, escaping | framework self-test, no browser |
+| `tests/unit/summaryReporter.spec.ts` | 8 | CI step summary: totals, per project, failures by category, retries, missing blobs, append, escaping | framework self-test, no browser |
 | `features/guest/login.feature` | 10 | BDD v2: login, required fields, 5 security payloads | `bdd-chromium-guest` (no session) |
 | `features/ui/cart.feature` | 5 | BDD v2: add/remove, badge, button state | `bdd-chromium` only |
 | `features/ui/checkout.feature` | 2 | BDD v2: purchase, empty-info error | `bdd-chromium` only |
 | `features/api/user_api.feature` | 4 | BDD v2: GET list, POST, PUT, DELETE with strict contracts | `bdd-api` |
-| **Total** | **85** | 28 UI × 3 browsers + 7 API + 29 unit + 21 BDD = **141 executions**; + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **152** (+1 setup, +1 teardown) | |
+| **Total** | **87** | 28 UI × 3 browsers + 7 API + 31 unit + 21 BDD = **143 executions**; + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **154** (+1 setup, +1 teardown) | |
 
 Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -135,7 +135,7 @@ reports/  test-results/  generated (git-ignored)
 | `tests/unit/failureClassifier.spec.ts` | 11 | framework self-test | — |
 | `tests/unit/mockUsersBackend.spec.ts` | 9 | framework self-test (mock mode) | `/users` (in memory) |
 | `tests/unit/matchers.spec.ts` | 3 | framework self-test (domain matchers) | — |
-| `tests/unit/summaryReporter.spec.ts` | 6 | framework self-test (CI summary reporter) | — |
+| `tests/unit/summaryReporter.spec.ts` | 8 | framework self-test (CI summary reporter) | — |
 | `tests/setup/auth.setup.ts` | 1 (setup) | session bootstrap | `/` |
 | `tests/setup/auth.teardown.ts` | 1 (teardown) | removes this session's stored login | — |
 | `features/guest/login.feature` | 10 | BDD authentication & security | `/`, `/inventory.html` |
@@ -242,9 +242,11 @@ reports/  test-results/  generated (git-ignored)
 ### 10.10 `tests/unit/summaryReporter.spec.ts`
 | # | L: | Title | Validates |
 |---|---|---|---|
-| 1 | 14 | Should total outcomes and list them per project | totals line + per-project rows |
-| 2 | 26 | Should count a retried test once as flaky | `toSummaryRow` uses `outcome()`, category from the last attempt |
-| 3 | 44 | Should group failures by classifier category | category table + failed test list |
-| 4 | 59 | Should list a failure without annotation as UNCLASSIFIED | fallback category |
-| 5 | 65 | Should omit the failures section when nothing failed | no empty section |
-| 6 | 71 | Should escape pipes in test titles | Markdown table stays valid |
+| 1 | 16 | Should total outcomes and list them per project | totals line + per-project rows |
+| 2 | 28 | Should count a retried test once as flaky | `toSummaryRow` uses `outcome()`, category from the last attempt |
+| 3 | 46 | Should group failures by classifier category | category table + failed test list |
+| 4 | 61 | Should list a failure without annotation as UNCLASSIFIED | fallback category |
+| 5 | 67 | Should omit the failures section when nothing failed | no empty section |
+| 6 | 73 | Should flag the summary as incomplete when expected blobs are missing | "incomplete" title, never "passed", names the jobs |
+| 7 | 81 | Should append to the step summary and read missing blobs from the environment | `GITHUB_STEP_SUMMARY` appended, `MISSING_BLOBS` read |
+| 8 | 103 | Should escape pipes in test titles | Markdown list item stays valid |
