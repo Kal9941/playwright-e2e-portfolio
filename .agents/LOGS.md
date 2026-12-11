@@ -23,6 +23,8 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-11 · P1-09 network control on SauceDemo (v3 F3) · PR #5 (main 4f632f3), PR run 48856458461, main run 48859936048 · all jobs green, PR merged JUnit 303 tests 0 failures.
+  `network.spec`: deep-link 404 (`@known-defect`), no images, no app bundle, `page.route` vs `context.route`, HAR replay with a tripwire (0 live requests); HAR via `npm run har:record`; 5 tests (139).
 - 2026-12-11 · P1-08 device and context emulation (v3 F2, closes F2) · PR #4 (main 0a78963), PR run 48838781037, main run 48839932827 · all jobs green incl. the new `Mobile tests` jobs, merged JUnit 288 tests 0 failures.
   `mobile-chrome`/`mobile-safari` projects on `@smoke`+`@mobile`; `context.spec` footer year per `timezoneId` + `page.clock`, offline in-app vs full load; `locale`/`colorScheme`/`reducedMotion` left out (site ignores them); 6 tests (134).
 - 2026-12-11 · P1-01 special SauceDemo users (v3 F2) · PR #3 (main 7878508, 327c2e5, c1ce0e7, 41462dc), baselines runs 48823718154 / 48825627631, PR run 48828315486, main run 48833684964 · all jobs green, merged JUnit 260 tests 0 failures.
