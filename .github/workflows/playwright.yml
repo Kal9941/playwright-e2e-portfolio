@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: 'Regenerate the @visual screenshot baselines (Linux) and upload them as an artifact; the normal suite is skipped'
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -51,7 +56,7 @@ jobs:
     name: API tests
     needs: [quality-gates, changed]
     # `changed` is skipped on push: run unless something upstream failed.
-    if: ${{ !failure() && !cancelled() }}
+    if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
     env:
       BLOB_REPORT: api
@@ -83,7 +88,7 @@ jobs:
   api-mock:
     name: API tests (hermetic mock mode)
     needs: [quality-gates, changed]
-    if: ${{ !failure() && !cancelled() }}
+    if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
     env:
       # Unreachable on purpose: a request that escapes the mock fails the job instead of passing on the network.
@@ -119,7 +124,7 @@ jobs:
   bdd:
     name: BDD tests (Chromium + API)
     needs: [quality-gates, changed]
-    if: ${{ !failure() && !cancelled() }}
+    if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
     env:
       BLOB_REPORT: bdd
@@ -155,7 +160,7 @@ jobs:
   ui:
     name: UI tests · ${{ matrix.browser }} · ${{ matrix.shardIndex }}/2
     needs: [quality-gates, changed]
-    if: ${{ !failure() && !cancelled() }}
+    if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -196,7 +201,7 @@ jobs:
     name: Merge reports & summary
     needs: [api, api-mock, bdd, ui]
     # Runs even when a test job failed, so the merged report shows the failure.
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
     env:
       # One name per BLOB_REPORT above (UI = browser × shard): keep in sync with the jobs.
@@ -240,3 +245,31 @@ jobs:
             reports/html/
             reports/junit/
           retention-days: 14
+
+  visual-baselines:
+    # workflow_dispatch with update_snapshots=true: Linux screenshots for every browser, committed after review.
+    name: Visual baselines · ${{ matrix.browser }}
+    if: ${{ github.event.inputs.update_snapshots == 'true' }}
+    needs: quality-gates
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium ${{ matrix.browser }}
+      - run: npx playwright test --project=${{ matrix.browser }} --grep @visual --update-snapshots
+      - name: Upload baselines
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-baselines-${{ matrix.browser }}
+          path: tests/ui/visual.spec.ts-snapshots/
+          retention-days: 7
