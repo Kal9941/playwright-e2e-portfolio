@@ -1,0 +1,70 @@
+name: Discovery
+
+# v3 P2-03: drift watch that does not depend on a push. Daily and on demand: the live SauceDemo bundle vs
+# the Page Objects, the live JSONPlaceholder API vs the Zod contracts, and the bundle code the UI suite runs.
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  scan-elements:
+    name: scan:elements (bundle vs Page Objects)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run scan:elements
+      - name: Upload report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: discovery-elements
+          path: reports/discovery/
+          retention-days: 14
+
+  schema-drift:
+    name: schema:drift (live API vs contracts)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run schema:drift
+
+  js-coverage:
+    name: JS coverage (UI suite on Chromium)
+    runs-on: ubuntu-latest
+    env:
+      JS_COVERAGE: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Coverage is the product here: a red test still leaves its coverage, and the report always runs.
+      - run: npx playwright test --project=chromium
+      - name: Coverage report
+        if: ${{ !cancelled() }}
+        run: npm run coverage:report
+      - name: Upload report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: discovery-js-coverage
+          path: reports/coverage/summary.md
+          retention-days: 14

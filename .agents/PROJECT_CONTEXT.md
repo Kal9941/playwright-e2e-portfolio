@@ -39,11 +39,12 @@ Playwright + TypeScript counterpart of `qa-cypress-portfolio`: Web E2E on [Sauce
 | `tests/unit/mockUsersBackend.spec.ts` | 9 | mock backend pinned to the measured API behavior | framework self-test, no network |
 | `tests/unit/matchers.spec.ts` | 3 | `toMatchSchema` pass, failure message (API_CONTRACT) and `.not` | framework self-test, no browser |
 | `tests/unit/summaryReporter.spec.ts` | 8 | CI step summary: totals, per project, failures by category, retries, missing blobs, append, escaping | framework self-test, no browser |
+| `tests/unit/discovery.spec.ts` | 6 | discovery tools: bundle/Page Object `data-test` extraction and cross-check, `UsersApi` route audit, V8 coverage ranges → ids that ran | |
 | `features/guest/login.feature` | 10 | BDD v2: login, required fields, 5 security payloads | `bdd-chromium-guest` (no session) |
 | `features/ui/cart.feature` | 5 | BDD v2: add/remove, badge, button state | `bdd-chromium` only |
 | `features/ui/checkout.feature` | 2 | BDD v2: purchase, empty-info error | `bdd-chromium` only |
 | `features/api/user_api.feature` | 4 | BDD v2: GET list, POST, PUT, DELETE with strict contracts | `bdd-api` |
-| **Total** | **139** | 78 UI × 3 browsers + 6 on 2 phones (4 `@smoke` + 2 `@mobile`) + 7 API + 31 unit + 21 BDD = **305 executions** (21 `@visual` skipped off Linux); + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **316** (+1 setup, +1 teardown) | |
+| **Total** | **145** | 78 UI × 3 browsers + 6 on 2 phones (4 `@smoke` + 2 `@mobile`) + 7 API + 37 unit + 21 BDD = **311 executions** (21 `@visual` skipped off Linux); + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **322** (+1 setup, +1 teardown) | |
 
 Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -64,6 +65,12 @@ Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: 
 scripts/lint-agents.js   docs:lint for .agents/
 scripts/record-api-mocks.mts  mocks:record (real GET /users → src/api/mocks/users.json)
 scripts/record-sauce-har.mts  har:record (guest login → inventory → add to cart on Chromium, images aborted → src/mocks/saucedemo-session.har)
+scripts/scan-elements.mts     scan:elements (live bundle data-test ids vs Page Object ids; exit 1 when a PO id is gone)
+scripts/audit-routes.mts      audit:routes (UsersApi methods without a caller in tests/api or features/steps; quality gate)
+scripts/schema-drift.mts      schema:drift (live /users endpoints vs the strict Zod schemas, every mismatch listed)
+scripts/coverage-report.mts   coverage:report (merges JS_COVERAGE=1 runs: % bundle executed, data-test ids that ran / never ran)
+src/support/discovery/       pure logic of the four tools (unit-tested; no relative imports, loaded by Node scripts)
+.github/workflows/discovery.yml  daily 06:00 UTC + manual: scan:elements, schema:drift, JS coverage
 src/support/sauceAssets.ts    URL patterns of what SauceDemo fetches (site, app bundle, images, browser PWA metadata) + HAR path
 src/config/env.ts        validated environment (Zod) + auth state path
 src/pages/               Page Objects (BasePage, HeaderComponent, Login, Inventory, Cart, Checkout*)
@@ -106,6 +113,7 @@ reports/  test-results/  generated (git-ignored)
 - **Failure pipeline:** classifier (9 categories) → trace refinement → artifacts per session (`AGENTS.md` §5).
 - **Steps and tags (v3 P1-04):** Page Object / `UsersApi` actions are boxed `test.step`s via the `@step` decorator (`src/support/step.ts`); tests carry intent tags (`@smoke` 25, `@security` 20, `@contract` 11, `@known-defect` 110, `@a11y` 36, `@visual` 21, `@mobile` 4 executions) and `known-defect` annotations.
 - **Personas (v3 P1-01):** worker option `persona` (`standard` default = the `setup` session); any other persona logs in once per worker (`personaState`, file `playwright/.auth/<label>/<user>-w<n>.json`, removed by `cleanup`) and overrides `storageState`. A worker option must be set at the top of a spec file.
+- **Discovery (v3 P2-03):** `audit:routes` gates every push/PR; `scan:elements`, `schema:drift` and JS coverage run in the scheduled `discovery.yml`. JS coverage is the `jsCoverage` auto fixture (`JS_COVERAGE=1`, Chromium only) writing `reports/coverage/raw/` + the bundle source; the site has no source map, so the report anchors on `data-test` literals.
 - **Network (v3 P1-09):** route patterns live in `src/support/sauceAssets.ts` (hash-agnostic). The HAR is recorded by `npm run har:record` (Chromium, no images, ~590 KB: almost all the JS bundle) and replayed with `notFound: 'fallback'` over a tripwire route that collects any request that would reach the live site.
 - **Emulation (v3 P1-08):** projects `mobile-chrome` (Pixel 7) and `mobile-safari` (iPhone 15) run `grep: /@smoke|@mobile/`; desktop projects `grepInvert: /@mobile/`. Context options are set per `describe` with `test.use` (`timezoneId`) or on the fixture `context` (`setOffline`); time is frozen with `page.clock`.
 - **Quality layers (v3 P2-01):** axe via `@axe-core/playwright` compared exactly with `src/data/a11yBaseline.ts`; `toMatchAriaSnapshot` on each page's `main`; `toHaveScreenshot` with Linux baselines regenerated by the CI `update_snapshots` dispatch mode. CI runs with `updateSnapshots: 'none'` (a missing baseline fails).
@@ -167,6 +175,7 @@ reports/  test-results/  generated (git-ignored)
 | `tests/unit/mockUsersBackend.spec.ts` | 9 | framework self-test (mock mode) | `/users` (in memory) |
 | `tests/unit/matchers.spec.ts` | 3 | framework self-test (domain matchers) | — |
 | `tests/unit/summaryReporter.spec.ts` | 8 | framework self-test (CI summary reporter) | — |
+| `tests/unit/discovery.spec.ts` | 6 | framework self-test (discovery tools, P2-03) | — |
 | `tests/setup/auth.setup.ts` | 1 (setup) | session bootstrap | `/` |
 | `tests/setup/auth.teardown.ts` | 1 (teardown) | removes this session's stored login | — |
 | `features/guest/login.feature` | 10 | BDD authentication & security | `/`, `/inventory.html` |
@@ -340,3 +349,13 @@ reports/  test-results/  generated (git-ignored)
 | `network` | 46 | Network control › Should render nothing without the application bundle | bundle `requestfailed`, 0 items, no header |
 | `network` | 57 | Network control › Should limit page.route to its page and extend context.route to new pages | page A broken / sibling loaded; new page after `context.route` broken |
 | `network` | 82 | HAR replay › Should replay login, catalog and cart from a recorded HAR without reaching the site | login + 6 items + badge from the HAR, tripwire list empty |
+
+### 10.16 `tests/unit/discovery.spec.ts` (P2-03)
+| # | L: | Title | Validates |
+|---|---|---|---|
+| 1 | 17 | Discovery: elements › Should read exact ids and template prefixes from the bundle | `"data-test"`/`testId` literals, templates cut at `${` |
+| 2 | 27 | Discovery: elements › Should read static and template ids from Page Object sources | `byTestId`/`getByTestId`, static and template |
+| 3 | 39 | Discovery: elements › Should flag a Page Object id the bundle lost and list bundle ids no Page Object uses | missing / unused; composed `add-to-cart` found by literal |
+| 4 | 55 | Discovery: API routes › Should count the spec files that call each UsersApi method and flag the untested ones | callers per `@step` method, empty list = untested |
+| 5 | 81 | Discovery: JS coverage › Should keep only executed bytes, honoring nested unexecuted blocks | innermost V8 range wins |
+| 6 | 88 | Discovery: JS coverage › Should split data-test ids by whether their code ran | id literal offset inside / outside executed ranges |

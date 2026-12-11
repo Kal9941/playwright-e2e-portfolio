@@ -15,6 +15,8 @@ const EnvSchema = z.object({
   // API transport (AGENTS.md [R-MOCK]): false = real JSONPlaceholder (default, catches contract drift);
   // true = hermetic in-memory backend built from recorded responses. UI always hits SauceDemo.
   USE_MOCKS: z.stringbool().default(false),
+  // P2-03: record Chromium JS coverage of the SauceDemo bundle per UI test (`npm run coverage:report`).
+  JS_COVERAGE: z.stringbool().default(false),
 });
 
 const parsed = EnvSchema.safeParse(process.env);

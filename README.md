@@ -6,7 +6,7 @@
 ![Zod](https://img.shields.io/badge/Contracts-Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **139 tests · 305 executions** on Chromium, Firefox, WebKit and 2 emulated phones · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Playwright + TypeScript counterpart of [qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same scenario titles.
+> **145 tests · 311 executions** on Chromium, Firefox, WebKit and 2 emulated phones · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) · the Playwright + TypeScript counterpart of [qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same scenario titles.
 
 ---
 
@@ -14,13 +14,13 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 78 UI tests × Chromium, Firefox, WebKit + 6 on 2 emulated phones + 7 API + 31 unit + 21 BDD | **305 executions** per run |
+| **Cross-browser coverage** | 78 UI tests × Chromium, Firefox, WebKit + 6 on 2 emulated phones + 7 API + 37 unit + 21 BDD | **311 executions** per run |
 | **Fast authenticated runs** | `setup` project logs in once → `storageState` reused by every UI project | One login per run; `login.spec.ts` still covers login with 12 tests |
 | **Contract stability** | **Zod `.strict()`** schemas on every `/users` response | An extra, missing or retyped field fails with the full list of mismatches |
 | **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator in the error | A red test arrives with category, cause and next action |
 | **Independent oracles** | Expected prices, tax and totals computed from the catalog, in cents | Checkout math is verified, not copied from the screen |
 | **Flakiness at the cause** | Two WebKit-only app races measured and handled in the Page Objects | Side menu ~7% → 151/151; checkout field clearing ~1.5% → 201/201, with no retries or sleeps |
-| **Self-tested tooling** | 31 unit tests (11 on the classifier, fed with real Playwright errors) | Diagnostics, mock backend and CI summary checked without a browser |
+| **Self-tested tooling** | 37 unit tests (11 on the classifier, fed with real Playwright errors) | Diagnostics, mock backend, CI summary and discovery tools checked without a browser |
 | **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Startup context 50% smaller than the full memory ([measured](https://github.com/Kal9941/agents-context-framework#-measured-on-the-production-projects)) |
 
 ---
@@ -92,11 +92,12 @@ graph TD
 | `tests/unit/mockUsersBackend.spec.ts` | mock backend pinned to the measured API behavior, quirks included (no network) | 9 |
 | `tests/unit/matchers.spec.ts` | domain matchers: `toMatchSchema` pass/fail/negation, failure still classified API_CONTRACT | 3 |
 | `tests/unit/summaryReporter.spec.ts` | CI step summary: totals, per project, failures by classifier category, retries, missing blobs, escaping | 8 |
+| `tests/unit/discovery.spec.ts` | discovery tools: `data-test` extraction and cross-check, API route audit, coverage ranges | 6 |
 | `features/guest/login.feature` | BDD v2: login, required fields, 5 security payloads (no JS dialog may open) — Chromium | 10 |
 | `features/ui/cart.feature` | BDD v2: add/remove, badge, button state — Chromium | 5 |
 | `features/ui/checkout.feature` | BDD v2: purchase, empty-info error — Chromium | 2 |
 | `features/api/user_api.feature` | BDD v2: GET list, POST, PUT, DELETE with strict contracts | 4 |
-| **Total** | **78 UI × 3 browsers + 6 on 2 phones + 7 API + 31 unit + 21 BDD** | **139** |
+| **Total** | **78 UI × 3 browsers + 6 on 2 phones + 7 API + 37 unit + 21 BDD** | **145** |
 
 ### 🐞 App defects found by this suite
 
@@ -146,6 +147,10 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 | `npx playwright test --project=api-mock --project=bdd-api-mock` | API + BDD-API against the hermetic mock backend (`apiMode: 'mock'` projects; `USE_MOCKS=true` flips the default of the other API projects) |
 | `npm run mocks:record` | refresh the mock fixture from the real API (strict contract checked first) |
 | `npm run har:record` | re-record the SauceDemo HAR replayed by `network.spec.ts` (Chromium, images left out) |
+| `npm run scan:elements` | live SauceDemo bundle `data-test` ids vs the Page Objects (fails when a used id is gone) |
+| `npm run audit:routes` | every `UsersApi` method has a caller in the API specs or BDD steps |
+| `npm run schema:drift` | live JSONPlaceholder `/users` endpoints vs the strict Zod contracts |
+| `JS_COVERAGE=1 npx playwright test --project=chromium` then `npm run coverage:report` | % of the bundle the UI suite executes and the `data-test` ids it never reaches |
 | `npm run test:unit` | framework unit tests (classifier) |
 | `npm run test:bdd` | generate tests from `features/` and run the BDD layer (Chromium + API) |
 | `npm run test:smoke` | critical path only (`@smoke`), across every project incl. BDD |
@@ -164,11 +169,13 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 ## 🔄 CI/CD
 
 `.github/workflows/playwright.yml` runs on every push and pull request to `main` (and on demand):
-1. **Quality gates:** `typecheck` + `docs:lint` + framework unit tests.
+1. **Quality gates:** `typecheck` + `docs:lint` + framework unit tests + `audit:routes`.
 2. **PR gate** (pull requests only): `--only-changed=origin/main` on Chromium runs just the specs a PR touches before the full matrix.
 3. **API job** (real), **API mock job** (`api-mock` + `bdd-api-mock` projects with an unreachable `API_URL`, so nothing can leak to the network), **BDD job** (`bddgen` + the Gherkin layer on Chromium and API) and a **mobile job** (Pixel 7, iPhone 15) next to a **UI matrix** (Chromium, Firefox, WebKit × 2 shards) in parallel. Each job writes a `blob` report (`BLOB_REPORT=<job>`) and uploads failure evidence only when it fails.
 4. **Merge job:** `npx playwright merge-reports --config merge.config.ts` turns every blob into one HTML + JUnit report and writes a Markdown summary (totals, per project, failures by classifier category; marked *incomplete* with the job names when a job died before uploading its blob) to the run page via [summaryReporter.ts](src/support/reporters/summaryReporter.ts).
 5. **Visual baselines** (manual): *Run workflow* with `update_snapshots` regenerates the Linux screenshots per browser as an artifact, committed after review; the normal suite is skipped in that mode.
+
+`.github/workflows/discovery.yml` runs daily (06:00 UTC) and on demand: `scan:elements`, `schema:drift` and the JS coverage of the UI suite on Chromium, each with its report in the step summary. Today the coverage shows the Dynamic Catalog area is never exercised.
 
 ---
 
