@@ -1,4 +1,5 @@
 import type { UserPayload } from '../data/factories';
+import { step } from '../support/step';
 import type { HttpClient, HttpResponse } from './http';
 
 /**
@@ -13,27 +14,33 @@ export class UsersApi {
 
   constructor(private readonly http: HttpClient) {}
 
-  list(): Promise<HttpResponse> {
+  @step('GET /users')
+  async list(): Promise<HttpResponse> {
     return this.http.get(this.resource);
   }
 
-  getById(id: number): Promise<HttpResponse> {
+  @step((id: number) => `GET /users/${id}`)
+  async getById(id: number): Promise<HttpResponse> {
     return this.http.get(`${this.resource}/${id}`);
   }
 
-  create(payload: UserPayload): Promise<HttpResponse> {
+  @step('POST /users')
+  async create(payload: UserPayload): Promise<HttpResponse> {
     return this.http.post(this.resource, { data: payload });
   }
 
-  replace(id: number, payload: UserPayload): Promise<HttpResponse> {
+  @step((id: number) => `PUT /users/${id}`)
+  async replace(id: number, payload: UserPayload): Promise<HttpResponse> {
     return this.http.put(`${this.resource}/${id}`, { data: payload });
   }
 
-  patch(id: number, partial: Partial<UserPayload>): Promise<HttpResponse> {
+  @step((id: number) => `PATCH /users/${id}`)
+  async patch(id: number, partial: Partial<UserPayload>): Promise<HttpResponse> {
     return this.http.patch(`${this.resource}/${id}`, { data: partial });
   }
 
-  remove(id: number): Promise<HttpResponse> {
+  @step((id: number) => `DELETE /users/${id}`)
+  async remove(id: number): Promise<HttpResponse> {
     return this.http.delete(`${this.resource}/${id}`);
   }
 }

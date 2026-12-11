@@ -12,12 +12,16 @@ test.describe('Authentication', () => {
     await loginPage.goto();
   });
 
-  test('Should log in with valid credentials and land on the inventory', async ({ page, loginPage, inventoryPage }) => {
-    await loginPage.login(USERS.standard, env.SAUCE_PASSWORD);
+  test(
+    'Should log in with valid credentials and land on the inventory',
+    { tag: '@smoke' },
+    async ({ page, loginPage, inventoryPage }) => {
+      await loginPage.login(USERS.standard, env.SAUCE_PASSWORD);
 
-    await expect(page).toHaveURL(/\/inventory\.html$/);
-    await expect(inventoryPage.title).toHaveText('Products');
-  });
+      await expect(page).toHaveURL(/\/inventory\.html$/);
+      await expect(inventoryPage.title).toHaveText('Products');
+    },
+  );
 
   test('Should reject a locked out user', async ({ page, loginPage }) => {
     await loginPage.login(USERS.lockedOut, env.SAUCE_PASSWORD);
@@ -60,7 +64,7 @@ test.describe('Authentication', () => {
   });
 });
 
-test.describe('Authentication security', () => {
+test.describe('Authentication security', { tag: '@security' }, () => {
   const payloads = [
     { name: 'special characters', value: '!@#$%^&*()_+-=[]{}|;:,.<>?' },
     { name: 'SQL injection', value: "' OR '1'='1" },

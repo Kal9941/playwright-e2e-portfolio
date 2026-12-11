@@ -91,6 +91,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 - Single test: `npx playwright test tests/ui/cart.spec.ts --project=chromium -g "<title>"`. API: `npx playwright test tests/api --project=api -g "<title>"`. Framework unit tests: `npm run test:unit`. API in mock mode: prefix `USE_MOCKS=true` (PowerShell: `$env:USE_MOCKS='true'`).
 - BDD scenario: `npx bddgen` first (after any `.feature`/step change), then `npx playwright test --project=bdd-chromium -g "<scenario>"` (or `bdd-api`). A scenario's `.only` is the `@only` tag, generated as `test.only`.
 - Visual debugging for the operator: `npx playwright test <spec> --project=chromium --ui` (or `--headed`).
+- By intent: `npm run test:smoke` / `test:security` / `test:contract` (all projects, BDD included) — a regression-sized run, so only on the operator's request like the full suite.
 - **Delivery footer** (every turn that created/changed a test): (1) file, line and `[R-TEST-ID]` of each test; (2) `grep` result for `.only` in the touched files; (3) the command for the operator to watch it (`--ui`); (4) commit-style summary; (5) issues validated in the session.
 
 ### 1.4 Multi-session `[R-MULTI]`
@@ -133,6 +134,7 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 - Locators and actions live only in `src/pages/*` (UI) and `src/api/*` (API). Specs never call `page.locator`/`page.getByTestId` directly.
 - Specs import `test`/`expect` only from `src/fixtures/ui.ts` or `src/fixtures/api.ts`, never from `@playwright/test`: the fixtures inject Page Objects, the inspector and the failure tooling.
 - Arrange-Act-Assert with a blank line between blocks; titles start with "Should" (`[R-NAME]`).
+- Every new async action in a Page Object / Service Object gets `@step()` (`src/support/step.ts`); getters returning a `Locator` do not. A new test gets an intent tag when it fits one (`@smoke`, `@security`, `@contract`, `@known-defect` + `known-defect` annotation); no other tags without operator approval. (2026-12-11, P1-04)
 - Authenticated specs reuse the `setup` project session; only `login.spec.ts` opts out (`test.use({ storageState: empty })`).
 - BDD (v2): steps import `Given/When/Then/expect` only from `features/steps/{ui,api}/fixtures.ts` (`mergeTests` of the v1 fixtures); steps stay thin, no locator in a step. Logged-out features live in `features/guest/` (`bdd-chromium-guest`, no session).
 
@@ -261,5 +263,7 @@ Use them when a new screen appears or an element must be identified without DevT
 - Secrets (`SAUCE_PASSWORD`, password input values) are masked in every artifact (`src/support/sanitize.ts`).
 - A new recurring signature goes into `RULES` in the classifier, into §2.3 above **and** into `tests/unit/failureClassifier.spec.ts` with the real message as fixture.
 - BDD failures go through the same pipeline (proved with a throwaway failing scenario: classified, trace, DOM, namespace); `File:` in `last-failure.log` names the generated `.features-gen/**.spec.js`, not the `.feature` line: find the step in the HTML report. (2026-12-10)
+- `@step` decorator pitfalls (Playwright 1.65 transform): (1) an `abstract` field declared before a decorated method throws `Cannot read properties of undefined (reading 'call')` at import → keep abstract fields after decorated methods (`BasePage.path`); (2) a non-`async` wrapper loses the boxed failure's source line (the runner drops the first awaiting frame as the `test.step` caller) → keep `async` + `return await`. Proved with throwaway `zz-box` specs. (2026-12-11, P1-04)
+- `--grep @tag` also lists the `setup` dependency (e.g. 17 `@smoke` tests show as 18): expected, not a tagging error. (2026-12-11, P1-04)
 - `createBdd()` refuses a test not extended from `playwright-bdd`'s `test`; `mergeTests(bddTest, v1Test)` satisfies it without touching the v1 fixtures. (2026-12-10)
 - `ELEMENT_NOT_FOUND` requires an element that never resolved ("element(s) not found", or "waiting for" without "locator resolved to"); an assertion on a resolved element is ASSERTION_MISMATCH. (2026-12-10, found by the first full regression)

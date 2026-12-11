@@ -6,7 +6,7 @@ test.describe('Shopping cart', () => {
     await inventoryPage.goto();
   });
 
-  test('Should add an item and show it in the cart', async ({ inventoryPage, cartPage }) => {
+  test('Should add an item and show it in the cart', { tag: '@smoke' }, async ({ inventoryPage, cartPage }) => {
     await inventoryPage.addToCart('sauce-labs-backpack');
     await inventoryPage.header.openCart();
 

@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import type { ProductSlug } from '../data/products';
+import { step } from '../support/step';
 import { BasePage } from './BasePage';
 import { HeaderComponent } from './HeaderComponent';
 
@@ -33,20 +34,24 @@ export class InventoryPage extends BasePage {
     return this.byTestId(`remove-${slug}`);
   }
 
+  @step()
   async addToCart(...slugs: ProductSlug[]): Promise<void> {
     for (const slug of slugs) {
       await this.addToCartButton(slug).click();
     }
   }
 
+  @step()
   async removeFromCart(slug: ProductSlug): Promise<void> {
     await this.removeButton(slug).click();
   }
 
+  @step()
   async sortBy(option: SortOption): Promise<void> {
     await this.sortSelect.selectOption(option);
   }
 
+  @step()
   async getPrices(): Promise<number[]> {
     const labels = await this.itemPrices.allTextContents();
     return labels.map((label) => Number(label.replace('$', '')));

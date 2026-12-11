@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { parseMoney } from '../support/money';
+import { step } from '../support/step';
 import { BasePage } from './BasePage';
 
 export interface OrderSummary {
@@ -29,6 +30,7 @@ export class CheckoutOverviewPage extends BasePage {
     this.finishButton = this.byTestId('finish');
   }
 
+  @step()
   async getSummary(): Promise<OrderSummary> {
     return {
       itemTotal: parseMoney(await this.itemTotalLabel.innerText()),
@@ -37,6 +39,7 @@ export class CheckoutOverviewPage extends BasePage {
     };
   }
 
+  @step()
   async finish(): Promise<void> {
     await this.finishButton.click();
   }

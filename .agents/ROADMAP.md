@@ -61,9 +61,11 @@
 - v3 phase F2: uses the F1 toolkit (`expect.poll`/`toPass` for `performance_glitch_user`, tags) and the P2-01 visual layer for `visual_user`.
 
 #### P1-04 · Test organization (v3 F1)
-- Tags in the test details (`{ tag: ['@smoke', '@regression'] }`) on every spec and BDD scenario; scripts `test:smoke` etc. via `--grep`/`--grep-invert`.
-- Page Object actions wrapped in `test.step(..., { box: true })` so the report and failures point to the spec line, not the Page Object internals.
-- `testInfo.annotations` for measured app defects (e.g. the menu race) and `test.fail` only for a confirmed product bug (`[R-CAUSE]`).
+- Decided 2026-12-11 (operator): intent tags only — `@smoke` (critical path), `@security` (payloads), `@contract` (strict API schema), `@known-defect` (tests crossing a measured app defect); regression = `--grep-invert`. No domain tags (the file path already filters).
+- Tags in test/describe details for v1 specs and as Gherkin tags for BDD (playwright-bdd maps them); scripts `test:smoke`, `test:security`, `test:contract`.
+- Steps: TC39 decorator `@step` (`src/support/step.ts`) wrapping action methods of the 8 Page Objects and `UsersApi` in `test.step(name, fn, { box: true })`; API steps named `<METHOD> <route>`.
+- Annotations: `known-defect` declared in the details of the affected v1 tests (menu race → logout; checkout fill race → checkout describe); no `test.fail` (no confirmed failing product bug).
+- **Status 2026-12-11:** validated by the operator and committed; leaves this file for `LOGS.md` §2 after the push and a green CI run. Evidence in `LOGS.md` §1 (p1-04).
 
 #### P1-05 · Assertion toolkit (v3 F1)
 - `expect.extend` custom matchers in the fixtures: `toMatchSchema(zodSchema)` (replaces manual parse in API specs), `toHavePrice(oracle)` for money values.

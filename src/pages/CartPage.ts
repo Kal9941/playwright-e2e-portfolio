@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import type { ProductSlug } from '../data/products';
+import { step } from '../support/step';
 import { BasePage } from './BasePage';
 import { HeaderComponent } from './HeaderComponent';
 
@@ -23,10 +24,12 @@ export class CartPage extends BasePage {
     this.continueShoppingButton = this.byTestId('continue-shopping');
   }
 
+  @step()
   async removeItem(slug: ProductSlug): Promise<void> {
     await this.byTestId(`remove-${slug}`).click();
   }
 
+  @step()
   async checkout(): Promise<void> {
     await this.checkoutButton.click();
   }

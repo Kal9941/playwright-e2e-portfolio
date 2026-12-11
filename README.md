@@ -32,6 +32,7 @@
 * **[src/support/failureClassifier.ts](src/support/failureClassifier.ts) + [failureArtifacts.ts](src/support/failureArtifacts.ts):** classifies into 9 root causes, refines "not found" vs "hidden" using the trace, masks secrets and writes per-session artifacts.
 * **[src/support/inspector.ts](src/support/inspector.ts):** discovery helpers to inspect an element, snapshot the DOM or one component — no DevTools, no forced failures.
 * **[src/api/schemas.ts](src/api/schemas.ts) + [src/support/contract.ts](src/support/contract.ts):** strict runtime contracts with a typed `assertContract`.
+* **[src/support/step.ts](src/support/step.ts):** `@step` decorator — every Page Object and `UsersApi` action is a boxed `test.step`, so reports read as domain actions (`InventoryPage.addToCart`, `PUT /users/1`) and failures point to the spec line.
 * **[src/pages/HeaderComponent.ts](src/pages/HeaderComponent.ts):** shared header component, including the documented handling of SauceDemo's side-menu race.
 * **[tests/ui/checkout.spec.ts](tests/ui/checkout.spec.ts):** totals verified against an independent catalog oracle.
 
@@ -136,6 +137,9 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 | `npm run mocks:record` | refresh the mock fixture from the real API (strict contract checked first) |
 | `npm run test:unit` | framework unit tests (classifier) |
 | `npm run test:bdd` | generate tests from `features/` and run the BDD layer (Chromium + API) |
+| `npm run test:smoke` | critical path only (`@smoke`), across every project incl. BDD |
+| `npm run test:security` / `test:contract` | security payloads (`@security`) / strict API contracts (`@contract`) |
+| `npx playwright test --grep-invert @known-defect` | everything except tests that cross a measured app defect |
 | `npx playwright test tests/ui/cart.spec.ts --project=chromium --ui` | one spec in UI mode |
 | `npm run report` | open the HTML report |
 | `npm run typecheck` | TypeScript strict check |

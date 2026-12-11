@@ -6,6 +6,7 @@ Feature: Shopping Cart & Badge Management Tests
   Background:
     Given the user is logged in and on the inventory page
 
+  @smoke
   Scenario: Should add an item to the cart and display it in the cart page
     When the user adds the backpack to the cart
     And the user opens the cart

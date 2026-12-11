@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { step } from '../support/step';
 
 /** Shared app header (cart badge, cart link and side menu), present on every authenticated page. */
 export class HeaderComponent {
@@ -20,6 +21,7 @@ export class HeaderComponent {
     this.resetAppStateLink = page.getByTestId('reset-sidebar-link');
   }
 
+  @step()
   async openCart(): Promise<void> {
     await this.cartLink.click();
   }
@@ -32,12 +34,14 @@ export class HeaderComponent {
    * the menu (`aria-hidden="false"`) and the late `hidden` then hides it, so the menu never shows.
    * Waiting for the settled closed state is a state assertion, not a fixed sleep.
    */
+  @step()
   async openMenu(): Promise<void> {
     await expect(this.menuContainer).toHaveAttribute('hidden');
     await this.menuButton.click();
     await expect(this.logoutLink).toBeVisible();
   }
 
+  @step()
   async logout(): Promise<void> {
     await this.openMenu();
     await this.logoutLink.click();

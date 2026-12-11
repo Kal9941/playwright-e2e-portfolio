@@ -5,7 +5,13 @@ import { toCents } from '../../src/support/money';
 
 const CART: ProductSlug[] = ['sauce-labs-backpack', 'sauce-labs-bike-light'];
 
-test.describe('Checkout', () => {
+// Every test fills step one right after arriving, where WebKit can clear the first field.
+const FIRST_FIELD_CLEAR = {
+  type: 'known-defect',
+  description: 'WebKit first-field clear on checkout step one (AGENTS.md §4.1), handled in CheckoutInfoPage.fill()',
+};
+
+test.describe('Checkout', { tag: '@known-defect', annotation: FIRST_FIELD_CLEAR }, () => {
   test.beforeEach(async ({ inventoryPage, cartPage }) => {
     await inventoryPage.goto();
     await inventoryPage.addToCart(...CART);
@@ -13,7 +19,7 @@ test.describe('Checkout', () => {
     await cartPage.checkout();
   });
 
-  test('Should complete a purchase from cart to order confirmation', async ({
+  test('Should complete a purchase from cart to order confirmation', { tag: '@smoke' }, async ({
     checkoutInfoPage,
     checkoutOverviewPage,
     checkoutCompletePage,

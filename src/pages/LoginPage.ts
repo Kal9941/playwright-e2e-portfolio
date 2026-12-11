@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { step } from '../support/step';
 import { BasePage } from './BasePage';
 
 export class LoginPage extends BasePage {
@@ -18,6 +19,7 @@ export class LoginPage extends BasePage {
   }
 
   /** Fills only the fields that were provided, so partial-credential scenarios reuse the same flow. */
+  @step()
   async login(username?: string, password?: string): Promise<void> {
     if (username !== undefined) await this.usernameInput.fill(username);
     if (password !== undefined) await this.passwordInput.fill(password);

@@ -1,8 +1,10 @@
+@contract
 Feature: REST API - Users Endpoint Tests
   As an API client
   I want to interact with the users endpoint
   So that I can fetch, create, update, and delete user records securely
 
+  @smoke
   Scenario: Should fetch list of users successfully (GET)
     When the client sends a GET request to fetch all users
     Then the response status code should be 200

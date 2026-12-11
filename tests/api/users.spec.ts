@@ -8,8 +8,8 @@ import { assertContract } from '../../src/support/contract';
  * persisted. These tests validate status codes, contracts and echoed data, never
  * state across requests (see .agents/PROJECT_CONTEXT.md §8).
  */
-test.describe('REST API · /users', () => {
-  test('Should list users with a valid contract (GET)', async ({ usersApi }) => {
+test.describe('REST API · /users', { tag: '@contract' }, () => {
+  test('Should list users with a valid contract (GET)', { tag: '@smoke' }, async ({ usersApi }) => {
     const response = await usersApi.list();
 
     expect(response.status(), 'HTTP status').toBe(200);

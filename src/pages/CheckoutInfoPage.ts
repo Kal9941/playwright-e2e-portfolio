@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import type { CheckoutCustomer } from '../data/factories';
+import { step } from '../support/step';
 import { BasePage } from './BasePage';
 
 /** Checkout step one: customer information form. */
@@ -33,6 +34,7 @@ export class CheckoutInfoPage extends BasePage {
    * filled right after arriving on this page is cleared ~7 ms later. The fields are re-filled until
    * the form holds every value, so the test asserts the validation rule, not the race.
    */
+  @step()
   async fill(customer: Partial<CheckoutCustomer>): Promise<void> {
     const fields = [
       [this.firstNameInput, customer.firstName],
@@ -50,6 +52,7 @@ export class CheckoutInfoPage extends BasePage {
     }).toPass({ timeout: 5_000 });
   }
 
+  @step()
   async submit(customer: Partial<CheckoutCustomer>): Promise<void> {
     await this.fill(customer);
     await this.continueButton.click();

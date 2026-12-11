@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { step } from '../support/step';
 
 /**
  * Foundation of every Page Object.
@@ -8,11 +9,9 @@ import type { Locator, Page } from '@playwright/test';
  * so `getByTestId` is the default strategy. CSS chains and XPath are not allowed.
  */
 export abstract class BasePage {
-  /** Relative path of the page, resolved against `baseURL`. */
-  protected abstract readonly path: string;
-
   constructor(protected readonly page: Page) {}
 
+  @step()
   async goto(): Promise<void> {
     await this.page.goto(this.path);
   }
@@ -20,4 +19,10 @@ export abstract class BasePage {
   protected byTestId(testId: string): Locator {
     return this.page.getByTestId(testId);
   }
+
+  // Keep this abstract field AFTER the decorated methods: Playwright's transform (1.65) throws
+  // "Cannot read properties of undefined (reading 'call')" at import when an abstract field
+  // precedes a decorated method (AGENTS.md §5).
+  /** Relative path of the page, resolved against `baseURL`. */
+  protected abstract readonly path: string;
 }

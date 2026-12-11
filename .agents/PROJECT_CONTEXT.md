@@ -83,6 +83,7 @@ reports/  test-results/  generated (git-ignored)
 - **Fixtures as the only entry point:** Page Objects, `usersApi`, `inspector` and the auto fixture `failureDiagnostics` are injected; specs never build them.
 - **API transport (Strategy):** `UsersApi` takes an `HttpClient`; the API fixture injects Playwright's `request` or `MockUsersBackend` by `USE_MOCKS` and annotates the test with `api-mode`.
 - **Failure pipeline:** classifier (9 categories) → trace refinement → artifacts per session (`AGENTS.md` §5).
+- **Steps and tags (v3 P1-04):** Page Object / `UsersApi` actions are boxed `test.step`s via the `@step` decorator (`src/support/step.ts`); tests carry intent tags (`@smoke` 17, `@security` 20, `@contract` 11, `@known-defect` 20 executions) and `known-defect` annotations.
 - **Oracles:** expected values come from `src/data/products.ts` (catalog, prices, tax rate), never from the screen under test.
 
 ---
