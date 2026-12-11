@@ -29,11 +29,12 @@ Playwright + TypeScript counterpart of `qa-cypress-portfolio`: Web E2E on [Sauce
 | `tests/unit/failureClassifier.spec.ts` | 11 | failure classifier fed with real error messages | framework self-test, no browser |
 | `tests/unit/mockUsersBackend.spec.ts` | 9 | mock backend pinned to the measured API behavior | framework self-test, no network |
 | `tests/unit/matchers.spec.ts` | 3 | `toMatchSchema` pass, failure message (API_CONTRACT) and `.not` | framework self-test, no browser |
+| `tests/unit/summaryReporter.spec.ts` | 6 | CI step summary: totals, per project, failures by category, retries, escaping | framework self-test, no browser |
 | `features/guest/login.feature` | 10 | BDD v2: login, required fields, 5 security payloads | `bdd-chromium-guest` (no session) |
 | `features/ui/cart.feature` | 5 | BDD v2: add/remove, badge, button state | `bdd-chromium` only |
 | `features/ui/checkout.feature` | 2 | BDD v2: purchase, empty-info error | `bdd-chromium` only |
 | `features/api/user_api.feature` | 4 | BDD v2: GET list, POST, PUT, DELETE with strict contracts | `bdd-api` |
-| **Total** | **79** | 28 UI × 3 browsers + 7 API + 23 unit + 21 BDD = **135 executions**; + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **146** (+1 setup, +1 teardown) | |
+| **Total** | **85** | 28 UI × 3 browsers + 7 API + 29 unit + 21 BDD = **141 executions**; + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **152** (+1 setup, +1 teardown) | |
 
 Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -43,7 +44,7 @@ Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: 
 - Playwright Test 1.65 · TypeScript 7 (strict, `noUncheckedIndexedAccess`) · Node ≥ 20 (CI on 24).
 - Zod 4 (env and API contracts) · Faker 10 (synthetic data) · dotenv · playwright-bdd 9 (v2 Gherkin layer).
 - Browsers: Chromium, Firefox, WebKit (projects); API project without a browser.
-- CI: GitHub Actions (quality gates → API job + BDD job + UI matrix per browser). Reports: HTML + JUnit.
+- CI: GitHub Actions (quality gates → PR `--only-changed` gate → API, API mock, BDD jobs + UI matrix 3 browsers × 2 shards → `merge` job). Each job writes a blob; `merge-reports` builds one HTML + JUnit + Markdown step summary.
 
 ---
 
@@ -60,6 +61,8 @@ src/api/mocks/           MockUsersBackend + users.json (recorded), used when api
 src/data/                users, product catalog oracle, Faker factories
 src/fixtures/            ui.ts / api.ts — the only test entry points
 src/support/             classifier, failure trace, artifacts, inspector, DOM probe, sanitize, session, money, contract
+src/support/reporters/   summaryReporter (CI step summary, wired only in merge.config.ts)
+merge.config.ts          reporters for `merge-reports` (HTML + JUnit + summary)
 tests/setup/             auth.setup.ts (login once → storageState) + auth.teardown.ts (cleanup project)
 tests/ui/  tests/api/    specs
 tests/unit/              framework self-tests (classifier)
@@ -132,6 +135,7 @@ reports/  test-results/  generated (git-ignored)
 | `tests/unit/failureClassifier.spec.ts` | 11 | framework self-test | — |
 | `tests/unit/mockUsersBackend.spec.ts` | 9 | framework self-test (mock mode) | `/users` (in memory) |
 | `tests/unit/matchers.spec.ts` | 3 | framework self-test (domain matchers) | — |
+| `tests/unit/summaryReporter.spec.ts` | 6 | framework self-test (CI summary reporter) | — |
 | `tests/setup/auth.setup.ts` | 1 (setup) | session bootstrap | `/` |
 | `tests/setup/auth.teardown.ts` | 1 (teardown) | removes this session's stored login | — |
 | `features/guest/login.feature` | 10 | BDD authentication & security | `/`, `/inventory.html` |
@@ -234,3 +238,13 @@ reports/  test-results/  generated (git-ignored)
 | 1 | 11 | Should pass toMatchSchema when the payload fits the strict contract | pass path |
 | 2 | 15 | Should fail toMatchSchema with a message the classifier labels API_CONTRACT | `Contract violation [name]` + field + category |
 | 3 | 28 | Should support .not on toMatchSchema | negation and its message |
+
+### 10.10 `tests/unit/summaryReporter.spec.ts`
+| # | L: | Title | Validates |
+|---|---|---|---|
+| 1 | 14 | Should total outcomes and list them per project | totals line + per-project rows |
+| 2 | 26 | Should count a retried test once as flaky | `toSummaryRow` uses `outcome()`, category from the last attempt |
+| 3 | 44 | Should group failures by classifier category | category table + failed test list |
+| 4 | 59 | Should list a failure without annotation as UNCLASSIFIED | fallback category |
+| 5 | 65 | Should omit the failures section when nothing failed | no empty section |
+| 6 | 71 | Should escape pipes in test titles | Markdown table stays valid |
