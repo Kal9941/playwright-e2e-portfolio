@@ -1,6 +1,7 @@
 import { buildCheckoutCustomer } from '../../../src/data/factories';
 import { PRODUCTS, type ProductSlug } from '../../../src/data/products';
 import { expect, test } from '../../../src/fixtures/ui';
+import { InventoryPage } from '../../../src/pages/InventoryPage';
 import { toCents } from '../../../src/support/money';
 
 // Source rules (saucelabs/sample-app-web), positions measured on the live site 2026-12-11. Each
@@ -80,10 +81,11 @@ test.describe('visual_user', { tag: '@known-defect', annotation: VISUAL_USER }, 
   test('Should keep the drifted inventory layout', { tag: '@visual' }, async ({ page, inventoryPage }) => {
     test.skip(process.platform !== 'linux', LINUX_ONLY);
 
-    // Prices are random on every render: masked, the layout drift is what the baseline holds.
+    // Prices are random on every render (and so is their width): hidden, the layout drift is what the baseline holds.
     await expect(page).toHaveScreenshot('visual-user-inventory.png', {
       fullPage: true,
-      mask: [inventoryPage.itemPrices, inventoryPage.footer],
+      mask: [inventoryPage.footer],
+      stylePath: InventoryPage.HIDE_PRICES_STYLE_PATH,
     });
   });
 });

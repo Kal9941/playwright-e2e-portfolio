@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { expect, type Dialog, type Locator, type Page } from '@playwright/test';
 import { PRODUCTS, type ProductSlug } from '../data/products';
 import { step } from '../support/step';
@@ -7,6 +8,9 @@ import { HeaderComponent } from './HeaderComponent';
 export type SortOption = 'az' | 'za' | 'lohi' | 'hilo';
 
 export class InventoryPage extends BasePage {
+  /** `toHaveScreenshot` stylePath that hides the random visual_user prices (see the CSS file). */
+  static readonly HIDE_PRICES_STYLE_PATH = path.join(__dirname, 'styles', 'hide-prices.css');
+
   protected readonly path = '/inventory.html';
 
   readonly header: HeaderComponent;

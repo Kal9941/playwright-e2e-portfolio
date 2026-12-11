@@ -306,9 +306,9 @@ reports/  test-results/  generated (git-ignored)
 | `error-user` | 79 | Should fail to finish the order | `cesetRart` error, stays on overview |
 | `performance-glitch-user` | 22 | Should log in seconds slower than the standard user | ≥ 4 s over a standard login, same test |
 | `performance-glitch-user` | 39 | Should sort by price once the delay is over | `expect.poll` vs catalog order |
-| `visual-user` | 22 | Should charge catalog prices whatever prices are displayed | displayed ≠ catalog; overview = catalog |
-| `visual-user` | 42 | Should move the cart icon out of the header row and tilt the menu icon | row centers differ; `transform` matrix |
-| `visual-user` | 53 | Should push the last Add to cart button out of its column | 6th vs 4th x |
-| `visual-user` | 61 | Should move the Checkout button out of the cart footer | Checkout vs Continue shopping y |
-| `visual-user` | 72 | Should show the placeholder image only for the first product | first `sl-404`, others real |
-| `visual-user` | 80 | Should keep the drifted inventory layout | screenshot, prices masked, Linux only |
+| `visual-user` | 23 | Should charge catalog prices whatever prices are displayed | displayed ≠ catalog; overview = catalog |
+| `visual-user` | 43 | Should move the cart icon out of the header row and tilt the menu icon | row centers differ; `transform` matrix |
+| `visual-user` | 54 | Should push the last Add to cart button out of its column | 6th vs 4th x |
+| `visual-user` | 62 | Should move the Checkout button out of the cart footer | Checkout vs Continue shopping y |
+| `visual-user` | 73 | Should show the placeholder image only for the first product | first `sl-404`, others real |
+| `visual-user` | 81 | Should keep the drifted inventory layout | screenshot, prices hidden by `stylePath` (random width), Linux only |
