@@ -42,10 +42,10 @@ test.describe('Checkout', { tag: '@known-defect', annotation: FIRST_FIELD_CLEAR 
     const expectedTax = Math.round(expectedItemTotal * TAX_RATE);
 
     await expect(checkoutOverviewPage.itemNames).toHaveText(CART.map((slug) => PRODUCTS[slug].name));
-    const summary = await checkoutOverviewPage.getSummary();
-    expect(toCents(summary.itemTotal)).toBe(expectedItemTotal);
-    expect(toCents(summary.tax)).toBe(expectedTax);
-    expect(toCents(summary.total)).toBe(expectedItemTotal + expectedTax);
+    // Soft: one run reports every wrong total, not only the first.
+    await expect.soft(checkoutOverviewPage.itemTotalLabel).toShowAmount(expectedItemTotal);
+    await expect.soft(checkoutOverviewPage.taxLabel).toShowAmount(expectedTax);
+    await expect.soft(checkoutOverviewPage.totalLabel).toShowAmount(expectedItemTotal + expectedTax);
   });
 
   const requiredFields = [

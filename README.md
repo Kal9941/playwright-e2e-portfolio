@@ -32,6 +32,7 @@
 * **[src/support/failureClassifier.ts](src/support/failureClassifier.ts) + [failureArtifacts.ts](src/support/failureArtifacts.ts):** classifies into 9 root causes, refines "not found" vs "hidden" using the trace, masks secrets and writes per-session artifacts.
 * **[src/support/inspector.ts](src/support/inspector.ts):** discovery helpers to inspect an element, snapshot the DOM or one component — no DevTools, no forced failures.
 * **[src/api/schemas.ts](src/api/schemas.ts) + [src/support/contract.ts](src/support/contract.ts):** strict runtime contracts with a typed `assertContract`.
+* **[src/support/matchers.ts](src/support/matchers.ts):** `expect.extend` with domain matchers — `toMatchSchema` (strict Zod contract) and `toShowAmount` (web-first money check, used with `expect.soft` on checkout totals).
 * **[src/support/step.ts](src/support/step.ts):** `@step` decorator — every Page Object and `UsersApi` action is a boxed `test.step`, so reports read as domain actions (`InventoryPage.addToCart`, `PUT /users/1`) and failures point to the spec line.
 * **[src/pages/HeaderComponent.ts](src/pages/HeaderComponent.ts):** shared header component, including the documented handling of SauceDemo's side-menu race.
 * **[tests/ui/checkout.spec.ts](tests/ui/checkout.spec.ts):** totals verified against an independent catalog oracle.
@@ -82,11 +83,12 @@ graph TD
 | `tests/api/users.spec.ts` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
 | `tests/unit/failureClassifier.spec.ts` | failure classifier fed with real error messages (no browser) | 11 |
 | `tests/unit/mockUsersBackend.spec.ts` | mock backend pinned to the measured API behavior, quirks included (no network) | 9 |
+| `tests/unit/matchers.spec.ts` | domain matchers: `toMatchSchema` pass/fail/negation, failure still classified API_CONTRACT | 3 |
 | `features/guest/login.feature` | BDD v2: login, required fields, 5 security payloads (no JS dialog may open) — Chromium | 10 |
 | `features/ui/cart.feature` | BDD v2: add/remove, badge, button state — Chromium | 5 |
 | `features/ui/checkout.feature` | BDD v2: purchase, empty-info error — Chromium | 2 |
 | `features/api/user_api.feature` | BDD v2: GET list, POST, PUT, DELETE with strict contracts | 4 |
-| **Total** | **28 UI × 3 browsers + 7 API + 20 unit + 21 BDD** | **76** |
+| **Total** | **28 UI × 3 browsers + 7 API + 23 unit + 21 BDD** | **79** |
 
 ### 🐞 App defects found by this suite
 

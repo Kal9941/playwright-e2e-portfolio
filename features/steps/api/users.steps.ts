@@ -58,5 +58,5 @@ Then('the response body should reflect the updated username', async ({ scenario 
 });
 
 Then('the response body should be empty', async ({ scenario }) => {
-  assertContract(EmptyObjectSchema, await lastResponse(scenario).json(), 'DELETE /users/:id');
+  expect(await lastResponse(scenario).json()).toMatchSchema(EmptyObjectSchema, 'DELETE /users/:id');
 });

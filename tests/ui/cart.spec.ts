@@ -48,6 +48,8 @@ test.describe('Shopping cart', () => {
 
   test('Should keep the cart after a page reload', async ({ page, inventoryPage, cartPage }) => {
     await inventoryPage.addToCart('sauce-labs-backpack', 'sauce-labs-onesie');
+    // Reload only once both items are persisted, so the test proves storage, not a race with it.
+    await expect.poll(() => inventoryPage.storedCartIds(), { message: 'cart persisted to localStorage' }).toHaveLength(2);
     await page.reload();
 
     await expect(inventoryPage.header.cartBadge).toHaveText('2');

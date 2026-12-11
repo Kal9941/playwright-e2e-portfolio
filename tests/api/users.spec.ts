@@ -30,7 +30,7 @@ test.describe('REST API · /users', { tag: '@contract' }, () => {
     const response = await usersApi.getById(999_999);
 
     expect(response.status(), 'HTTP status').toBe(404);
-    assertContract(EmptyObjectSchema, await response.json(), 'GET /users/:id (not found)');
+    expect(await response.json()).toMatchSchema(EmptyObjectSchema, 'GET /users/:id (not found)');
   });
 
   test('Should create a user and echo the payload (POST)', async ({ usersApi }) => {
@@ -68,6 +68,6 @@ test.describe('REST API · /users', { tag: '@contract' }, () => {
     const response = await usersApi.remove(1);
 
     expect(response.status(), 'HTTP status').toBe(200);
-    assertContract(EmptyObjectSchema, await response.json(), 'DELETE /users/:id');
+    expect(await response.json()).toMatchSchema(EmptyObjectSchema, 'DELETE /users/:id');
   });
 });

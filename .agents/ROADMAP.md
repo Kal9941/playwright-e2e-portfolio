@@ -3,10 +3,10 @@
 > **Updated:** 2026-12-11 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **76 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · API 7 · unit 20 · BDD 21 (same source as `PROJECT_CONTEXT.md` §1); 132 executions across 3 browsers + API + unit + BDD (+11 in mock mode on CI).
+- **79 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · API 7 · unit 23 · BDD 21 (same source as `PROJECT_CONTEXT.md` §1); 135 executions across 3 browsers + API + unit + BDD (+11 in mock mode on CI).
 - Active exceptions (`.only`/`@only`, `.skip`, `.fixme`, intentionally red): none.
 - Version: **v2.0** delivered (BDD layer P1-03 + hermetic mock mode P1-02, run 48622453970); releases `v1.0.0` and `v2.0.0` on GitHub.
-- Next: **v3.0 — Playwright feature depth** (plan approved 2026-12-11): 5 phases by layer, each phase a milestone; release `v3.0.0` when phase 5 closes. Goal: exercise the widest set of Playwright features inside real-domain tests, never as isolated showcase specs.
+- Next: **v3.0 — Playwright feature depth** (plan approved 2026-12-11; F1: P1-04 delivered): 5 phases by layer, each phase a milestone; release `v3.0.0` when phase 5 closes. Goal: exercise the widest set of Playwright features inside real-domain tests, never as isolated showcase specs.
 
 ---
 
@@ -17,8 +17,7 @@
 
 | ID | v3 | Item | Summary | Detail |
 |---|---|---|---|---|
-| P1-04 | F1 | Test organization | tags + `--grep` scripts, boxed `test.step` in Page Objects, annotations | §5 P1-04 |
-| P1-05 | F1 | Assertion toolkit | `expect.extend` (`toMatchSchema`, `toHavePrice`), `expect.soft`, `expect.poll`, `toPass` | §5 P1-05 |
+| P1-05 | F1 | Assertion toolkit | `expect.extend` (`toMatchSchema`, `toShowAmount`), `expect.soft`, `expect.poll` | §5 P1-05 |
 | P1-06 | F1 | Fixtures and projects | worker-scoped and option fixtures, teardown project | §5 P1-06 |
 | P1-07 | F1 | CI at scale | sharding + `blob` reporter + `merge-reports`, `--only-changed`, custom summary reporter | §5 P1-07 |
 | P2-01 | F2 | Accessibility and visual checks | axe scan + `toMatchAriaSnapshot` + `toHaveScreenshot` baselines | §5 P2-01 |
@@ -60,17 +59,13 @@
 - Measure each behavior first (`[R-REAL]`), then triage (`[F-TRIAGE]`).
 - v3 phase F2: uses the F1 toolkit (`expect.poll`/`toPass` for `performance_glitch_user`, tags) and the P2-01 visual layer for `visual_user`.
 
-#### P1-04 · Test organization (v3 F1)
-- Decided 2026-12-11 (operator): intent tags only — `@smoke` (critical path), `@security` (payloads), `@contract` (strict API schema), `@known-defect` (tests crossing a measured app defect); regression = `--grep-invert`. No domain tags (the file path already filters).
-- Tags in test/describe details for v1 specs and as Gherkin tags for BDD (playwright-bdd maps them); scripts `test:smoke`, `test:security`, `test:contract`.
-- Steps: TC39 decorator `@step` (`src/support/step.ts`) wrapping action methods of the 8 Page Objects and `UsersApi` in `test.step(name, fn, { box: true })`; API steps named `<METHOD> <route>`.
-- Annotations: `known-defect` declared in the details of the affected v1 tests (menu race → logout; checkout fill race → checkout describe); no `test.fail` (no confirmed failing product bug).
-- **Status 2026-12-11:** validated by the operator and committed; leaves this file for `LOGS.md` §2 after the push and a green CI run. Evidence in `LOGS.md` §1 (p1-04).
-
 #### P1-05 · Assertion toolkit (v3 F1)
-- `expect.extend` custom matchers in the fixtures: `toMatchSchema(zodSchema)` (replaces manual parse in API specs), `toHavePrice(oracle)` for money values.
-- `expect.soft` where one screen has several independent facts (checkout overview totals); `expect.poll` for API eventual checks; `toPass` for multi-step settle (menu race), replacing ad-hoc retry loops where it proves the same thing.
-- Each matcher pinned by a unit test in `tests/unit/`.
+- Decided 2026-12-11 (operator): `expect.extend` in `src/support/matchers.ts`, re-exported by the fixtures as `expect`.
+- `toMatchSchema(schema, name)`: where the payload is not reused (404 `{}`, DELETE `{}`, BDD Then steps); `assertContract` stays where the typed data is used. Failure message keeps `Contract violation [<name>]` so the classifier still says API_CONTRACT.
+- `toShowAmount(cents)`: async web-first matcher on a `Locator` (retries until the expect timeout); checkout totals asserted with `expect.soft` on the 3 labels; `getSummary()` removed if unused.
+- `expect.poll` on `localStorage['cart-contents']` before the reload in `cart.spec › Shopping cart › Should keep the cart after a page reload`. `toPass` already in `CheckoutInfoPage.fill()`.
+- Unit tests pin `toMatchSchema` (pass, fail message, classifier category); `toShowAmount` is proved by the checkout spec (no browser in `unit`).
+- **Status 2026-12-11:** validated by the operator and committed; leaves this file for `LOGS.md` §2 after a green CI run. Evidence in `LOGS.md` §1 (p1-05).
 
 #### P1-06 · Fixtures and projects (v3 F1)
 - Worker-scoped fixtures for expensive shared state (API client, catalog oracle); option fixtures (`{ option: true }`) set per project (e.g. `apiMode`, `persona`).

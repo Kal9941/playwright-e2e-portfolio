@@ -30,4 +30,5 @@ export const test = base.extend<ApiFixtures>({
   ],
 });
 
-export { expect } from '@playwright/test';
+// Playwright's expect extended with the domain matchers (toMatchSchema, toShowAmount).
+export { expect } from '../support/matchers';

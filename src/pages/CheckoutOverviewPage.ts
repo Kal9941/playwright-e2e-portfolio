@@ -1,13 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
-import { parseMoney } from '../support/money';
 import { step } from '../support/step';
 import { BasePage } from './BasePage';
-
-export interface OrderSummary {
-  itemTotal: number;
-  tax: number;
-  total: number;
-}
 
 /** Checkout step two: order overview with item total, tax and grand total. */
 export class CheckoutOverviewPage extends BasePage {
@@ -28,15 +21,6 @@ export class CheckoutOverviewPage extends BasePage {
     this.taxLabel = this.byTestId('tax-label');
     this.totalLabel = this.byTestId('total-label');
     this.finishButton = this.byTestId('finish');
-  }
-
-  @step()
-  async getSummary(): Promise<OrderSummary> {
-    return {
-      itemTotal: parseMoney(await this.itemTotalLabel.innerText()),
-      tax: parseMoney(await this.taxLabel.innerText()),
-      total: parseMoney(await this.totalLabel.innerText()),
-    };
   }
 
   @step()

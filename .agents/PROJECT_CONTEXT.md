@@ -28,11 +28,12 @@ Playwright + TypeScript counterpart of `qa-cypress-portfolio`: Web E2E on [Sauce
 | `tests/api/users.spec.ts` | 7 | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | |
 | `tests/unit/failureClassifier.spec.ts` | 11 | failure classifier fed with real error messages | framework self-test, no browser |
 | `tests/unit/mockUsersBackend.spec.ts` | 9 | mock backend pinned to the measured API behavior | framework self-test, no network |
+| `tests/unit/matchers.spec.ts` | 3 | `toMatchSchema` pass, failure message (API_CONTRACT) and `.not` | framework self-test, no browser |
 | `features/guest/login.feature` | 10 | BDD v2: login, required fields, 5 security payloads | `bdd-chromium-guest` (no session) |
 | `features/ui/cart.feature` | 5 | BDD v2: add/remove, badge, button state | `bdd-chromium` only |
 | `features/ui/checkout.feature` | 2 | BDD v2: purchase, empty-info error | `bdd-chromium` only |
 | `features/api/user_api.feature` | 4 | BDD v2: GET list, POST, PUT, DELETE with strict contracts | `bdd-api` |
-| **Total** | **76** | 28 UI × 3 browsers + 7 API + 20 unit + 21 BDD = **132 executions** (+1 setup; CI reruns the 11 API/BDD-API tests in mock mode) | |
+| **Total** | **79** | 28 UI × 3 browsers + 7 API + 23 unit + 21 BDD = **135 executions** (+1 setup; CI reruns the 11 API/BDD-API tests in mock mode) | |
 
 Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -84,6 +85,7 @@ reports/  test-results/  generated (git-ignored)
 - **API transport (Strategy):** `UsersApi` takes an `HttpClient`; the API fixture injects Playwright's `request` or `MockUsersBackend` by `USE_MOCKS` and annotates the test with `api-mode`.
 - **Failure pipeline:** classifier (9 categories) → trace refinement → artifacts per session (`AGENTS.md` §5).
 - **Steps and tags (v3 P1-04):** Page Object / `UsersApi` actions are boxed `test.step`s via the `@step` decorator (`src/support/step.ts`); tests carry intent tags (`@smoke` 17, `@security` 20, `@contract` 11, `@known-defect` 20 executions) and `known-defect` annotations.
+- **Domain matchers (v3 P1-05):** `src/support/matchers.ts` extends `expect` (re-exported by the fixtures): `toMatchSchema` (strict contract, keeps the API_CONTRACT message) and `toShowAmount` (web-first money check in cents).
 - **Oracles:** expected values come from `src/data/products.ts` (catalog, prices, tax rate), never from the screen under test.
 
 ---
@@ -129,6 +131,7 @@ reports/  test-results/  generated (git-ignored)
 | `tests/api/users.spec.ts` | 7 | REST `/users` | JSONPlaceholder |
 | `tests/unit/failureClassifier.spec.ts` | 11 | framework self-test | — |
 | `tests/unit/mockUsersBackend.spec.ts` | 9 | framework self-test (mock mode) | `/users` (in memory) |
+| `tests/unit/matchers.spec.ts` | 3 | framework self-test (domain matchers) | — |
 | `tests/setup/auth.setup.ts` | 1 (setup) | session bootstrap | `/` |
 | `features/guest/login.feature` | 10 | BDD authentication & security | `/`, `/inventory.html` |
 | `features/ui/cart.feature` | 5 | BDD cart | `/inventory.html`, `/cart.html` |
@@ -223,3 +226,10 @@ reports/  test-results/  generated (git-ignored)
 | 7 | 79 | Should not persist anything between requests | stateless like the real API |
 | 8 | 88 | Should return a fresh copy on every read | no cross-test leak |
 | 9 | 96 | Should fail loudly on a request it does not mock | no invented answers |
+
+### 10.9 `tests/unit/matchers.spec.ts`
+| # | L: | Title | Validates |
+|---|---|---|---|
+| 1 | 11 | Should pass toMatchSchema when the payload fits the strict contract | pass path |
+| 2 | 15 | Should fail toMatchSchema with a message the classifier labels API_CONTRACT | `Contract violation [name]` + field + category |
+| 3 | 28 | Should support .not on toMatchSchema | negation and its message |

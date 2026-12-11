@@ -16,6 +16,17 @@ export abstract class BasePage {
     await this.page.goto(this.path);
   }
 
+  /**
+   * Product ids SauceDemo persists for the cart (`localStorage['cart-contents']`, a JSON array in
+   * the order added; absent until the first add, measured 2026-12-11). Read-only probe for
+   * persistence assertions, typically through `expect.poll`. Deliberately not a `@step`: a poll
+   * calls it many times and each call would add a report step.
+   */
+  async storedCartIds(): Promise<number[]> {
+    const raw = await this.page.evaluate(() => localStorage.getItem('cart-contents'));
+    return raw ? (JSON.parse(raw) as number[]) : [];
+  }
+
   protected byTestId(testId: string): Locator {
     return this.page.getByTestId(testId);
   }

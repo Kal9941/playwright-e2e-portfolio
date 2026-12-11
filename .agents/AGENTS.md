@@ -135,6 +135,7 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 - Specs import `test`/`expect` only from `src/fixtures/ui.ts` or `src/fixtures/api.ts`, never from `@playwright/test`: the fixtures inject Page Objects, the inspector and the failure tooling.
 - Arrange-Act-Assert with a blank line between blocks; titles start with "Should" (`[R-NAME]`).
 - Every new async action in a Page Object / Service Object gets `@step()` (`src/support/step.ts`); getters returning a `Locator` do not. A new test gets an intent tag when it fits one (`@smoke`, `@security`, `@contract`, `@known-defect` + `known-defect` annotation); no other tags without operator approval. (2026-12-11, P1-04)
+- Domain assertions come from the fixtures' `expect` (`src/support/matchers.ts`): money on screen → `toShowAmount(cents)` (web-first, `expect.soft` when one screen has several totals); a contract whose payload is not reused → `toMatchSchema(schema, name)`; typed data needed → `assertContract`. A new matcher keeps the classifier's message pattern and gets a unit test. (2026-12-11, P1-05)
 - Authenticated specs reuse the `setup` project session; only `login.spec.ts` opts out (`test.use({ storageState: empty })`).
 - BDD (v2): steps import `Given/When/Then/expect` only from `features/steps/{ui,api}/fixtures.ts` (`mergeTests` of the v1 fixtures); steps stay thin, no locator in a step. Logged-out features live in `features/guest/` (`bdd-chromium-guest`, no session).
 
