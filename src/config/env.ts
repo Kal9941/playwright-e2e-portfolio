@@ -11,6 +11,8 @@ dotenv.config({ quiet: true });
 const EnvSchema = z.object({
   BASE_URL: z.url().default('https://www.saucedemo.com'),
   API_URL: z.url().default('https://jsonplaceholder.typicode.com'),
+  // v3 P1-10: second UI target for the browser capabilities SauceDemo does not have (`extra` project).
+  EXTRA_URL: z.url().default('https://the-internet.herokuapp.com'),
   SAUCE_PASSWORD: z.string().min(1).default('secret_sauce'),
   // API transport (AGENTS.md [R-MOCK]): false = real JSONPlaceholder (default, catches contract drift);
   // true = hermetic in-memory backend built from recorded responses. UI always hits SauceDemo.

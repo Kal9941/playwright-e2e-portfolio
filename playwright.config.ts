@@ -113,6 +113,15 @@ export default defineConfig<ApiOptions>({
       name: 'unit',
       testDir: './tests/unit',
     },
+    {
+      // v3 P1-10: browser capabilities SauceDemo lacks, on a second public target. Chromium only (the
+      // capabilities are Playwright's, measured the same on the 3 engines); that host is slower (page
+      // loads up to ~11 s measured), hence the longer budgets.
+      name: 'extra',
+      testDir: './tests/extra',
+      timeout: 60_000,
+      use: { ...devices['Desktop Chrome'], baseURL: env.EXTRA_URL, actionTimeout: 15_000, navigationTimeout: 30_000 },
+    },
     { name: 'api', testDir: './tests/api', use: apiUse() },
     // Same specs on the hermetic in-memory backend: no network (AGENTS.md [R-MOCK]).
     { name: 'api-mock', testDir: './tests/api', use: apiUse('mock') },
