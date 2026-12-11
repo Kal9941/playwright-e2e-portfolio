@@ -18,6 +18,8 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-11 · P1-06 fixtures and projects (v3 F1) · commit e6ad953, run 48724052682 · 7/7 jobs green, mock job now via `api-mock`/`bdd-api-mock`.
+  Worker-scoped `apiContext`, `apiMode` option fixture + mock projects (146 local executions), `cleanup` teardown with the login namespaced by `SESSION_LABEL`. `persona` moved to P1-01.
 - 2026-12-11 · P1-05 assertion toolkit (v3 F1) · commit 93792b1, run 48722687691 · 7/7 jobs green.
   `expect.extend` with `toMatchSchema` (keeps API_CONTRACT) and web-first `toShowAmount`; `expect.soft` on checkout totals; `expect.poll` on the persisted cart; 3 unit tests (79 tests).
 - 2026-12-11 · P1-04 test organization (v3 F1) · commit 740bd79, run 48721456612 · 7/7 jobs green.

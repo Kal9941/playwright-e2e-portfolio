@@ -6,7 +6,9 @@
 - **79 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · API 7 · unit 23 · BDD 21 (same source as `PROJECT_CONTEXT.md` §1); 135 executions across 3 browsers + API + unit + BDD, +11 in mock mode (`api-mock`, `bdd-api-mock`) = 146.
 - Active exceptions (`.only`/`@only`, `.skip`, `.fixme`, intentionally red): none.
 - Version: **v2.0** delivered (BDD layer P1-03 + hermetic mock mode P1-02, run 48622453970); releases `v1.0.0` and `v2.0.0` on GitHub.
-- Next: **v3.0 — Playwright feature depth** (plan approved 2026-12-11; F1: P1-04 and P1-05 delivered): 5 phases by layer, each phase a milestone; release `v3.0.0` when phase 5 closes. Goal: exercise the widest set of Playwright features inside real-domain tests, never as isolated showcase specs.
+- Next: **v3.0 — Playwright feature depth** (plan approved 2026-12-11): 5 phases by layer, each phase a milestone; release `v3.0.0` when phase 5 closes. Goal: exercise the widest set of Playwright features inside real-domain tests, never as isolated showcase specs.
+- **v3 progress (2026-12-11):** 3 of 12 items delivered — P1-04, P1-05, P1-06 (`LOGS.md` §2). Remaining: **F1** P1-07 · **F2** P2-01, P1-01 (now also owns the `persona` option + per-worker login), P1-08 · **F3** P1-09, P2-03 · **F4** P1-10 · **F5** P2-02, P2-04.
+- **Resume here:** P1-07 (CI at scale) closes F1. Its workflow edits need the `gh` token `workflow` scope (refreshed 2026-12-11).
 
 ---
 
@@ -17,10 +19,9 @@
 
 | ID | v3 | Item | Summary | Detail |
 |---|---|---|---|---|
-| P1-06 | F1 | Fixtures and projects | worker-scoped and option fixtures, teardown project | §5 P1-06 |
 | P1-07 | F1 | CI at scale | sharding + `blob` reporter + `merge-reports`, `--only-changed`, custom summary reporter | §5 P1-07 |
 | P2-01 | F2 | Accessibility and visual checks | axe scan + `toMatchAriaSnapshot` + `toHaveScreenshot` baselines | §5 P2-01 |
-| P1-01 | F2 | Special SauceDemo users | `problem_user`, `error_user`, `performance_glitch_user`, `visual_user` | §5 P1-01 |
+| P1-01 | F2 | Special SauceDemo users | `problem_user`, `error_user`, `performance_glitch_user`, `visual_user`; `persona` option + per-worker login | §5 P1-01 |
 | P1-08 | F2 | Device and context emulation | mobile projects, locale/timezone, `colorScheme`, offline | §5 P1-08 |
 | P1-09 | F3 | Network control on SauceDemo | `route.fulfill`/`abort`, `routeFromHAR` record/replay, `waitForResponse` | §5 P1-09 |
 | P2-03 | F3 | Discovery tools | `scan:elements`, `audit:routes`, scheduled `schema:drift`, Chromium `page.coverage` | §5 P2-03 |
@@ -57,13 +58,7 @@
 - `problem_user` (broken images/sorting), `error_user` (checkout errors), `performance_glitch_user` (slow login → timing assertions), `visual_user` (layout drift → visual checks, links with P2-01).
 - Measure each behavior first (`[R-REAL]`), then triage (`[F-TRIAGE]`).
 - v3 phase F2: uses the F1 toolkit (`expect.poll`/`toPass` for `performance_glitch_user`, tags) and the P2-01 visual layer for `visual_user`.
-
-#### P1-06 · Fixtures and projects (v3 F1)
-- Decided 2026-12-11 (operator): only features with a real consumer. Catalog oracle is a static constant (no worker fixture); `persona` moves to P1-01.
-- Worker fixture `apiContext`: one `APIRequestContext` per worker (`playwright.request.newContext`, disposed at the end) under `UsersApi`.
-- Option fixture `apiMode` (`{ option: true }`, default from `USE_MOCKS`); new projects `api-mock` + `bdd-api-mock` (`apiMode: 'mock'`); CI mock job uses them instead of `USE_MOCKS`.
-- Teardown project `cleanup` linked to `setup`; the stored login moved to `playwright/.auth/<SESSION_LABEL>/` so a teardown never deletes a parallel session.
-- **Status 2026-12-11:** validated by the operator and committed; leaves this file for `LOGS.md` §2 after a green CI run. Evidence in `LOGS.md` §1 (p1-06).
+- From P1-06 (operator decision 2026-12-11): `persona` option fixture (`test.use({ persona: 'problem' })`) with a worker-scoped login overriding `storageState`; `standard` keeps the `setup` project file.
 
 #### P1-07 · CI at scale (v3 F1)
 - UI matrix sharded (`--shard=i/n`) with the `blob` reporter, then one job runs `npx playwright merge-reports` into a single HTML report.
