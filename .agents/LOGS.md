@@ -25,6 +25,8 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-11 · P1-10 browser capabilities (v3 F4, closes F4) · PR #7 (main 4ed19bb), PR run 48874549961, main run 48875280807 · all jobs green, new `extra` job included.
+  the-internet target (`EXTRA_URL`, project `extra`, Chromium): 13 tests; SauceDemo receipt PDF (UTC-named) × 3 browsers; drag-and-drop dropped (WebKit). 159 tests, 327 executions.
 - 2026-12-11 · P2-03 discovery tools (v3 F3, closes F3) · PR #6 (main 997e40d), PR run 48864188465, main run 48865436182, first `discovery.yml` run 48865989915 · all jobs green.
   `scan:elements` 0/47 PO ids missing, `audit:routes` (quality gate) 6/6, `schema:drift` 7/7, JS coverage 44.8% of the bundle, 68/83 ids reached (Dynamic Catalog never); 6 unit tests (145).
 - 2026-12-11 · P1-09 network control on SauceDemo (v3 F3) · PR #5 (main 4f632f3), PR run 48856458461, main run 48859936048 · all jobs green, PR merged JUnit 303 tests 0 failures.

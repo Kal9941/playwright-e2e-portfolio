@@ -7,8 +7,8 @@
 - Active exceptions (`.only`/`@only`, `.skip`, `.fixme`, intentionally red): none (`@visual` skips off Linux by design).
 - Version: **v2.0** delivered (BDD layer P1-03 + hermetic mock mode P1-02, run 48622453970); releases `v1.0.0` and `v2.0.0` on GitHub.
 - Next: **v3.0 — Playwright feature depth** (plan approved 2026-12-11): 5 phases by layer, each phase a milestone; release `v3.0.0` when phase 5 closes. Goal: exercise the widest set of Playwright features inside real-domain tests, never as isolated showcase specs.
-- **v3 progress (2026-12-11):** 9 of 12 items delivered — **F1 closed** (P1-04, P1-05, P1-06, P1-07) · **F2 closed** (P2-01, P1-01, P1-08) · **F3 closed** (P1-09, P2-03) (`LOGS.md` §2). Remaining: **F4** P1-10 · **F5** P2-02, P2-04.
-- **Resume here:** F4 — P1-10 (browser capabilities on `the-internet.herokuapp.com`, plus SauceDemo's PDF download: measure first), then F5.
+- **v3 progress (2026-12-11):** 10 of 12 items delivered — **F1 closed** (P1-04, P1-05, P1-06, P1-07) · **F2 closed** (P2-01, P1-01, P1-08) · **F3 closed** (P1-09, P2-03) · **F4 closed** (P1-10) (`LOGS.md` §2). Remaining: **F5** P2-02, P2-04.
+- **Resume here:** F5 — P2-02 (performance: k6 load + Playwright metrics; measure first), then P2-04.
 
 ---
 
@@ -19,7 +19,6 @@
 
 | ID | v3 | Item | Summary | Detail |
 |---|---|---|---|---|
-| P1-10 | F4 | Browser capabilities (extra target) | downloads, uploads, frames, dialogs, popups, drag-drop, shadow DOM, auth, geolocation… | §5 P1-10 |
 | P2-02 | F5 | Performance | k6 load job + Playwright-side metrics (Performance API, CDP throttling) | §5 P2-02 |
 | P2-04 | F5 | Checkout first-field clear: root cause | confirm the suspected WebKit remount with an `addInitScript` MutationObserver | §5 P2-04 |
 
@@ -47,12 +46,6 @@
 
 
 ### 🟡 P1 — Pending rules and features
-
-#### P1-10 · Browser capabilities on an extra target (v3 F4)
-- New target `the-internet.herokuapp.com` (operator decision 2026-12-11): new `EXTRA_URL` in `env.ts`, own project and Page Objects; SauceDemo/JSONPlaceholder stay the main domain.
-- SauceDemo already has a real download (measured 2026-12-11, operator decision: here, not in P1-08): checkout complete → `generate-pdf-order` saves `swag-labs-order-<timestamp>.pdf`, order date formatted `en-US` in the browser time zone.
-- Candidates, each kept only if the target exposes it (`[R-REAL]`): downloads (`waitForEvent('download')`), uploads (`setInputFiles`, `filechooser`), frames (`frameLocator`), dialogs (`page.on('dialog')`), new tabs (`context.waitForEvent('page')`), drag-and-drop, hovers, shadow DOM, basic auth (`httpCredentials`), geolocation and permissions, `addLocatorHandler` for an overlay, `page.clock`, `routeWebSocket`.
-- Triage the list with `[F-TRIAGE]` after measuring; an item without a stage is dropped, never faked.
 
 ### 🟢 P2 — Continuous improvement
 
