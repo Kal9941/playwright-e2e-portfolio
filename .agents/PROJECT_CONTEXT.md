@@ -32,6 +32,7 @@ Playwright + TypeScript counterpart of `qa-cypress-portfolio`: Web E2E on [Sauce
 | `tests/ui/personas/performance-glitch-user.spec.ts` | 2 | 5 s inventory delay: login vs standard, sort after the delay | `persona: 'performanceGlitch'`; `@known-defect` |
 | `tests/ui/personas/visual-user.spec.ts` | 6 | visual_user drift: prices, layout, image, screenshot | `persona: 'visual'`; `@known-defect`; screenshot `@visual` Linux only |
 | `tests/ui/context.spec.ts` | 4 | context emulation: footer year per `timezoneId` (+ `page.clock`) × 2, offline cart/SPA navigation, offline full load fails then recovers | desktop browsers |
+| `tests/ui/network.spec.ts` | 5 | network control: deep-link 404 (`@known-defect`), no images, no app bundle, `page.route` vs `context.route` scope, HAR replay with zero live requests | desktop browsers; HAR `src/mocks/saucedemo-session.har` |
 | `tests/ui/mobile.spec.ts` | 2 | phone layout: single column without horizontal scroll, full-width side menu by tap + logout | `@mobile`; `mobile-chrome` + `mobile-safari` only |
 | `tests/api/users.spec.ts` | 7 | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | |
 | `tests/unit/failureClassifier.spec.ts` | 11 | failure classifier fed with real error messages | framework self-test, no browser |
@@ -42,7 +43,7 @@ Playwright + TypeScript counterpart of `qa-cypress-portfolio`: Web E2E on [Sauce
 | `features/ui/cart.feature` | 5 | BDD v2: add/remove, badge, button state | `bdd-chromium` only |
 | `features/ui/checkout.feature` | 2 | BDD v2: purchase, empty-info error | `bdd-chromium` only |
 | `features/api/user_api.feature` | 4 | BDD v2: GET list, POST, PUT, DELETE with strict contracts | `bdd-api` |
-| **Total** | **134** | 73 UI × 3 browsers + 6 on 2 phones (4 `@smoke` + 2 `@mobile`) + 7 API + 31 unit + 21 BDD = **290 executions** (21 `@visual` skipped off Linux); + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **301** (+1 setup, +1 teardown) | |
+| **Total** | **139** | 78 UI × 3 browsers + 6 on 2 phones (4 `@smoke` + 2 `@mobile`) + 7 API + 31 unit + 21 BDD = **305 executions** (21 `@visual` skipped off Linux); + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **316** (+1 setup, +1 teardown) | |
 
 Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -62,6 +63,8 @@ Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: 
 .github/workflows/       playwright.yml
 scripts/lint-agents.js   docs:lint for .agents/
 scripts/record-api-mocks.mts  mocks:record (real GET /users → src/api/mocks/users.json)
+scripts/record-sauce-har.mts  har:record (guest login → inventory → add to cart on Chromium, images aborted → src/mocks/saucedemo-session.har)
+src/support/sauceAssets.ts    URL patterns of what SauceDemo fetches (site, app bundle, images, browser PWA metadata) + HAR path
 src/config/env.ts        validated environment (Zod) + auth state path
 src/pages/               Page Objects (BasePage, HeaderComponent, Login, Inventory, Cart, Checkout*)
 src/api/                 UsersApi (Service Object) over an HttpClient (http.ts) + Zod schemas
@@ -101,8 +104,9 @@ reports/  test-results/  generated (git-ignored)
 - **Fixtures as the only entry point:** Page Objects, `usersApi`, `inspector` and the auto fixture `failureDiagnostics` are injected; specs never build them.
 - **API transport (Strategy):** `UsersApi` takes an `HttpClient`; the API fixture injects a worker-scoped `APIRequestContext` (`apiContext`) or `MockUsersBackend` by the `apiMode` option fixture and annotates the test with `api-mode`.
 - **Failure pipeline:** classifier (9 categories) → trace refinement → artifacts per session (`AGENTS.md` §5).
-- **Steps and tags (v3 P1-04):** Page Object / `UsersApi` actions are boxed `test.step`s via the `@step` decorator (`src/support/step.ts`); tests carry intent tags (`@smoke` 25, `@security` 20, `@contract` 11, `@known-defect` 107, `@a11y` 36, `@visual` 21, `@mobile` 4 executions) and `known-defect` annotations.
+- **Steps and tags (v3 P1-04):** Page Object / `UsersApi` actions are boxed `test.step`s via the `@step` decorator (`src/support/step.ts`); tests carry intent tags (`@smoke` 25, `@security` 20, `@contract` 11, `@known-defect` 110, `@a11y` 36, `@visual` 21, `@mobile` 4 executions) and `known-defect` annotations.
 - **Personas (v3 P1-01):** worker option `persona` (`standard` default = the `setup` session); any other persona logs in once per worker (`personaState`, file `playwright/.auth/<label>/<user>-w<n>.json`, removed by `cleanup`) and overrides `storageState`. A worker option must be set at the top of a spec file.
+- **Network (v3 P1-09):** route patterns live in `src/support/sauceAssets.ts` (hash-agnostic). The HAR is recorded by `npm run har:record` (Chromium, no images, ~590 KB: almost all the JS bundle) and replayed with `notFound: 'fallback'` over a tripwire route that collects any request that would reach the live site.
 - **Emulation (v3 P1-08):** projects `mobile-chrome` (Pixel 7) and `mobile-safari` (iPhone 15) run `grep: /@smoke|@mobile/`; desktop projects `grepInvert: /@mobile/`. Context options are set per `describe` with `test.use` (`timezoneId`) or on the fixture `context` (`setOffline`); time is frozen with `page.clock`.
 - **Quality layers (v3 P2-01):** axe via `@axe-core/playwright` compared exactly with `src/data/a11yBaseline.ts`; `toMatchAriaSnapshot` on each page's `main`; `toHaveScreenshot` with Linux baselines regenerated by the CI `update_snapshots` dispatch mode. CI runs with `updateSnapshots: 'none'` (a missing baseline fails).
 - **Domain matchers (v3 P1-05):** `src/support/matchers.ts` extends `expect` (re-exported by the fixtures): `toMatchSchema` (strict contract, keeps the API_CONTRACT message) and `toShowAmount` (web-first money check in cents).
@@ -157,6 +161,7 @@ reports/  test-results/  generated (git-ignored)
 | `tests/ui/visual.spec.ts` | 6 | visual regression (Linux only) | 6 flow pages |
 | `tests/ui/personas/*.spec.ts` | 23 | special users as known defects (P1-01) | inventory, product, cart, checkout |
 | `tests/ui/context.spec.ts` + `mobile.spec.ts` | 6 | device and context emulation (P1-08) | inventory, cart, menu, footer |
+| `tests/ui/network.spec.ts` | 5 | network control (P1-09) | inventory, cart, login |
 | `tests/api/users.spec.ts` | 7 | REST `/users` | JSONPlaceholder |
 | `tests/unit/failureClassifier.spec.ts` | 11 | framework self-test | — |
 | `tests/unit/mockUsersBackend.spec.ts` | 9 | framework self-test (mock mode) | `/users` (in memory) |
@@ -326,3 +331,12 @@ reports/  test-results/  generated (git-ignored)
 | `context` | 44 | Offline › Should fail a full page load offline and recover online | `goto` rejects; online again → cart kept |
 | `mobile` | 10 | Mobile layout › Should stack the catalog in a single column without horizontal scroll | one x, width > 80 % viewport, no h-scroll |
 | `mobile` | 20 | Mobile layout › Should open the side menu across the screen by tap and log out | menu width = viewport, login page |
+
+### 10.15 Network control (P1-09)
+| Spec | L: | Title | Validates |
+|---|---|---|---|
+| `network` | 15 | Network control › Should answer a deep link with 404 and still render the page | `waitForResponse` status 404 for inventory and cart, title visible (`@known-defect`) |
+| `network` | 36 | Network control › Should keep the catalog and the cart working without product images | images aborted: 6 broken, add to cart → badge 1 |
+| `network` | 46 | Network control › Should render nothing without the application bundle | bundle `requestfailed`, 0 items, no header |
+| `network` | 57 | Network control › Should limit page.route to its page and extend context.route to new pages | page A broken / sibling loaded; new page after `context.route` broken |
+| `network` | 82 | HAR replay › Should replay login, catalog and cart from a recorded HAR without reaching the site | login + 6 items + badge from the HAR, tripwire list empty |
