@@ -28,6 +28,7 @@
 ## 🔍 Curated Code Tour (Architecture Deep Dive)
 
 * **[src/fixtures/ui.ts](src/fixtures/ui.ts):** the single entry point of UI specs — injects Page Objects, the `inspector` and the auto fixture that records every failure.
+* **[src/fixtures/api.ts](src/fixtures/api.ts):** the API entry point — a worker-scoped `APIRequestContext` shared by each worker's tests and an `apiMode` option fixture that the `api-mock` / `bdd-api-mock` projects set to run the same specs hermetically.
 * **[src/support/failureTrace.ts](src/support/failureTrace.ts) + [domProbe.ts](src/support/domProbe.ts):** on failure, rebuilds each locator quoted in the error and reports whether it exists, Playwright's visible/enabled verdict, **why it is hidden** (`display`, `hidden`, `aria-hidden`, zero size, off-viewport), what covers it and which ancestor clips it.
 * **[src/support/failureClassifier.ts](src/support/failureClassifier.ts) + [failureArtifacts.ts](src/support/failureArtifacts.ts):** classifies into 9 root causes, refines "not found" vs "hidden" using the trace, masks secrets and writes per-session artifacts.
 * **[src/support/inspector.ts](src/support/inspector.ts):** discovery helpers to inspect an element, snapshot the DOM or one component — no DevTools, no forced failures.
@@ -55,8 +56,8 @@ graph TD
         STEPS[BDD steps] -->|mergeTests| FIX
         FIX --> POM[Page Objects · HeaderComponent]
         FIX --> SOM[UsersApi Service Object]
-        SOM -->|USE_MOCKS=false| REAL[JSONPlaceholder]
-        SOM -->|USE_MOCKS=true| MOCK[MockUsersBackend: recorded fixture]
+        SOM -->|apiMode: real| REAL[JSONPlaceholder]
+        SOM -->|apiMode: mock| MOCK[MockUsersBackend: recorded fixture]
         SOM --> ZOD[Zod strict contracts]
         SPEC --> DATA[catalog oracle · Faker factories]
     end
@@ -135,7 +136,7 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 | `npm test` | full suite: bddgen + setup + 3 browsers + API + unit + BDD |
 | `npm run test:chromium` | UI on Chromium only |
 | `npm run test:api` | API only (real JSONPlaceholder) |
-| `USE_MOCKS=true npm run test:api` | API against the hermetic mock backend (PowerShell: `$env:USE_MOCKS='true'; npm run test:api`) |
+| `npx playwright test --project=api-mock --project=bdd-api-mock` | API + BDD-API against the hermetic mock backend (`apiMode: 'mock'` projects; `USE_MOCKS=true` flips the default of the other API projects) |
 | `npm run mocks:record` | refresh the mock fixture from the real API (strict contract checked first) |
 | `npm run test:unit` | framework unit tests (classifier) |
 | `npm run test:bdd` | generate tests from `features/` and run the BDD layer (Chromium + API) |
@@ -153,7 +154,7 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 
 `.github/workflows/playwright.yml` runs on every push and pull request to `main` (and on demand):
 1. **Quality gates:** `typecheck` + `docs:lint` + classifier unit tests.
-2. **API job** (real), **API mock job** (`USE_MOCKS=true` with an unreachable `API_URL`, so nothing can leak to the network), **BDD job** (`bddgen` + the Gherkin layer on Chromium and API) and a **UI matrix** (Chromium, Firefox, WebKit) in parallel, each uploading its HTML/JUnit reports and failure artifacts.
+2. **API job** (real), **API mock job** (`api-mock` + `bdd-api-mock` projects with an unreachable `API_URL`, so nothing can leak to the network), **BDD job** (`bddgen` + the Gherkin layer on Chromium and API) and a **UI matrix** (Chromium, Firefox, WebKit) in parallel, each uploading its HTML/JUnit reports and failure artifacts.
 
 ---
 

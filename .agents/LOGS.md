@@ -5,6 +5,7 @@
 
 ## 1. Validations and increments
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-11 (p1-06) · `api`, `api-mock`, `bdd-api-mock`, `cleanup` projects · P1-06 · 148 listed (135 + 11 mock + setup + teardown); real+mock API 14/14 on 1 worker with 1 `apiContext` per project (instrumentation reverted); `api-mode` annotation real/mock; hermetic 11/11 with `API_URL=http://127.0.0.1:9`, inverse proof ECONNREFUSED; teardown removed only its label (dummy `other-session` kept); `bdd-chromium` cart pilot and unit 23/23 green. Validated by the operator.
 - 2026-12-11 (p1-05) · `matchers.spec › Domain matchers › *` [unit] (3, new), `checkout.spec › Checkout › Should calculate item total, 8% tax and grand total correctly [chromium]`, `cart.spec › Shopping cart › Should keep the cart after a page reload [chromium]`, `users.spec › REST API · /users › Should return 404 … (GET)` and `… › Should delete a user (DELETE) [api]` (real + mock), `user_api.feature › … › Should delete a user successfully (DELETE) [bdd-api]` · P1-05 · all green isolated; `cart-contents` measured as JSON id array in add order (`[4,2]`), absent before the first add; negative proof (throwaway `zz-amount`, deleted): `expect.soft` reported both wrong totals in one run, ASSERTION_MISMATCH, spec line kept. Validated by the operator; `.only` removed.
 - 2026-12-11 (p1-04) · tags/steps/annotations on all v1 specs + 4 features · P1-04 · `--list --grep`: @smoke 17, @security 20, @contract 11, @known-defect 20 (+setup); green isolated: `inventory.spec › Inventory › Should log out and return to the login page [chromium]`, `checkout.spec › Checkout › Should complete a purchase from cart to order confirmation [chromium]`, `users.spec › REST API · /users › Should partially update a user and keep the other fields (PATCH) [api]`, BDD cart pilot, unit 20/20, API 7/7 mock mode; boxed failure (simple + nested) points to the spec line and stays ELEMENT_NOT_FOUND (throwaway `zz-box`, deleted). Validated by the operator.
 - 2026-12-10 (p1-02) · `mockUsersBackend.spec › Mock users backend › *` [unit] (9) · P1-02 · validated by the operator; API + BDD-API 11/11 in mock mode with an unreachable `API_URL` and 11/11 in real mode; inverse proof: real mode on that URL fails with ECONNREFUSED.
@@ -17,6 +18,8 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-11 · P1-05 assertion toolkit (v3 F1) · commit 93792b1, run 48722687691 · 7/7 jobs green.
+  `expect.extend` with `toMatchSchema` (keeps API_CONTRACT) and web-first `toShowAmount`; `expect.soft` on checkout totals; `expect.poll` on the persisted cart; 3 unit tests (79 tests).
 - 2026-12-11 · P1-04 test organization (v3 F1) · commit 740bd79, run 48721456612 · 7/7 jobs green.
   Intent tags (@smoke/@security/@contract/@known-defect) on v1 specs and BDD, `test:smoke|security|contract` scripts, `@step` decorator boxing every Page Object/`UsersApi` action, `known-defect` annotations. No new tests.
 - 2026-12-10 · P1-02 hermetic mock mode (v2.0, second block) · commit 1217aa2, run 48622453970 · 7/7 jobs green, incl. the new `api-mock` job (unreachable `API_URL`).

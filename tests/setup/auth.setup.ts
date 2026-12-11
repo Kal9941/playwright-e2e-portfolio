@@ -1,6 +1,7 @@
-import { AUTH_STATE_FILE, env } from '../../src/config/env';
+import { env } from '../../src/config/env';
 import { USERS } from '../../src/data/users';
 import { expect, test as setup } from '../../src/fixtures/ui';
+import { authStateFile } from '../../src/support/session';
 
 /**
  * Logs in once through the real UI and stores the session (cookie + localStorage).
@@ -14,5 +15,5 @@ setup('authenticate as standard_user', async ({ page, loginPage, inventoryPage }
   await expect(page).toHaveURL(/\/inventory\.html$/);
   await expect(inventoryPage.title).toHaveText('Products');
 
-  await page.context().storageState({ path: AUTH_STATE_FILE });
+  await page.context().storageState({ path: authStateFile() });
 });

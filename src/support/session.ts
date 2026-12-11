@@ -18,6 +18,15 @@ export function sessionLabel(): string {
 }
 
 export const REPORTS_DIR = 'reports';
+export const AUTH_DIR = path.join('playwright', '.auth');
+
+/**
+ * Where the setup project stores the `standard_user` session, namespaced like the reports:
+ * the teardown project deletes only its own label, so a parallel session keeps its state.
+ */
+export function authStateFile(label = sessionLabel()): string {
+  return path.join(AUTH_DIR, label, 'standard_user.json');
+}
 
 export function failuresDir(label = sessionLabel()): string {
   return path.join(REPORTS_DIR, 'failures', label);

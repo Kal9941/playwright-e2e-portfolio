@@ -1,12 +1,32 @@
 import { defineConfig, devices } from '@playwright/test';
 import { defineBddProject } from 'playwright-bdd';
-import { AUTH_STATE_FILE, env } from './src/config/env';
-import { resolveSessionLabel } from './src/support/session';
+import { env } from './src/config/env';
+import type { ApiOptions } from './src/fixtures/api';
+import { authStateFile, resolveSessionLabel } from './src/support/session';
 
 const isCI = !!process.env.CI;
 
 // Resolved once in the runner; workers inherit it (namespaces reports/failures and reports/trace).
 process.env.SESSION_LABEL ??= resolveSessionLabel();
+// Namespaced by the label, so the teardown project only removes this session's login.
+const AUTH_STATE_FILE = authStateFile();
+
+/** API projects share the target; `apiMode` (option fixture) picks the transport. */
+const apiUse = (apiMode?: ApiOptions['apiMode']) => ({
+  baseURL: env.API_URL,
+  extraHTTPHeaders: { Accept: 'application/json' },
+  ...(apiMode && { apiMode }),
+});
+
+/** BDD API projects run the same features; each one needs its own generated output. */
+const bddApiProject = (name: string, outputDir: string) =>
+  defineBddProject({
+    name,
+    features: 'features/api/**/*.feature',
+    featuresRoot: 'features/api',
+    steps: 'features/steps/api/**/*.ts',
+    outputDir,
+  });
 
 /** UI projects reuse the session created once by the `setup` project. */
 const uiProject = (name: string, device: (typeof devices)[string]) => ({
@@ -16,7 +36,7 @@ const uiProject = (name: string, device: (typeof devices)[string]) => ({
   use: { ...device, storageState: AUTH_STATE_FILE },
 });
 
-export default defineConfig({
+export default defineConfig<ApiOptions>({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
@@ -52,6 +72,13 @@ export default defineConfig({
       testDir: './tests/setup',
       testMatch: /.*\.setup\.ts/,
       use: { ...devices['Desktop Chrome'] },
+      // Runs once every project depending on `setup` has finished.
+      teardown: 'cleanup',
+    },
+    {
+      name: 'cleanup',
+      testDir: './tests/setup',
+      testMatch: /.*\.teardown\.ts/,
     },
     uiProject('chromium', devices['Desktop Chrome']),
     uiProject('firefox', devices['Desktop Firefox']),
@@ -61,14 +88,9 @@ export default defineConfig({
       name: 'unit',
       testDir: './tests/unit',
     },
-    {
-      name: 'api',
-      testDir: './tests/api',
-      use: {
-        baseURL: env.API_URL,
-        extraHTTPHeaders: { Accept: 'application/json' },
-      },
-    },
+    { name: 'api', testDir: './tests/api', use: apiUse() },
+    // Same specs on the hermetic in-memory backend: no network (AGENTS.md [R-MOCK]).
+    { name: 'api-mock', testDir: './tests/api', use: apiUse('mock') },
     // v2 BDD layer: `npx bddgen` turns features/ into tests under .features-gen/ (git-ignored).
     // UI runs on Chromium only: cross-browser coverage stays with the v1 projects.
     {
@@ -93,18 +115,7 @@ export default defineConfig({
       }),
       use: { ...devices['Desktop Chrome'], storageState: { cookies: [], origins: [] } },
     },
-    {
-      ...defineBddProject({
-        name: 'bdd-api',
-        features: 'features/api/**/*.feature',
-        featuresRoot: 'features/api',
-        steps: 'features/steps/api/**/*.ts',
-        outputDir: '.features-gen/api',
-      }),
-      use: {
-        baseURL: env.API_URL,
-        extraHTTPHeaders: { Accept: 'application/json' },
-      },
-    },
+    { ...bddApiProject('bdd-api', '.features-gen/api'), use: apiUse() },
+    { ...bddApiProject('bdd-api-mock', '.features-gen/api-mock'), use: apiUse('mock') },
   ],
 });

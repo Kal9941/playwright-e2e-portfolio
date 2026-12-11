@@ -33,7 +33,7 @@ Playwright + TypeScript counterpart of `qa-cypress-portfolio`: Web E2E on [Sauce
 | `features/ui/cart.feature` | 5 | BDD v2: add/remove, badge, button state | `bdd-chromium` only |
 | `features/ui/checkout.feature` | 2 | BDD v2: purchase, empty-info error | `bdd-chromium` only |
 | `features/api/user_api.feature` | 4 | BDD v2: GET list, POST, PUT, DELETE with strict contracts | `bdd-api` |
-| **Total** | **79** | 28 UI × 3 browsers + 7 API + 23 unit + 21 BDD = **135 executions** (+1 setup; CI reruns the 11 API/BDD-API tests in mock mode) | |
+| **Total** | **79** | 28 UI × 3 browsers + 7 API + 23 unit + 21 BDD = **135 executions**; + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **146** (+1 setup, +1 teardown) | |
 
 Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -56,11 +56,11 @@ scripts/record-api-mocks.mts  mocks:record (real GET /users → src/api/mocks/us
 src/config/env.ts        validated environment (Zod) + auth state path
 src/pages/               Page Objects (BasePage, HeaderComponent, Login, Inventory, Cart, Checkout*)
 src/api/                 UsersApi (Service Object) over an HttpClient (http.ts) + Zod schemas
-src/api/mocks/           MockUsersBackend + users.json (recorded), used when USE_MOCKS=true
+src/api/mocks/           MockUsersBackend + users.json (recorded), used when apiMode is 'mock'
 src/data/                users, product catalog oracle, Faker factories
 src/fixtures/            ui.ts / api.ts — the only test entry points
 src/support/             classifier, failure trace, artifacts, inspector, DOM probe, sanitize, session, money, contract
-tests/setup/             auth.setup.ts (login once → storageState)
+tests/setup/             auth.setup.ts (login once → storageState) + auth.teardown.ts (cleanup project)
 tests/ui/  tests/api/    specs
 tests/unit/              framework self-tests (classifier)
 features/{ui,api}/       v2 BDD .feature files; steps in features/steps/{ui,api}/
@@ -72,7 +72,7 @@ reports/  test-results/  generated (git-ignored)
 
 ## 4. Environment variables and configuration
 - `BASE_URL` (default `https://www.saucedemo.com`), `API_URL` (default `https://jsonplaceholder.typicode.com`), `SAUCE_PASSWORD` (default `secret_sauce`) — validated at startup by `src/config/env.ts`.
-- `USE_MOCKS` — `false` (default): API layer hits JSONPlaceholder; `true`: hermetic in-memory backend (`AGENTS.md` [R-MOCK]). UI is always real.
+- `USE_MOCKS` — default of the `apiMode` option: `false` (default) → `real` (JSONPlaceholder); `true` → `mock` (hermetic in-memory backend, `AGENTS.md` [R-MOCK]). The `api-mock`/`bdd-api-mock` projects set `mock` regardless. UI is always real.
 - `SESSION_LABEL` — optional; namespaces `reports/failures/` and `reports/trace/` (default `session-pid-<pid>`).
 - `CI` — enables `forbidOnly`, 2 retries, 2 workers and the `github` reporter.
 - Timeouts: test 30 s · action 10 s · navigation 15 s · expect 5 s.
@@ -80,9 +80,9 @@ reports/  test-results/  generated (git-ignored)
 ---
 
 ## 5. Architecture
-- **Projects:** `setup` logs in once and saves `playwright/.auth/standard_user.json`; `chromium`/`firefox`/`webkit` depend on it and start authenticated; `api` runs without a browser.
+- **Projects:** `setup` logs in once and saves `playwright/.auth/<SESSION_LABEL>/standard_user.json`; `chromium`/`firefox`/`webkit` (and `bdd-chromium`) depend on it and start authenticated; its teardown project `cleanup` deletes that folder at the end. `api`/`bdd-api` (real) and `api-mock`/`bdd-api-mock` (`apiMode: 'mock'`) run without a browser.
 - **Fixtures as the only entry point:** Page Objects, `usersApi`, `inspector` and the auto fixture `failureDiagnostics` are injected; specs never build them.
-- **API transport (Strategy):** `UsersApi` takes an `HttpClient`; the API fixture injects Playwright's `request` or `MockUsersBackend` by `USE_MOCKS` and annotates the test with `api-mode`.
+- **API transport (Strategy):** `UsersApi` takes an `HttpClient`; the API fixture injects a worker-scoped `APIRequestContext` (`apiContext`) or `MockUsersBackend` by the `apiMode` option fixture and annotates the test with `api-mode`.
 - **Failure pipeline:** classifier (9 categories) → trace refinement → artifacts per session (`AGENTS.md` §5).
 - **Steps and tags (v3 P1-04):** Page Object / `UsersApi` actions are boxed `test.step`s via the `@step` decorator (`src/support/step.ts`); tests carry intent tags (`@smoke` 17, `@security` 20, `@contract` 11, `@known-defect` 20 executions) and `known-defect` annotations.
 - **Domain matchers (v3 P1-05):** `src/support/matchers.ts` extends `expect` (re-exported by the fixtures): `toMatchSchema` (strict contract, keeps the API_CONTRACT message) and `toShowAmount` (web-first money check in cents).
@@ -133,6 +133,7 @@ reports/  test-results/  generated (git-ignored)
 | `tests/unit/mockUsersBackend.spec.ts` | 9 | framework self-test (mock mode) | `/users` (in memory) |
 | `tests/unit/matchers.spec.ts` | 3 | framework self-test (domain matchers) | — |
 | `tests/setup/auth.setup.ts` | 1 (setup) | session bootstrap | `/` |
+| `tests/setup/auth.teardown.ts` | 1 (teardown) | removes this session's stored login | — |
 | `features/guest/login.feature` | 10 | BDD authentication & security | `/`, `/inventory.html` |
 | `features/ui/cart.feature` | 5 | BDD cart | `/inventory.html`, `/cart.html` |
 | `features/ui/checkout.feature` | 2 | BDD checkout | `/cart.html` → `/checkout-complete.html` |

@@ -3,10 +3,10 @@
 > **Updated:** 2026-12-11 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
-- **79 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · API 7 · unit 23 · BDD 21 (same source as `PROJECT_CONTEXT.md` §1); 135 executions across 3 browsers + API + unit + BDD (+11 in mock mode on CI).
+- **79 tests** — login 12 · inventory 5 · cart 6 · checkout 5 · API 7 · unit 23 · BDD 21 (same source as `PROJECT_CONTEXT.md` §1); 135 executions across 3 browsers + API + unit + BDD, +11 in mock mode (`api-mock`, `bdd-api-mock`) = 146.
 - Active exceptions (`.only`/`@only`, `.skip`, `.fixme`, intentionally red): none.
 - Version: **v2.0** delivered (BDD layer P1-03 + hermetic mock mode P1-02, run 48622453970); releases `v1.0.0` and `v2.0.0` on GitHub.
-- Next: **v3.0 — Playwright feature depth** (plan approved 2026-12-11; F1: P1-04 delivered): 5 phases by layer, each phase a milestone; release `v3.0.0` when phase 5 closes. Goal: exercise the widest set of Playwright features inside real-domain tests, never as isolated showcase specs.
+- Next: **v3.0 — Playwright feature depth** (plan approved 2026-12-11; F1: P1-04 and P1-05 delivered): 5 phases by layer, each phase a milestone; release `v3.0.0` when phase 5 closes. Goal: exercise the widest set of Playwright features inside real-domain tests, never as isolated showcase specs.
 
 ---
 
@@ -17,7 +17,6 @@
 
 | ID | v3 | Item | Summary | Detail |
 |---|---|---|---|---|
-| P1-05 | F1 | Assertion toolkit | `expect.extend` (`toMatchSchema`, `toShowAmount`), `expect.soft`, `expect.poll` | §5 P1-05 |
 | P1-06 | F1 | Fixtures and projects | worker-scoped and option fixtures, teardown project | §5 P1-06 |
 | P1-07 | F1 | CI at scale | sharding + `blob` reporter + `merge-reports`, `--only-changed`, custom summary reporter | §5 P1-07 |
 | P2-01 | F2 | Accessibility and visual checks | axe scan + `toMatchAriaSnapshot` + `toHaveScreenshot` baselines | §5 P2-01 |
@@ -59,18 +58,12 @@
 - Measure each behavior first (`[R-REAL]`), then triage (`[F-TRIAGE]`).
 - v3 phase F2: uses the F1 toolkit (`expect.poll`/`toPass` for `performance_glitch_user`, tags) and the P2-01 visual layer for `visual_user`.
 
-#### P1-05 · Assertion toolkit (v3 F1)
-- Decided 2026-12-11 (operator): `expect.extend` in `src/support/matchers.ts`, re-exported by the fixtures as `expect`.
-- `toMatchSchema(schema, name)`: where the payload is not reused (404 `{}`, DELETE `{}`, BDD Then steps); `assertContract` stays where the typed data is used. Failure message keeps `Contract violation [<name>]` so the classifier still says API_CONTRACT.
-- `toShowAmount(cents)`: async web-first matcher on a `Locator` (retries until the expect timeout); checkout totals asserted with `expect.soft` on the 3 labels; `getSummary()` removed if unused.
-- `expect.poll` on `localStorage['cart-contents']` before the reload in `cart.spec › Shopping cart › Should keep the cart after a page reload`. `toPass` already in `CheckoutInfoPage.fill()`.
-- Unit tests pin `toMatchSchema` (pass, fail message, classifier category); `toShowAmount` is proved by the checkout spec (no browser in `unit`).
-- **Status 2026-12-11:** validated by the operator and committed; leaves this file for `LOGS.md` §2 after a green CI run. Evidence in `LOGS.md` §1 (p1-05).
-
 #### P1-06 · Fixtures and projects (v3 F1)
-- Worker-scoped fixtures for expensive shared state (API client, catalog oracle); option fixtures (`{ option: true }`) set per project (e.g. `apiMode`, `persona`).
-- Teardown project linked to `setup` (`teardown:`) to clean `playwright/.auth/` and session artifacts.
-- `webServer` stays out (no own app) unless F4 needs a local echo server.
+- Decided 2026-12-11 (operator): only features with a real consumer. Catalog oracle is a static constant (no worker fixture); `persona` moves to P1-01.
+- Worker fixture `apiContext`: one `APIRequestContext` per worker (`playwright.request.newContext`, disposed at the end) under `UsersApi`.
+- Option fixture `apiMode` (`{ option: true }`, default from `USE_MOCKS`); new projects `api-mock` + `bdd-api-mock` (`apiMode: 'mock'`); CI mock job uses them instead of `USE_MOCKS`.
+- Teardown project `cleanup` linked to `setup`; the stored login moved to `playwright/.auth/<SESSION_LABEL>/` so a teardown never deletes a parallel session.
+- **Status 2026-12-11:** validated by the operator and committed; leaves this file for `LOGS.md` §2 after a green CI run. Evidence in `LOGS.md` §1 (p1-06).
 
 #### P1-07 · CI at scale (v3 F1)
 - UI matrix sharded (`--shard=i/n`) with the `blob` reporter, then one job runs `npx playwright merge-reports` into a single HTML report.

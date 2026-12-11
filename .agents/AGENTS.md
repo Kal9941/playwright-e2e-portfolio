@@ -88,7 +88,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 - Measurement techniques: **§1.2.1**, on demand. Evidence comes from the failure trace (§1.7) before any hypothesis.
 
 ### 1.3 Execution and delivery footer `[R-RUN]`
-- Single test: `npx playwright test tests/ui/cart.spec.ts --project=chromium -g "<title>"`. API: `npx playwright test tests/api --project=api -g "<title>"`. Framework unit tests: `npm run test:unit`. API in mock mode: prefix `USE_MOCKS=true` (PowerShell: `$env:USE_MOCKS='true'`).
+- Single test: `npx playwright test tests/ui/cart.spec.ts --project=chromium -g "<title>"`. API: `npx playwright test tests/api --project=api -g "<title>"`. Framework unit tests: `npm run test:unit`. API in mock mode: `--project=api-mock` (or `bdd-api-mock`); `USE_MOCKS=true` still flips the default of the `apiMode` option.
 - BDD scenario: `npx bddgen` first (after any `.feature`/step change), then `npx playwright test --project=bdd-chromium -g "<scenario>"` (or `bdd-api`). A scenario's `.only` is the `@only` tag, generated as `test.only`.
 - Visual debugging for the operator: `npx playwright test <spec> --project=chromium --ui` (or `--headed`).
 - By intent: `npm run test:smoke` / `test:security` / `test:contract` (all projects, BDD included) — a regression-sized run, so only on the operator's request like the full suite.
@@ -203,7 +203,7 @@ Use them when a new screen appears or an element must be identified without DevT
 ### 1.8 Repository, CI and publishing `[R-REPO]`
 - Push rejected with `refusing to allow an OAuth App to create or update workflow … without workflow scope` → the `gh` token lacks `workflow`; the operator runs `gh auth refresh -h github.com -s workflow` (interactive, never by the agent). (2026-12-10, commit 4107689)
 - `.gitattributes` (`* text=auto eol=lf`) keeps LF in the repository: the operator's Windows has `core.autocrlf=true` and CI runs on Linux. (2026-12-10)
-- CI = `.github/workflows/playwright.yml`: quality gates (typecheck, docs:lint, unit) → API job + API mock job (`USE_MOCKS=true`, unreachable `API_URL`) + BDD job (`bddgen`, then the 3 `bdd-*` projects, Chromium only) + UI matrix per browser; the setup project always installs Chromium. First green run: 48605376034. (2026-12-10)
+- CI = `.github/workflows/playwright.yml`: quality gates (typecheck, docs:lint, unit) → API job + API mock job (`--project=api-mock --project=bdd-api-mock`, unreachable `API_URL`; was `USE_MOCKS=true` until P1-06) + BDD job (`bddgen`, then the 3 `bdd-*` projects, Chromium only) + UI matrix per browser; the setup project always installs Chromium. First green run: 48605376034. (2026-12-10)
 - `playwright install --with-deps` fails with `Unable to locate package …` (code 100) and apt fetched only `packages.microsoft.com` → runner image without Ubuntu apt sources (ubuntu-26.04 20261207.23.1), not a test failure: compare the job's `Image:`/`Version:` with a green job. (2026-12-10, run 48617597346)
 - A push to `main` cancels the run still in progress for the previous commit (`cancel-in-progress`): wait for it to finish before pushing again. (2026-12-10, run 48614589215)
 - After a push, follow the run with `gh run watch <id> --exit-status` and confirm the README badge (`shields.io` title `build: passing`). (2026-12-10)
@@ -215,7 +215,7 @@ Use them when a new screen appears or an element must be identified without DevT
 |---|---|
 | `ELEMENT_NOT_ACTIONABLE … hidden attribute on div.bm-menu-wrap` + `aria-hidden=false but display:none` | side-menu race of SauceDemo (§4.1); `HeaderComponent.openMenu()` must wait for the settled state |
 | `ASSERTION_MISMATCH` `Received: "Error: First Name is required"` on a test that filled it (WebKit) | checkout first-field clear race (§4.1); `CheckoutInfoPage.fill()` must keep its re-fill loop |
-| `ELEMENT_NOT_FOUND` on every authenticated spec | `setup` project failed or `playwright/.auth/` is stale (cookie lasts 10 min): rerun setup |
+| `ELEMENT_NOT_FOUND` on every authenticated spec | `setup` project failed or `playwright/.auth/<SESSION_LABEL>/` is stale (cookie lasts 10 min): rerun setup |
 | `Epic sadface: You can only access ... when you are logged in` | spec ran without the shared `storageState` |
 | `Contract violation [GET /users]` with an unknown key | JSONPlaceholder added a field; schemas are `.strict()` on purpose |
 | `TIMEOUT` with no locator in the trace | an action without its own timeout; `actionTimeout` (10 s) must stay below the test timeout (30 s) |
@@ -223,11 +223,11 @@ Use them when a new screen appears or an element must be identified without DevT
 ### 3.3 Network mocking `[R-MOCK]`
 | Rule | Why / symptom |
 |---|---|
-| `USE_MOCKS=true` swaps the API transport (`MockUsersBackend`), never the specs | `page.route` does not intercept Playwright's `request` client and SauceDemo makes no API calls; UI stays real (2026-12-10) |
+| `apiMode: 'mock'` (projects `api-mock`/`bdd-api-mock`; default from `USE_MOCKS`) swaps the API transport (`MockUsersBackend`), never the specs | `page.route` does not intercept Playwright's `request` client and SauceDemo makes no API calls; UI stays real (2026-12-10) |
 | Each mock rule reproduces a measured behavior, quirks included (`PROJECT_CONTEXT.md` §8), pinned in `tests/unit/mockUsersBackend.spec.ts` | a mock answering what the real API would not is a test bug (`[R-CAUSE]`) |
 | An unmocked request throws `[USE_MOCKS] No mock for …` | never answer an invented default; measure first, then add the rule |
 | Data comes only from `npm run mocks:record` (strict contract checked before writing) | a hand-edited fixture can teach the mock a shape the specs reject |
-| Hermetic proof: `USE_MOCKS=true` with `API_URL=http://127.0.0.1:9` (CI `api-mock` job) | in real mode that URL fails with `ECONNREFUSED`, so green means nothing left the process |
+| Hermetic proof: `--project=api-mock --project=bdd-api-mock` with `API_URL=http://127.0.0.1:9` (CI `api-mock` job) | in real mode that URL fails with `ECONNREFUSED`, so green means nothing left the process |
 
 ### 3.4 Contract rules per route `[R-SCHEMA]`
 | Route / context | Required — pitfall |
@@ -253,7 +253,7 @@ Use them when a new screen appears or an element must be identified without DevT
 - Checkout tax is a flat 8% of the item total, rounded to cents. (2026-12-10)
 - **App defect (measured):** after page load, react-burger-menu applies `hidden` to the closed menu 70–600 ms later; a click inside that window opens the menu (`aria-hidden="false"`) and the late `hidden` hides it → Logout never shows. Hit ~7% of runs on WebKit, rarely elsewhere. Test-side handling: wait for `.bm-menu-wrap[hidden]` before clicking (151/151 on WebKit after the change). (2026-12-10)
 - **App defect (measured, cause unconfirmed):** on checkout step one, WebKit clears the first field filled right after arrival ~7 ms later (3/80 in a probe; the component holds plain `useState('')`, no reset code → likely a remount). Instrumenting the page hides the race. Test-side handling: `CheckoutInfoPage.fill()` re-fills until the form holds every value (201/201 on WebKit). Root cause: `ROADMAP.md` P2-04. (2026-12-10)
-- The `session-username` cookie expires 10 minutes after login: a `storageState` older than that (e.g. reused by a throwaway script) lands on the login page. Regenerate with `npx playwright test --project=setup`. (2026-12-10)
+- The `session-username` cookie expires 10 minutes after login: a `storageState` older than that (e.g. reused by a throwaway script) lands on the login page. Since P1-06 the `cleanup` teardown deletes it at the end of every run: for a script, keep one with `SESSION_LABEL=<x> npx playwright test --project=setup --no-deps` (file in `playwright/.auth/<x>/`; delete it after). (2026-12-10, updated 2026-12-11)
 
 ## 5. Reports, runner and diagnostics `[R-ERR]`
 - Reporters: `list` locally / `github` on CI, HTML in `reports/html`, JUnit in `reports/junit/results.xml`. `actionTimeout` 10 s and `navigationTimeout` 15 s stay below the 30 s test timeout so a stuck action names its locator.
@@ -265,6 +265,7 @@ Use them when a new screen appears or an element must be identified without DevT
 - A new recurring signature goes into `RULES` in the classifier, into §2.3 above **and** into `tests/unit/failureClassifier.spec.ts` with the real message as fixture.
 - BDD failures go through the same pipeline (proved with a throwaway failing scenario: classified, trace, DOM, namespace); `File:` in `last-failure.log` names the generated `.features-gen/**.spec.js`, not the `.feature` line: find the step in the HTML report. (2026-12-10)
 - `@step` decorator pitfalls (Playwright 1.65 transform): (1) an `abstract` field declared before a decorated method throws `Cannot read properties of undefined (reading 'call')` at import → keep abstract fields after decorated methods (`BasePage.path`); (2) a non-`async` wrapper loses the boxed failure's source line (the runner drops the first awaiting frame as the `test.step` caller) → keep `async` + `return await`. Proved with throwaway `zz-box` specs. (2026-12-11, P1-04)
+- Fixtures/projects (P1-06): real-mode API tests share one `APIRequestContext` per worker (`apiContext`, measured: 1 context for 7 tests on 1 worker, was 7); a project picks the transport with the `apiMode` option. The `cleanup` teardown removes only `playwright/.auth/<SESSION_LABEL>/` (a parallel session keeps its login; proved with a dummy label). (2026-12-11, P1-06)
 - `--grep @tag` also lists the `setup` dependency (e.g. 17 `@smoke` tests show as 18): expected, not a tagging error. (2026-12-11, P1-04)
 - `createBdd()` refuses a test not extended from `playwright-bdd`'s `test`; `mergeTests(bddTest, v1Test)` satisfies it without touching the v1 fixtures. (2026-12-10)
 - `ELEMENT_NOT_FOUND` requires an element that never resolved ("element(s) not found", or "waiting for" without "locator resolved to"); an assertion on a resolved element is ASSERTION_MISMATCH. (2026-12-10, found by the first full regression)

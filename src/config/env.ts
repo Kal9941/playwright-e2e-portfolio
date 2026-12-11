@@ -24,6 +24,3 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
-
-/** Where the authenticated `standard_user` session is stored by the setup project. */
-export const AUTH_STATE_FILE = 'playwright/.auth/standard_user.json';
