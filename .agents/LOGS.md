@@ -19,6 +19,8 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-11 · P1-07 CI at scale (v3 F1, closes F1) · PR #1 (f33d6e3, e049dde), run 48806122128 · 12/12 jobs green, 9/9 blobs, merged JUnit 137 tests 0 failures.
+  UI 3 browsers × 2 shards, `blob` per job + `merge` job (one HTML/JUnit + Markdown summary, "incomplete" when a blob is missing), PR `--only-changed` gate; 8 unit tests (87 tests).
 - 2026-12-11 · P1-06 fixtures and projects (v3 F1) · commit e6ad953, run 48724052682 · 7/7 jobs green, mock job now via `api-mock`/`bdd-api-mock`.
   Worker-scoped `apiContext`, `apiMode` option fixture + mock projects (146 local executions), `cleanup` teardown with the login namespaced by `SESSION_LABEL`. `persona` moved to P1-01.
 - 2026-12-11 · P1-05 assertion toolkit (v3 F1) · commit 93792b1, run 48722687691 · 7/7 jobs green.
