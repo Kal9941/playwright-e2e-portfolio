@@ -158,7 +158,7 @@ Governed by the [Agents Context Framework](https://github.com/Kal9941/agents-con
 * `PROJECT_CONTEXT.md` — architecture, measured contracts and the canonical test inventory.
 * `ROADMAP.md` — prioritized backlog (P0/P1/P2) and session coordination.
 * `LOGS.md` — write-only log of validations and deliveries.
-* `skills/` — `inicia-contexto-projeto`, `atualiza-context`, `pre-commit`.
+* `skills/` — `init-project-context`, `update-context`, `pre-commit`.
 
 ---
 

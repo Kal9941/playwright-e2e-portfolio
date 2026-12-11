@@ -1,10 +1,10 @@
 # PROJECT_CONTEXT.md — Architecture and Domain Master Context · playwright-e2e-portfolio
 
 > **Updated:** 2026-12-10 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
-> **How to read:** hot down to `<!-- fim-quente -->` (§1–§5) plus §10.0 `[QUENTE]`; the rest is cold, opened on demand via the **Reading map** below. Numbering preserved.
+> **How to read:** hot down to `<!-- end-hot -->` (§1–§5) plus §10.0 `[HOT]`; the rest is cold, opened on demand via the **Reading map** below. Numbering preserved.
 
 ## Reading map (on demand)
-> **Hot** = §1–§5 + §10.0 (index, `[QUENTE]`). **Cold** = §6–§9 and §10.1+; open with `Grep` (route, title, file).
+> **Hot** = §1–§5 + §10.0 (index, `[HOT]`). **Cold** = §6–§9 and §10.1+; open with `Grep` (route, title, file).
 
 | Section (cold) | Answers | Read when |
 |---|---|---|
@@ -87,7 +87,7 @@ reports/  test-results/  generated (git-ignored)
 
 ---
 
-<!-- fim-quente -->
+<!-- end-hot -->
 
 # On-demand sections (cold) — open via the map; §10.0 is the only hot block below
 
@@ -118,7 +118,7 @@ reports/  test-results/  generated (git-ignored)
 ## 10. Canonical test inventory
 > **How to use:** Grep by title, file or route — index §10.0 says where; each §10.x line has the location (`L:` checked by Grep), the title and what it validates. Sync: `AGENTS.md` `[R-SYNC]`.
 
-### 10.0 Index `[QUENTE]`
+### 10.0 Index `[HOT]`
 | File | Tests | Area | Routes / pages |
 |---|---|---|---|
 | `tests/ui/login.spec.ts` | 12 | authentication & security | `/`, `/inventory.html` |
