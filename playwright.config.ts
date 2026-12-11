@@ -33,6 +33,18 @@ const bddApiProject = (name: string, outputDir: string) =>
 const uiProject = (name: string, device: (typeof devices)[string]) => ({
   name,
   testDir: './tests/ui',
+  // `@mobile` specs assert a phone layout: they run only on the mobile projects.
+  grepInvert: /@mobile/,
+  dependencies: ['setup'],
+  use: { ...device, storageState: AUTH_STATE_FILE },
+});
+
+// v3 P1-08: phone emulation (viewport, touch, user agent) on the smoke path plus the `@mobile` specs.
+// `defaultBrowserType` in the descriptor picks the engine (Pixel → Chromium, iPhone → WebKit).
+const mobileProject = (name: string, device: (typeof devices)[string]) => ({
+  name,
+  testDir: './tests/ui',
+  grep: /@smoke|@mobile/,
   dependencies: ['setup'],
   use: { ...device, storageState: AUTH_STATE_FILE },
 });
@@ -94,6 +106,8 @@ export default defineConfig<ApiOptions>({
     uiProject('chromium', devices['Desktop Chrome']),
     uiProject('firefox', devices['Desktop Firefox']),
     uiProject('webkit', devices['Desktop Safari']),
+    mobileProject('mobile-chrome', devices['Pixel 7']),
+    mobileProject('mobile-safari', devices['iPhone 15']),
     {
       // Pure functions of the test framework itself (classifier); no browser, no network.
       name: 'unit',
