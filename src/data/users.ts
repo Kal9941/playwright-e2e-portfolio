@@ -9,3 +9,9 @@ export const USERS = {
 } as const;
 
 export type Username = (typeof USERS)[keyof typeof USERS];
+
+/**
+ * Accounts a test can run as through the `persona` option (`test.use({ persona: 'problem' })`).
+ * `lockedOut` is left out: it cannot log in, so it has no session to reuse.
+ */
+export type Persona = Exclude<keyof typeof USERS, 'lockedOut'>;

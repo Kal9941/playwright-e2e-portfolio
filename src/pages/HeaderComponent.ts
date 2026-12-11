@@ -8,6 +8,9 @@ export class HeaderComponent {
   readonly menuButton: Locator;
   readonly logoutLink: Locator;
   readonly resetAppStateLink: Locator;
+  readonly aboutLink: Locator;
+  /** Burger icon image inside the menu button (`open-menu`). */
+  readonly menuIcon: Locator;
   /** Third-party container without data-test or role: documented `[R-SEL]` exception. */
   private readonly menuContainer: Locator;
 
@@ -19,6 +22,8 @@ export class HeaderComponent {
     this.menuButton = page.getByRole('button', { name: 'Open Menu' });
     this.logoutLink = page.getByTestId('logout-sidebar-link');
     this.resetAppStateLink = page.getByTestId('reset-sidebar-link');
+    this.aboutLink = page.getByTestId('about-sidebar-link');
+    this.menuIcon = page.getByTestId('open-menu');
   }
 
   @step()

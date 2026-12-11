@@ -1,5 +1,5 @@
-import type { Locator, Page } from '@playwright/test';
-import type { ProductSlug } from '../data/products';
+import { expect, type Dialog, type Locator, type Page } from '@playwright/test';
+import { PRODUCTS, type ProductSlug } from '../data/products';
 import { step } from '../support/step';
 import { BasePage } from './BasePage';
 import { HeaderComponent } from './HeaderComponent';
@@ -26,6 +26,16 @@ export class InventoryPage extends BasePage {
     this.sortSelect = this.byTestId('product-sort-container');
   }
 
+  /** Product image, by the data-test SauceDemo derives from the product name. */
+  itemImage(slug: ProductSlug): Locator {
+    return this.byTestId(`inventory-item-${slug}-img`);
+  }
+
+  /** Product title link (`item-<id>-title-link`): opens the detail page of that product. */
+  itemTitleLink(slug: ProductSlug): Locator {
+    return this.byTestId(`item-${PRODUCTS[slug].id}-title-link`);
+  }
+
   addToCartButton(slug: ProductSlug): Locator {
     return this.byTestId(`add-to-cart-${slug}`);
   }
@@ -49,6 +59,44 @@ export class InventoryPage extends BasePage {
   @step()
   async sortBy(option: SortOption): Promise<void> {
     await this.sortSelect.selectOption(option);
+  }
+
+  /**
+   * Sorts and returns the text of every JavaScript dialog the page raised meanwhile (error_user
+   * alerts on sort). Dismissing them here keeps the page usable; an empty list means no dialog.
+   */
+  @step()
+  async sortByCollectingDialogs(option: SortOption): Promise<string[]> {
+    const messages: string[] = [];
+    const onDialog = (dialog: Dialog) => {
+      messages.push(dialog.message());
+      void dialog.dismiss();
+    };
+    this.page.on('dialog', onDialog);
+    try {
+      await this.sortSelect.selectOption(option);
+    } finally {
+      this.page.off('dialog', onDialog);
+    }
+    return messages;
+  }
+
+  /** File names of the product images in display order, without the bundler hash (`sl-404.jpg`). */
+  @step()
+  async getImageFiles(): Promise<string[]> {
+    const sources = await this.items.getByRole('img').evaluateAll((images) =>
+      images.map((image) => (image as HTMLImageElement).getAttribute('src') ?? ''),
+    );
+    return sources.map((src) => (src.split('/').pop() ?? '').replace(/-[\w-]{8}(\.\w+)$/, '$1'));
+  }
+
+  /** Opens a product's detail page and waits for it (problem_user lands on the next id's page). */
+  @step()
+  async openProduct(slug: ProductSlug): Promise<void> {
+    await this.itemTitleLink(slug).click();
+    // WebKit updates the URL before the SPA renders the page: wait for a detail-only element.
+    await expect(this.page).toHaveURL(/\/inventory-item\.html\?id=\d+$/);
+    await expect(this.byTestId('back-to-products')).toBeVisible();
   }
 
   @step()

@@ -271,5 +271,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: visual-baselines-${{ matrix.browser }}
-          path: tests/ui/visual.spec.ts-snapshots/
+          # Common ancestor tests/ui/ is kept: copy the artifact back into tests/ui/ as is.
+          path: |
+            tests/ui/visual.spec.ts-snapshots/
+            tests/ui/personas/visual-user.spec.ts-snapshots/
           retention-days: 7
