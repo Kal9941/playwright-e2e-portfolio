@@ -52,6 +52,18 @@ export class CheckoutInfoPage extends BasePage {
     }).toPass({ timeout: 5_000 });
   }
 
+  /**
+   * Fills the provided fields once, in form order, without checking what the form kept. For
+   * personas whose form corrupts input (problem_user writes the last name into the first name;
+   * error_user throws on the last name), where `fill()` would retry until its timeout.
+   */
+  @step()
+  async fillOnce(customer: Partial<CheckoutCustomer>): Promise<void> {
+    if (customer.firstName !== undefined) await this.firstNameInput.fill(customer.firstName);
+    if (customer.lastName !== undefined) await this.lastNameInput.fill(customer.lastName);
+    if (customer.postalCode !== undefined) await this.postalCodeInput.fill(customer.postalCode);
+  }
+
   @step()
   async submit(customer: Partial<CheckoutCustomer>): Promise<void> {
     await this.fill(customer);

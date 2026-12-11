@@ -14,7 +14,7 @@
 
 | Capability / Metric | Technical Implementation | Value Delivered |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 46 UI tests × Chromium, Firefox, WebKit + 7 API + 31 unit + 21 BDD = **197 executions** | One suite proves behavior on the three browser engines |
+| **Cross-browser coverage** | 69 UI tests × Chromium, Firefox, WebKit + 7 API + 31 unit + 21 BDD = **266 executions** | One suite proves behavior on the three browser engines |
 | **Fast authenticated runs** | `setup` project logs in once → `storageState` reused by every UI project | No repeated login in cart/checkout specs; login itself stays fully tested |
 | **Contract stability** | **Zod `.strict()`** schemas on every `/users` response | Any field drift fails with the complete list of mismatches |
 | **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator in the error | A red test arrives with category, cause and next action — not just a stack trace |
@@ -83,6 +83,7 @@ graph TD
 | `tests/ui/checkout.spec.ts` | full purchase, item total / 8% tax / total oracle, 3 required fields | 5 |
 | `tests/ui/a11y.spec.ts` | axe scan vs the measured baseline + ARIA structure snapshot, 6 flow pages | 12 |
 | `tests/ui/visual.spec.ts` | full-page screenshots per browser, footer masked (Linux baselines) | 6 |
+| `tests/ui/personas/*.spec.ts` | special SauceDemo users as known defects (`persona` option): problem, error, performance glitch, visual | 23 |
 | `tests/api/users.spec.ts` | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | 7 |
 | `tests/unit/failureClassifier.spec.ts` | failure classifier fed with real error messages (no browser) | 11 |
 | `tests/unit/mockUsersBackend.spec.ts` | mock backend pinned to the measured API behavior, quirks included (no network) | 9 |
@@ -92,7 +93,7 @@ graph TD
 | `features/ui/cart.feature` | BDD v2: add/remove, badge, button state — Chromium | 5 |
 | `features/ui/checkout.feature` | BDD v2: purchase, empty-info error — Chromium | 2 |
 | `features/api/user_api.feature` | BDD v2: GET list, POST, PUT, DELETE with strict contracts | 4 |
-| **Total** | **46 UI × 3 browsers + 7 API + 31 unit + 21 BDD** | **105** |
+| **Total** | **69 UI × 3 browsers + 7 API + 31 unit + 21 BDD** | **128** |
 
 ### 🐞 App defects found by this suite
 
