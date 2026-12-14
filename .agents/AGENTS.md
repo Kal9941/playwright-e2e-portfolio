@@ -1,6 +1,6 @@
 # AGENTS.md — Agent Operating Rules · playwright-e2e-portfolio
 
-> **Updated:** 2026-12-14 · **ACF template:** v2.2.0, QA profile · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** 2026-12-14 · **ACF template:** v2.3.0, QA profile · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot down to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand via the **Reading map** below. Section numbers are kept on both sides.
 > **Framework:** [Agents Context Framework](https://github.com/Kal9941/agents-context-framework). File names, the `<!-- end-hot -->` marker and skill names are ACF protocol tokens and stay verbatim. §0 is ported from `cypress-enterprise-suite`; anchor map in §0.4 (cold).
@@ -47,6 +47,9 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 | Closing the turn (any test created/changed) | `[R-WHO]` proactive: cite each test (`[R-TEST-ID]`) without being asked; `[R-SYNC]` in the same turn: `PROJECT_CONTEXT.md` (§1, §10) + `ROADMAP.md` (§1, §4) + `README.md`; delivery footer (§1.3). |
 | Checking the backlog, or any turn that touches a `ROADMAP.md` item `[R-BACKLOG]` | Keep `ROADMAP.md` true to reality in the same turn: (1) a **done** item leaves §2 and §5 and becomes ≤ 3 lines in `LOGS.md` §2; (2) an **outdated** item is rewritten in place; (3) only what was verified (`gh`, code, `LOGS.md`) is written; (4) table §2 and body §5 change together. |
 | Touching `.env` or run flags | Never edit the operator's `.env` — overrides go on the command line (`BASE_URL=… npx playwright test`). |
+| Operator asks for status or a checklist | `[R-CHECKLIST]`: re-read `ROADMAP.md` on disk, never answer from conversation memory |
+| Any `git commit` or push | `[R-COMMITOK]`: only with the operator's express approval for that commit; branch + PR per §6.3, merge stays manual |
+| Before every commit | `[R-PRIVATE]`: no `.env`, credential, token or personal data tracked or staged (`git status` + `.gitignore`) |
 
 ### 0.1 Maintaining this base `[R-DOC]`
 - **Single source of truth = `.agents/`.** Other agent files (`CLAUDE.md`, `.cursorrules`…) are not project policy; on conflict, `.agents/` wins.
@@ -67,13 +70,14 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 | An issue or request lists tests to write `[R-TRIAGE]` | No test is written before the `[F-TRIAGE]` triage (§2.6) is approved through `[R-ASK]`. |
 | A throwaway diagnostic is needed `[R-SCRATCH]` | Write it as `tests/**/zz-<topic>.spec.ts` or a script in the session scratch folder, **outside the canonical suite**; delete it in the same turn; a `zz-*` file is never committed. |
 | Creating/changing a test | `[R-NAME]` ("Should …"), `[R-POM]`, `[R-ONLY]` mandatory on every new test, with the delivery footer (§1.3) — never remove the `.only` without the operator's explicit "ok". |
-| A test needs a name, user or value `[R-POM]` | Use the shared modules (`src/config/env.ts`, `src/data/users.ts`, `products.ts`, `factories.ts`), never a hard-coded string in the spec body. |
+| A test needs a name, user or value `[R-POM]` `[R-DATA]` | Use the shared modules (`src/config/env.ts`, `src/data/users.ts`, `products.ts`, `factories.ts`), never a hard-coded string in the spec body. |
 | A test would depend on specific data `[R-TIMELESS]` | **Block and rewrite**: no test is tied to a fixed record. Order: (1) **create** the data in the test (factories); (2) **discover** it at run time (catalog oracle, list endpoint); (3) prove the **relative rule**, never a boundary measured on one day; (4) no data available → `test.skip(true, '<reason>')`, never red and never a fallback id. Fixed ids only for what never changes (`999_999` as "not found"). |
 | Citing a test in a reply, report or doc `[R-TEST-ID]` | Always with its spec: `<spec> › <describe> › <title> [project]`, e.g. `cart.spec › Shopping cart › Should keep the cart after a page reload [webkit]`. Never the title alone. |
 | Running tests `[R-RUN]` | Isolate: one spec + `--project=chromium` + `-g "<title>"`. **Never the full suite or the 3 browsers without the operator's explicit request for a regression.** Flakiness hunt = `--repeat-each=N` on that one test, with `SESSION_LABEL=<topic>`. |
 | Choosing a selector | `[R-SEL]` (§3.5): follow the selector hierarchy there; never a static wait |
 | Writing an assertion | `[R-AFP]` (§3.6): it must be able to fail; no main assertion only inside an `if` |
-| A test finds a product defect | `[R-CAUSE]`: report it with evidence (`[R-REPORT]`); never bend the test to the bug or skip it to go green |
+| A test finds a product defect | `[R-CAUSE]`, `[R-FINDING]`: report it with evidence (`[R-REPORT]`); never bend the test to the bug or skip it to go green |
+| Planning coverage | `[R-COVERAGE]`: every feature in the `PROJECT_CONTEXT.md` inventory maps to a test or to an explicit, dated gap |
 <!-- /QA -->
 
 ---
