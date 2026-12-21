@@ -298,7 +298,7 @@ reports/  test-results/  generated (git-ignored)
 | 3 | 28 | Should support .not on toMatchSchema | negation and its message |
 | 4 | 35 | Should pass toBeWithinBudget at or under the budget | `<` and `=` budget |
 | 5 | 40 | Should fail toBeWithinBudget with a message the classifier labels ASSERTION_MISMATCH | label, `Expected: <= …`, `Received: …`, category |
-| 6 | 54 | Should fail toBeWithinBudget when the value is not a measurement | NaN never passes (missing metric) |
+| 6 | 54 | Should fail toBeWithinBudget when the value is not a measurement | NaN fails with and without `.not` (missing metric) |
 | 7 | 58 | Should support .not on toBeWithinBudget | negation and its message |
 
 ### 10.10 `tests/unit/summaryReporter.spec.ts`
@@ -404,6 +404,6 @@ reports/  test-results/  generated (git-ignored)
 |---|---|---|---|
 | 1 | 29 | journey › Performance budgets › Should load the inventory within the navigation and paint budget | TTFB, DCL, load, FCP, LCP ≤ `PERF_BUDGETS.inventoryLoad` (soft, each named) |
 | 2 | 42 | journey › Performance budgets › Should keep the smoke journey within the throttled budget on a slow network | CDP 150 ms / 1.6 Mbps purchase ≤ `throttledSmokeMs` |
-| 3 | 51 | journey › Performance budgets › Should complete the checkout journey within budget | unthrottled purchase ≤ `checkoutJourneyMs`; runs after #2 (no throttling leak) |
+| 3 | 51 | journey › Performance budgets › Should complete the checkout journey within budget | unthrottled purchase ≤ `checkoutJourneyMs` and < `throttledJourneyFloorMs` (runs after #2: a throttling leak fails it, proved with a simulated leak) |
 | 4 | 58 | journey › Performance budgets › Should keep sorting the catalog within budget with a 4× slower CPU | CDP CPU ×4 sort hilo ≤ `cpuSortMs` + price order vs catalog oracle |
 | 5 | 16 | glitch-user › performance_glitch_user budgets › Should record the inventory busy loop as a long task over the budget | longest task ≥ 4 s; LCP **not** within the inventory budget ([R-AFP] proof) |

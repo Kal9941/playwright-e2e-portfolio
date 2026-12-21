@@ -24,7 +24,7 @@ async function purchase({ inventoryPage, cartPage, checkoutInfoPage, checkoutOve
 }
 
 // Serial on one worker (project `perf`): the unthrottled journey runs right after the throttled one,
-// so a throttling leak into the next page would break its budget.
+// so a throttling leak into the next page would put it over the throttled floor.
 test.describe('Performance budgets', { tag: '@perf' }, () => {
   test('Should load the inventory within the navigation and paint budget', async ({ perf, inventoryPage }) => {
     await perf.observe();
@@ -53,6 +53,8 @@ test.describe('Performance budgets', { tag: '@perf' }, () => {
     await attachMetrics({ journeyMs });
 
     expect(journeyMs).toBeWithinBudget(PERF_BUDGETS.checkoutJourneyMs, 'purchase');
+    // A slow-network leak from the previous test would put it over the throttled floor.
+    expect(journeyMs, 'unthrottled purchase vs the throttled floor').toBeLessThan(PERF_BUDGETS.throttledJourneyFloorMs);
   });
 
   test('Should keep sorting the catalog within budget with a 4× slower CPU', async ({ perf, inventoryPage }) => {
