@@ -30,6 +30,8 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-21 · P2-02 performance (v3 F5) · PR #8 (main 13fc3af), PR runs 50855612588 (×3, CI measurement) + 50860371031, main run 50861409977 (attempt 2: a runner hung in `Install browsers`) · all jobs green, new `perf` and `load` jobs.
+  Project `perf` (Chromium, 1 worker): `PerfProbe` (Performance API, long tasks, CDP throttling), `toBeWithinBudget`, budgets = 2× worst of local N=20 + CI ×3, throttling-leak floor; glitch user proves the budget fails. k6 `GET /users` p95 43–74 ms (threshold → warning). 168 tests, 336 executions.
 - 2026-12-11 · P1-10 browser capabilities (v3 F4, closes F4) · PR #7 (main 4ed19bb), PR run 48874549961, main run 48875280807 · all jobs green, new `extra` job included.
   the-internet target (`EXTRA_URL`, project `extra`, Chromium): 13 tests; SauceDemo receipt PDF (UTC-named) × 3 browsers; drag-and-drop dropped (WebKit). 159 tests, 327 executions.
 - 2026-12-11 · P2-03 discovery tools (v3 F3, closes F3) · PR #6 (main 997e40d), PR run 48864188465, main run 48865436182, first `discovery.yml` run 48865989915 · all jobs green.
