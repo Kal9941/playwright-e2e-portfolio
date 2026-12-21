@@ -37,17 +37,21 @@ Playwright + TypeScript counterpart of `qa-cypress-portfolio`: Web E2E on [Sauce
 | `tests/extra/files.spec.ts` | 2 | upload through the file input, multi-file chooser of the drop zone | `extra` project (the-internet, Chromium) |
 | `tests/extra/page-structure.spec.ts` | 7 | nested frames, editor iframe, alert / confirm / prompt, new tab, shadow DOM | `extra` |
 | `tests/extra/interaction.spec.ts` | 4 | hover caption, HTTP Basic auth, emulated geolocation, entry ad closed by `addLocatorHandler` | `extra` |
+| `tests/perf/journey.spec.ts` | 4 | budgets: inventory navigation/paint, purchase journey plain and on a throttled network, sort on a 4× slower CPU | `@perf`; project `perf` (Chromium, 1 worker) |
+| `tests/perf/glitch-user.spec.ts` | 1 | performance_glitch_user busy loop = 5 s long task, inventory LCP over budget | `@perf` `@known-defect`; `persona: 'performanceGlitch'` |
 | `tests/api/users.spec.ts` | 7 | GET list/one/404, POST, PUT, PATCH, DELETE with strict contracts | |
 | `tests/unit/failureClassifier.spec.ts` | 11 | failure classifier fed with real error messages | framework self-test, no browser |
 | `tests/unit/mockUsersBackend.spec.ts` | 9 | mock backend pinned to the measured API behavior | framework self-test, no network |
-| `tests/unit/matchers.spec.ts` | 3 | `toMatchSchema` pass, failure message (API_CONTRACT) and `.not` | framework self-test, no browser |
+| `tests/unit/matchers.spec.ts` | 7 | `toMatchSchema` pass, failure message (API_CONTRACT), `.not`; `toBeWithinBudget` pass, ASSERTION_MISMATCH message, non-number, `.not` | framework self-test, no browser |
 | `tests/unit/summaryReporter.spec.ts` | 8 | CI step summary: totals, per project, failures by category, retries, missing blobs, append, escaping | framework self-test, no browser |
 | `tests/unit/discovery.spec.ts` | 6 | discovery tools: bundle/Page Object `data-test` extraction and cross-check, `UsersApi` route audit, V8 coverage ranges → ids that ran | |
 | `features/guest/login.feature` | 10 | BDD v2: login, required fields, 5 security payloads | `bdd-chromium-guest` (no session) |
 | `features/ui/cart.feature` | 5 | BDD v2: add/remove, badge, button state | `bdd-chromium` only |
 | `features/ui/checkout.feature` | 2 | BDD v2: purchase, empty-info error | `bdd-chromium` only |
 | `features/api/user_api.feature` | 4 | BDD v2: GET list, POST, PUT, DELETE with strict contracts | `bdd-api` |
-| **Total** | **159** | 79 UI × 3 browsers + 6 on 2 phones (4 `@smoke` + 2 `@mobile`) + 13 extra (Chromium) + 7 API + 37 unit + 21 BDD = **327 executions** (21 `@visual` skipped off Linux); + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **338** (+1 setup, +1 teardown) | |
+| **Total** | **168** | 79 UI × 3 browsers + 6 on 2 phones (4 `@smoke` + 2 `@mobile`) + 13 extra (Chromium) + 5 perf (Chromium) + 7 API + 41 unit + 21 BDD = **336 executions** (21 `@visual` skipped off Linux); + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **347** (+1 setup, +1 teardown) | |
+
+Outside the count: `performance/user_api_load.js` (k6 load on `GET /users`, CI job `load`, P2-02).
 
 Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: `LOGS.md`.
 
@@ -56,6 +60,7 @@ Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: 
 ## 2. Tech stack
 - Playwright Test 1.65 · TypeScript 7 (strict, `noUncheckedIndexedAccess`) · Node ≥ 20 (CI on 24).
 - Zod 4 (env and API contracts) · Faker 10 (synthetic data) · dotenv · playwright-bdd 9 (v2 Gherkin layer).
+- k6 2.x (API load, `npm run perf:load`) · Chrome DevTools Protocol via `newCDPSession` (throttling, `perf` project).
 - Browsers: Chromium, Firefox, WebKit (projects); API project without a browser.
 - CI: GitHub Actions (quality gates → PR `--only-changed` gate → API, API mock, BDD jobs + UI matrix 3 browsers × 2 shards + mobile job (2 phones) → `merge` job). Each job writes a blob; `merge-reports` builds one HTML + JUnit + Markdown step summary.
 
@@ -74,6 +79,10 @@ scripts/schema-drift.mts      schema:drift (live /users endpoints vs the strict 
 scripts/coverage-report.mts   coverage:report (merges JS_COVERAGE=1 runs: % bundle executed, data-test ids that ran / never ran)
 src/support/discovery/       pure logic of the four tools (unit-tested; no relative imports, loaded by Node scripts)
 .github/workflows/discovery.yml  daily 06:00 UTC + manual: scan:elements, schema:drift, JS coverage
+performance/user_api_load.js  k6 load on GET /users (perf:load); scripts/run-k6.sh = CI wrapper (threshold → warning)
+tests/perf/                   performance budgets (project perf, Chromium, 1 worker)
+src/support/performance.ts    PerfProbe: Performance API timings, long tasks, CDP throttling (fixture perf)
+src/data/perfBudgets.ts       measured budgets + throttle profiles (change only from a new measurement)
 src/support/sauceAssets.ts    URL patterns of what SauceDemo fetches (site, app bundle, images, browser PWA metadata) + HAR path
 src/config/env.ts        validated environment (Zod) + auth state path
 src/pages/               Page Objects (BasePage, HeaderComponent, Login, Inventory, Cart, Checkout*)
@@ -115,7 +124,7 @@ reports/  test-results/  generated (git-ignored)
 - **Fixtures as the only entry point:** Page Objects, `usersApi`, `inspector` and the auto fixture `failureDiagnostics` are injected; specs never build them.
 - **API transport (Strategy):** `UsersApi` takes an `HttpClient`; the API fixture injects a worker-scoped `APIRequestContext` (`apiContext`) or `MockUsersBackend` by the `apiMode` option fixture and annotates the test with `api-mode`.
 - **Failure pipeline:** classifier (9 categories) → trace refinement → artifacts per session (`AGENTS.md` §5).
-- **Steps and tags (v3 P1-04):** Page Object / `UsersApi` actions are boxed `test.step`s via the `@step` decorator (`src/support/step.ts`); tests carry intent tags (`@smoke` 25, `@security` 20, `@contract` 11, `@known-defect` 110, `@a11y` 36, `@visual` 21, `@mobile` 4 executions) and `known-defect` annotations.
+- **Steps and tags (v3 P1-04):** Page Object / `UsersApi` actions are boxed `test.step`s via the `@step` decorator (`src/support/step.ts`); tests carry intent tags (`@smoke` 25, `@security` 20, `@contract` 11, `@known-defect` 111, `@a11y` 36, `@visual` 21, `@mobile` 4, `@perf` 5 executions) and `known-defect` annotations.
 - **Personas (v3 P1-01):** worker option `persona` (`standard` default = the `setup` session); any other persona logs in once per worker (`personaState`, file `playwright/.auth/<label>/<user>-w<n>.json`, removed by `cleanup`) and overrides `storageState`. A worker option must be set at the top of a spec file.
 - **Extra target (v3 P1-10):** `the-internet.herokuapp.com` (`EXTRA_URL`) holds the browser capabilities SauceDemo lacks; project `extra` (Chromium, 60 s test / 30 s navigation budgets), fixture `src/fixtures/extra.ts`, own CI job. No login, no `setup` dependency.
 - **Discovery (v3 P2-03):** `audit:routes` gates every push/PR; `scan:elements`, `schema:drift` and JS coverage run in the scheduled `discovery.yml`. JS coverage is the `jsCoverage` auto fixture (`JS_COVERAGE=1`, Chromium only) writing `reports/coverage/raw/` + the bundle source; the site has no source map, so the report anchors on `data-test` literals.
@@ -123,6 +132,7 @@ reports/  test-results/  generated (git-ignored)
 - **Emulation (v3 P1-08):** projects `mobile-chrome` (Pixel 7) and `mobile-safari` (iPhone 15) run `grep: /@smoke|@mobile/`; desktop projects `grepInvert: /@mobile/`. Context options are set per `describe` with `test.use` (`timezoneId`) or on the fixture `context` (`setOffline`); time is frozen with `page.clock`.
 - **Quality layers (v3 P2-01):** axe via `@axe-core/playwright` compared exactly with `src/data/a11yBaseline.ts`; `toMatchAriaSnapshot` on each page's `main`; `toHaveScreenshot` with Linux baselines regenerated by the CI `update_snapshots` dispatch mode. CI runs with `updateSnapshots: 'none'` (a missing baseline fails).
 - **Domain matchers (v3 P1-05):** `src/support/matchers.ts` extends `expect` (re-exported by the fixtures): `toMatchSchema` (strict contract, keeps the API_CONTRACT message) and `toShowAmount` (web-first money check in cents).
+- **Performance (v3 P2-02):** project `perf` (`tests/perf/`, Chromium, `workers: 1`, `retries: 0`, `setup` session) + own blocking CI job; `PerfProbe` reads `PerformanceNavigationTiming`, paint, LCP and `longtask` (observers registered by `addInitScript` before `goto`) and throttles through CDP; `toBeWithinBudget` asserts `PERF_BUDGETS` (worst measured × 2, network ≥ +500 ms). Every test attaches `perf-metrics`. k6 runs in job `load`, outside Playwright.
 - **Oracles:** expected values come from `src/data/products.ts` (catalog, prices, tax rate), never from the screen under test.
 
 ---
@@ -176,10 +186,11 @@ reports/  test-results/  generated (git-ignored)
 | `tests/ui/context.spec.ts` + `mobile.spec.ts` | 6 | device and context emulation (P1-08) | inventory, cart, menu, footer |
 | `tests/ui/network.spec.ts` | 5 | network control (P1-09) | inventory, cart, login |
 | `tests/extra/*.spec.ts` | 13 | browser capabilities on the extra target (P1-10) | the-internet: `/upload`, frames, alerts, windows, shadow DOM, hovers, auth, geolocation, entry ad |
+| `tests/perf/*.spec.ts` | 5 | performance budgets (P2-02) | `/inventory.html` → `/checkout-complete.html` |
 | `tests/api/users.spec.ts` | 7 | REST `/users` | JSONPlaceholder |
 | `tests/unit/failureClassifier.spec.ts` | 11 | framework self-test | — |
 | `tests/unit/mockUsersBackend.spec.ts` | 9 | framework self-test (mock mode) | `/users` (in memory) |
-| `tests/unit/matchers.spec.ts` | 3 | framework self-test (domain matchers) | — |
+| `tests/unit/matchers.spec.ts` | 7 | framework self-test (domain matchers) | — |
 | `tests/unit/summaryReporter.spec.ts` | 8 | framework self-test (CI summary reporter) | — |
 | `tests/unit/discovery.spec.ts` | 6 | framework self-test (discovery tools, P2-03) | — |
 | `tests/setup/auth.setup.ts` | 1 (setup) | session bootstrap | `/` |
@@ -285,6 +296,10 @@ reports/  test-results/  generated (git-ignored)
 | 1 | 11 | Should pass toMatchSchema when the payload fits the strict contract | pass path |
 | 2 | 15 | Should fail toMatchSchema with a message the classifier labels API_CONTRACT | `Contract violation [name]` + field + category |
 | 3 | 28 | Should support .not on toMatchSchema | negation and its message |
+| 4 | 35 | Should pass toBeWithinBudget at or under the budget | `<` and `=` budget |
+| 5 | 40 | Should fail toBeWithinBudget with a message the classifier labels ASSERTION_MISMATCH | label, `Expected: <= …`, `Received: …`, category |
+| 6 | 54 | Should fail toBeWithinBudget when the value is not a measurement | NaN never passes (missing metric) |
+| 7 | 58 | Should support .not on toBeWithinBudget | negation and its message |
 
 ### 10.10 `tests/unit/summaryReporter.spec.ts`
 | # | L: | Title | Validates |
@@ -383,3 +398,12 @@ reports/  test-results/  generated (git-ignored)
 | 11 | 18 | interaction › with HTTP credentials › Should pass HTTP Basic auth | `httpCredentials` (public demo admin/admin) |
 | 12 | 28 | interaction › with an emulated position › Should report the emulated geolocation | `geolocation` + permission → printed coordinates |
 | 13 | 37 | interaction › Should close an entry ad through a locator handler before acting | `addLocatorHandler` ran once, modal hidden |
+
+### 10.18 Performance — `tests/perf/` (P2-02, project `perf`)
+| # | L: | Spec › Title | Validates |
+|---|---|---|---|
+| 1 | 29 | journey › Performance budgets › Should load the inventory within the navigation and paint budget | TTFB, DCL, load, FCP, LCP ≤ `PERF_BUDGETS.inventoryLoad` (soft, each named) |
+| 2 | 42 | journey › Performance budgets › Should keep the smoke journey within the throttled budget on a slow network | CDP 150 ms / 1.6 Mbps purchase ≤ `throttledSmokeMs` |
+| 3 | 51 | journey › Performance budgets › Should complete the checkout journey within budget | unthrottled purchase ≤ `checkoutJourneyMs`; runs after #2 (no throttling leak) |
+| 4 | 58 | journey › Performance budgets › Should keep sorting the catalog within budget with a 4× slower CPU | CDP CPU ×4 sort hilo ≤ `cpuSortMs` + price order vs catalog oracle |
+| 5 | 16 | glitch-user › performance_glitch_user budgets › Should record the inventory busy loop as a long task over the budget | longest task ≥ 4 s; LCP **not** within the inventory budget ([R-AFP] proof) |

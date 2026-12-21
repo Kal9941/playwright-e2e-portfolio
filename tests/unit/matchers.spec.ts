@@ -31,4 +31,32 @@ test.describe('Domain matchers', () => {
       'Expected the payload not to match contract [DELETE /users/:id]',
     );
   });
+
+  test('Should pass toBeWithinBudget at or under the budget', () => {
+    expect(400).toBeWithinBudget(500, 'inventory LCP');
+    expect(500).toBeWithinBudget(500, 'inventory LCP');
+  });
+
+  test('Should fail toBeWithinBudget with a message the classifier labels ASSERTION_MISMATCH', () => {
+    let message = '';
+    try {
+      expect(612).toBeWithinBudget(500, 'inventory LCP');
+    } catch (error) {
+      message = (error as Error).message;
+    }
+
+    expect(message).toContain('inventory LCP');
+    expect(message).toMatch(/Expected: .*500/);
+    expect(message).toMatch(/Received: .*612/);
+    expect(classifyFailure(message).category).toBe('ASSERTION_MISMATCH');
+  });
+
+  test('Should fail toBeWithinBudget when the value is not a measurement', () => {
+    expect(() => expect(Number.NaN).toBeWithinBudget(500, 'inventory LCP')).toThrow('not a measurement');
+  });
+
+  test('Should support .not on toBeWithinBudget', () => {
+    expect(612).not.toBeWithinBudget(500, 'inventory LCP');
+    expect(() => expect(400).not.toBeWithinBudget(500, 'inventory LCP')).toThrow('over the budget');
+  });
 });

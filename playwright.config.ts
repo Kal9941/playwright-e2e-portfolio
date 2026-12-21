@@ -109,6 +109,17 @@ export default defineConfig<ApiOptions>({
     mobileProject('mobile-chrome', devices['Pixel 7']),
     mobileProject('mobile-safari', devices['iPhone 15']),
     {
+      // v3 P2-02: measured performance budgets on Chromium (CDP throttling is Chromium only). One worker
+      // and no retries, so the timings are not shared with other tests and a breach is never retried away.
+      name: 'perf',
+      testDir: './tests/perf',
+      dependencies: ['setup'],
+      workers: 1,
+      retries: 0,
+      fullyParallel: false,
+      use: { ...devices['Desktop Chrome'], storageState: AUTH_STATE_FILE },
+    },
+    {
       // Pure functions of the test framework itself (classifier); no browser, no network.
       name: 'unit',
       testDir: './tests/unit',
