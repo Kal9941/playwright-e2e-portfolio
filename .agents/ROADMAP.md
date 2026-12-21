@@ -8,7 +8,7 @@
 - Version: **v2.0** delivered (BDD layer P1-03 + hermetic mock mode P1-02, run 48622453970); releases `v1.0.0` and `v2.0.0` on GitHub.
 - Next: **v3.0 — Playwright feature depth** (plan approved 2026-12-11): 5 phases by layer, each phase a milestone; release `v3.0.0` when phase 5 closes. Goal: exercise the widest set of Playwright features inside real-domain tests, never as isolated showcase specs.
 - **v3 progress (2026-12-11):** 10 of 12 items delivered — **F1 closed** (P1-04, P1-05, P1-06, P1-07) · **F2 closed** (P2-01, P1-01, P1-08) · **F3 closed** (P1-09, P2-03) · **F4 closed** (P1-10) (`LOGS.md` §2). Remaining: **F5** P2-02, P2-04.
-- **Resume here:** P2-02 in progress on branch `feat/p2-02-performance` (plan `docs/superpowers/plans/2026-12-21-p2-02-performance.md`): tasks 1–4 done and validated locally (2026-12-21); next: commit + push → CI measurement (≥ 3 runs) → final budgets; then P2-04.
+- **Resume here:** P2-02 in progress on branch `feat/p2-02-performance` (plan `docs/superpowers/plans/2026-12-21-p2-02-performance.md`): PR #8, CI measured (run 50855612588 ×3, all green), final budgets set; next: final review → merge → close P2-02; then P2-04.
 
 ---
 

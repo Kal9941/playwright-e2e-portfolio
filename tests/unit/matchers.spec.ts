@@ -53,6 +53,7 @@ test.describe('Domain matchers', () => {
 
   test('Should fail toBeWithinBudget when the value is not a measurement', () => {
     expect(() => expect(Number.NaN).toBeWithinBudget(500, 'inventory LCP')).toThrow('not a measurement');
+    expect(() => expect(Number.NaN).not.toBeWithinBudget(500, 'inventory LCP')).toThrow('not a measurement');
   });
 
   test('Should support .not on toBeWithinBudget', () => {

@@ -34,7 +34,8 @@ export const expect = baseExpect.extend({
    */
   toBeWithinBudget(received: number, budgetMs: number, label: string) {
     const measured = Number.isFinite(received);
-    const pass = measured && received <= budgetMs;
+    // Jest inverts `pass` under `.not`: a non-measurement must fail both forms, so flip it back.
+    const pass = measured ? received <= budgetMs : this.isNot;
     const hint = this.utils.matcherHint('toBeWithinBudget', undefined, undefined, { isNot: this.isNot });
     const shown = measured ? `${received} ms` : `${String(received)} (not a measurement)`;
     const message = () =>
