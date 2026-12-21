@@ -14,6 +14,7 @@ import { A11yScanner } from '../support/a11y';
 import { recordFailure } from '../support/failureArtifacts';
 import { FailureTraceRecorder } from '../support/failureTrace';
 import { Inspector } from '../support/inspector';
+import { PerfProbe } from '../support/performance';
 import { saveBundleCoverage } from '../support/jsCoverage';
 import { SAUCE_ASSETS } from '../support/sauceAssets';
 import { AUTH_DIR, sessionLabel } from '../support/session';
@@ -45,6 +46,8 @@ export interface UiFixtures {
   >;
   /** axe scan of the current page (P2-01). */
   a11y: A11yScanner;
+  /** Performance API timings and CDP throttling of the current page (P2-02). */
+  perf: PerfProbe;
   /** Discovery helpers (element inspection, DOM/component snapshots). Diagnostic use only. */
   inspector: Inspector;
   /**
@@ -120,6 +123,9 @@ export const test = base.extend<UiFixtures, PersonaFixtures>({
   },
   a11y: async ({ page }, use) => {
     await use(new A11yScanner(page));
+  },
+  perf: async ({ page }, use) => {
+    await use(new PerfProbe(page));
   },
   inspector: async ({ page }, use, testInfo) => {
     await use(new Inspector(page, testInfo));

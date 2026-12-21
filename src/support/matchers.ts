@@ -27,6 +27,24 @@ export const expect = baseExpect.extend({
   },
 
   /**
+   * Performance budget check (`src/data/perfBudgets.ts`): passes when the measured value is at
+   * or under the budget. A value that is not a finite number never passes, so a metric the page
+   * did not produce cannot slip through as "0 ms". The `Expected:`/`Received:` lines keep the
+   * classifier's ASSERTION_MISMATCH category.
+   */
+  toBeWithinBudget(received: number, budgetMs: number, label: string) {
+    const measured = Number.isFinite(received);
+    const pass = measured && received <= budgetMs;
+    const hint = this.utils.matcherHint('toBeWithinBudget', undefined, undefined, { isNot: this.isNot });
+    const shown = measured ? `${received} ms` : `${String(received)} (not a measurement)`;
+    const message = () =>
+      this.isNot && measured
+        ? `${hint}\n\nExpected ${label} to be over the budget\nBudget:   ${budgetMs} ms\nReceived: ${shown}`
+        : `${hint}\n\nBudget:   ${label}\nExpected: <= ${budgetMs} ms\nReceived: ${shown}`;
+    return { pass, message, name: 'toBeWithinBudget', expected: budgetMs, actual: received };
+  },
+
+  /**
    * Web-first money check on a label: retries until the expect timeout, like `toHaveText`,
    * because it delegates to it. Expected value in cents (`toCents`), so the oracle never
    * compares floats.
