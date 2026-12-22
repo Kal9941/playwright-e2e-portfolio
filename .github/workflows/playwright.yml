@@ -20,7 +20,7 @@ concurrency:
 # HTML + JUnit report and one step summary (merge.config.ts).
 # Browser jobs run in the official Playwright image (browsers and system packages included), so they do not
 # depend on the apt mirror. `-resolute` = the Ubuntu of the runners (keeps the screenshot fonts); HOME=/root
-# is required by Firefox. `perf` stays on the runner, where its budgets were measured.
+# is required by Firefox.
 jobs:
   quality-gates:
     name: Type check, docs lint & unit tests
@@ -320,8 +320,12 @@ jobs:
     needs: quality-gates
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.quality-gates.outputs.playwright-version }}-resolute
+      options: --ipc=host --init
     env:
+      HOME: /root
       BLOB_REPORT: perf
     steps:
       - uses: actions/checkout@v4
@@ -330,8 +334,6 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Install browsers
-        run: npx playwright install --with-deps chromium
       - run: npx playwright test --project=perf
       - name: Upload blob
         if: ${{ !cancelled() }}

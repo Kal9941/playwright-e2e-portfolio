@@ -12,6 +12,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  playwright-version:
+    # Tag of the container image: always the version in the lockfile.
+    name: Read Playwright version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      playwright-version: ${{ steps.playwright.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: playwright
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+
   scan-elements:
     name: scan:elements (bundle vs Page Objects)
     runs-on: ubuntu-latest
@@ -47,9 +59,14 @@ jobs:
 
   js-coverage:
     name: JS coverage (UI suite on Chromium)
+    needs: playwright-version
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.playwright-version }}-resolute
+      options: --ipc=host --init
     env:
+      HOME: /root
       JS_COVERAGE: 'true'
     steps:
       - uses: actions/checkout@v4
@@ -58,7 +75,6 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       # Coverage is the product here: a red test still leaves its coverage, and the report always runs.
       - run: npx playwright test --project=chromium
       - name: Coverage report
