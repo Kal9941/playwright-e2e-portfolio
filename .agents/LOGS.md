@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-22 (ci) · `playwright.yml` `merge` · red `main` run 51191663777 (all tests passed) · blobs downloaded with `gh run download`: `actions/download-artifact` could not extract `blob-bdd` (nested zip bug, reproduced locally); 15 of 15 blobs of that run download with the new step.
 - 2026-12-22 (ci) · `playwright.yml` `perf`, `discovery.yml` `js-coverage` · operator request · PR #17 · both in the Playwright image (apt took 386 s in run 51177874468); budgets hold in the container, 25/25 with `--repeat-each=5` (run 51190369649); discovery run 51190365874 green.
 - 2026-12-22 (release) · `package.json`, `README.md`, `ROADMAP.md` · operator request · `v3.0.0`: 168 tests, 336 executions + 11 in mock mode; tag on the `main` commit of this change, run id in the GitHub release.
 - 2026-12-22 (ci) · `playwright.yml` · operator request · test jobs no longer wait for `changed` (62 s on a PR), Firefox and WebKit in 3 shards; before: PR run 51174075267 209 s, main run 51174963666 169 s.
