@@ -22,7 +22,7 @@
 | **Flakiness at the cause** | Two WebKit-only app races measured and handled in the Page Objects | Side menu ~7% → 151/151; checkout field clearing ~1.5% → 201/201, with no retries or sleeps |
 | **Self-tested tooling** | 41 unit tests (11 on the classifier, fed with real Playwright errors) | Diagnostics, mock backend, CI summary and discovery tools checked without a browser |
 | **Performance budgets** | Performance API (TTFB, DCL, load, FCP, LCP, long tasks) + CDP network/CPU throttling on Chromium; k6 load on `GET /users` | Budgets = 2× the worst of 20 local + 3 CI runs (inventory LCP worst 716 ms → budget 1 450 ms); the 5 s `performance_glitch_user` defect fails the same budget (LCP ≥ 5.1 s); k6 p95 43–74 ms |
-| **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Startup context 50% smaller than the full memory ([measured](https://github.com/Kal9941/agents-context-framework#-measured-on-the-production-projects)) |
+| **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Rules, status and history linted on every pull request |
 
 ---
 
