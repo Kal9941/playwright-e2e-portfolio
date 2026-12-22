@@ -7,8 +7,8 @@
 - Active exceptions (`.only`/`@only`, `.skip`, `.fixme`, intentionally red): none (`@visual` skips off Linux by design).
 - Version: **v2.0** delivered (BDD layer P1-03 + hermetic mock mode P1-02, run 48622453970); releases `v1.0.0` and `v2.0.0` on GitHub.
 - Next: **v3.0 — Playwright feature depth** (plan approved 2026-12-11): 5 phases by layer, each phase a milestone; release `v3.0.0` when phase 5 closes. Goal: exercise the widest set of Playwright features inside real-domain tests, never as isolated showcase specs.
-- **v3 progress (2026-12-21):** 11 of 12 items delivered — **F1 closed** (P1-04, P1-05, P1-06, P1-07) · **F2 closed** (P2-01, P1-01, P1-08) · **F3 closed** (P1-09, P2-03) · **F4 closed** (P1-10) · **F5** P2-02 (`LOGS.md` §2). Remaining: **F5** P2-04.
-- **Resume here:** F5 — P2-04 (checkout first-field clear on WebKit: root cause; closes F5 and v3 → release `v3.0.0`).
+- **v3 progress (2026-12-22):** 12 of 12 items delivered — F1 to F5 closed (`LOGS.md` §2). Remaining: release `v3.0.0`.
+- **Resume here:** release `v3.0.0` (version bump, tag on a green `main` run, notes); then P2-05.
 
 ---
 
@@ -19,7 +19,6 @@
 
 | ID | v3 | Item | Summary | Detail |
 |---|---|---|---|---|
-| P2-04 | F5 | Checkout first-field clear: root cause | confirm the suspected WebKit remount with an `addInitScript` MutationObserver | §5 P2-04 |
 | P2-05 | post-v3 | Cloud device farm | run the `@smoke` path on real browsers/devices in a cloud grid (BrowserStack / LambdaTest) as a separate CI job | §5 P2-05 |
 
 ---
@@ -49,11 +48,6 @@
 ### 🟡 P1 — Pending rules and features
 
 ### 🟢 P2 — Continuous improvement
-
-#### P2-04 · Checkout first-field clear: root cause (v3 F5)
-- Measured: WebKit only, 1–4% of runs, first field cleared ~7 ms after fill; component has no reset code (bundle read 2026-12-10).
-- Instrumenting the page (node identity, history hooks) made the race disappear (0/120). Next idea: compare node identity through a MutationObserver installed by `addInitScript` before navigation.
-- Test-side handling stays in `CheckoutInfoPage.fill()` until the cause is known.
 
 #### P2-05 · Cloud device farm (post-v3)
 - Origin: profile review 2026-12-21 — "cloud device farm" is a frequent mid-level QA job requirement and no public repo shows it yet; this repo already runs 3 engines + 2 emulated phones, so it is the natural home.
