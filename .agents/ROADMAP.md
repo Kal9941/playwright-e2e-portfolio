@@ -1,4 +1,4 @@
-# ROADMAP.md — Status, Prioritized Backlog and Coordination · playwright-e2e-portfolio
+# ROADMAP.md — Status, Prioritized Backlog and Coordination · playwright-e2e-suite
 
 > **Updated:** 2026-12-22 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 

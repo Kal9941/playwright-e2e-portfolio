@@ -1,4 +1,4 @@
-# PROJECT_CONTEXT.md — Architecture and Domain Master Context · playwright-e2e-portfolio
+# PROJECT_CONTEXT.md — Architecture and Domain Master Context · playwright-e2e-suite
 
 > **Updated:** 2026-12-10 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
 > **How to read:** hot down to `<!-- end-hot -->` (§1–§5) plus §10.0 `[HOT]`; the rest is cold, opened on demand via the **Reading map** below. Numbering preserved.
@@ -17,7 +17,7 @@
 ---
 
 ## 1. Overview and canonical count
-Playwright + TypeScript counterpart of `qa-cypress-portfolio`: Web E2E on [SauceDemo](https://www.saucedemo.com) and REST API on [JSONPlaceholder](https://jsonplaceholder.typicode.com), with the engineering depth of `cypress-enterprise-suite` (failure classifier, failure trace, contracts, ACF governance).
+Playwright + TypeScript counterpart of `cypress-bdd-suite`: Web E2E on [SauceDemo](https://www.saucedemo.com) and REST API on [JSONPlaceholder](https://jsonplaceholder.typicode.com), with the engineering depth of `cypress-enterprise-suite` (failure classifier, failure trace, contracts, ACF governance).
 
 | Spec | Tests | Scope | Notes |
 |---|---|---|---|
@@ -258,7 +258,7 @@ reports/  test-results/  generated (git-ignored)
 | 11 | 79 | Should ignore ANSI color codes in the message | ANSI stripping |
 
 ### 10.7 BDD layer (v2) — `features/`
-> Port of `qa-cypress-portfolio` (same scenario titles); parity, not new coverage: each one has a v1 twin (§10.1–§10.5). Steps diverge from Cypress only to assert more (`[R-AFP]`) or to take credentials from `env`/`USERS` (`[R-POM]`).
+> Port of `cypress-bdd-suite` (same scenario titles); parity, not new coverage: each one has a v1 twin (§10.1–§10.5). Steps diverge from Cypress only to assert more (`[R-AFP]`) or to take credentials from `env`/`USERS` (`[R-POM]`).
 
 | # | Feature (L:) | Scenario | Validates | Steps |
 |---|---|---|---|---|
