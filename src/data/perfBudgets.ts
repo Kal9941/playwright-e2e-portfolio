@@ -8,6 +8,8 @@ import type { NavigationMetrics, ThrottleProfile } from '../support/performance'
  * rounded up to 50 ms. Measured 2026-12-21 on Chromium: local = Windows, N=20 (min/median/max);
  * CI = ubuntu-latest, 3 runs of the `perf` job (run 50855612588, values listed as attempts 1/2/3). CI was faster on
  * every metric, so the local worst case sets each budget.
+ * Checked again 2026-12-22 in the CI container (N=5, run 51190369649), worst: ttfb 25 · load 112 · lcp 176 · journey 708 ·
+ * throttled 1909-1955 · sort 61. No budget changed.
  */
 export const PERF_BUDGETS = {
   /** `/inventory.html` load as standard_user (local: see each key). */

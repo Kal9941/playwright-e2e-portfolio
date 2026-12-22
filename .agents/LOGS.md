@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-22 (ci) · `playwright.yml` `perf`, `discovery.yml` `js-coverage` · operator request · PR #17 · both in the Playwright image (apt took 386 s in run 51177874468); budgets hold in the container, 25/25 with `--repeat-each=5` (run 51190369649); discovery run 51190365874 green.
 - 2026-12-22 (release) · `package.json`, `README.md`, `ROADMAP.md` · operator request · `v3.0.0`: 168 tests, 336 executions + 11 in mock mode; tag on the `main` commit of this change, run id in the GitHub release.
 - 2026-12-22 (ci) · `playwright.yml` · operator request · test jobs no longer wait for `changed` (62 s on a PR), Firefox and WebKit in 3 shards; before: PR run 51174075267 209 s, main run 51174963666 169 s.
 - 2026-12-22 (flaky) · `context.spec › Offline › Should fail a full page load offline and recover online`, `performance-glitch-user.spec › Should sort by price once the delay is over`, `discovery.yml` · operator request · waits added from measured causes, 20/20 on 3 browsers; `timeout-minutes` on the 3 discovery jobs; screenshot tolerance 20 px, cause open (P2-06).
