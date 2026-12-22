@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-21 (acf) · `.agents/`, `scripts/lint-agents.js` · operator request · ACF v2.5.0: linter and skills from the templates, new `[R-FRESH]` and `[R-COUNT]`; docs lint green.
 - 2026-12-21 (p2-02) · `journey.spec › Performance budgets › *` (4, new) + `glitch-user.spec › performance_glitch_user budgets › *` (1, new) [perf] + `matchers.spec › Domain matchers › *toBeWithinBudget*` (4 unit, new) · P2-02 · measured first (throwaway `zz-perf-*`, deleted; local N=20, 142/142); perf 27/27 with `--repeat-each=5`; 1 ms budget → ASSERTION_MISMATCH; k6 wrapper: ok / warning / red proved. Validated by the operator; `.only` removed. Budgets provisional until the CI measurement.
 - 2026-12-11 (p1-10) · `tests/extra/*` (13, new, project `extra`) + `checkout.spec › Checkout › receipt › *` (1 × 3 browsers) · P1-10 · all green; `extra` 39/39 with `--repeat-each=3`; receipt name pinned to UTC (fixed clock, Kiritimati). Validated by the operator; `.only` removed.
 - 2026-12-11 (p2-03) · `discovery.spec › *` (6 unit, new) · P2-03 · RED first (module missing), then green; tools run against the live targets: audit 6/6 methods, scan 0 missing / 47 unused ids, drift 7/7 routes, JS coverage 44.9% bytes, 68/83 ids (Dynamic Catalog never reached; measured with one full Chromium UI run). Validated by the operator; `.only` removed.
