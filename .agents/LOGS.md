@@ -6,6 +6,8 @@
 
 ## 1. Validations and increments
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-22 (p2-04) · `checkout.spec › Checkout › *` · P2-04 · root-cause wait instead of the re-fill loop: 90/90 webkit, 30/30 firefox; dependents green (inventory, personas, a11y, BDD, mobile). `perf`: 1 `page.goto` timeout on the inventory load (glitch user, cause not found), then 15/15.
+- 2026-12-22 (ci) · `playwright.yml` · operator request · PR #11 (main 7ceaac6), main run 51141481133 · browser jobs in the Playwright image and `timeout-minutes`: a slow apt mirror had taken a run to 16 min 37 s; now 2 min 24 s, `@visual` baselines unchanged.
 - 2026-12-22 (acf) · `.agents/`, `.github/` · operator request · ACF v2.8.0: merge policy `auto-on-green`, `main` only through squash PRs, commit messages checked on CI; repository and folder renamed from `playwright-e2e-portfolio` to `playwright-e2e-suite`.
 - 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.7.0: `ask-destructive.js` no longer asks when nothing is lost (temporary folders, build output, local database reset, text); `[R-DESTRUCT]` adjusted; docs lint green.
 - 2026-12-21 (acf) · `.agents/` · operator request · ACF v2.6.0: new common rules (`[R-RESULT]`, `[R-TESTGUARD]`, `[R-DESTRUCT]`, `[R-REUSE]`, `[R-DEPS]`), profile rules revised, `guards/` added; docs lint green.
@@ -34,6 +36,8 @@
 
 ## 2. Executive delivery log (newest first)
 > A delivered backlog item becomes ≤ 3 lines here (date, PR, result, coverage) — `AGENTS.md` `[R-SYNC]`.
+- 2026-12-22 · P2-04 checkout first-field clear: root cause (closes F5 and v3) · branch `fix/checkout-menu-blur`.
+  Not a remount: react-burger-menu blurs the active field while it mounts, so the text of `fill()` is lost (12/12 forced on WebKit and Firefox). `HeaderComponent.waitUntilSettled()` replaced the re-fill loop. 168 tests, no count change.
 - 2026-12-21 · P2-02 performance (v3 F5) · PR #8 (main 13fc3af), PR runs 50855612588 (×3, CI measurement) + 50860371031, main run 50861409977 (attempt 2: a runner hung in `Install browsers`) · all jobs green, new `perf` and `load` jobs.
   Project `perf` (Chromium, 1 worker): `PerfProbe` (Performance API, long tasks, CDP throttling), `toBeWithinBudget`, budgets = 2× worst of local N=20 + CI ×3, throttling-leak floor; glitch user proves the budget fails. k6 `GET /users` p95 43–74 ms (threshold → warning). 168 tests, 336 executions.
 - 2026-12-11 · P1-10 browser capabilities (v3 F4, closes F4) · PR #7 (main 4ed19bb), PR run 48874549961, main run 48875280807 · all jobs green, new `extra` job included.

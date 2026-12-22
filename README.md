@@ -213,7 +213,7 @@ Session skills in `.agents/skills/`: `init-project-context`, `update-context`, `
   * **F2 Quality layers:** accessibility (axe + ARIA snapshots), visual baselines, special SauceDemo users, device emulation.
   * **F3 Network & API:** route fulfill/abort, HAR record/replay, schema drift and discovery tools, JS coverage.
   * **F4 Browser capabilities:** downloads, uploads, frames, dialogs, popups, auth, geolocation and more on an extra public target.
-  * **F5 Performance & diagnostics:** k6 load job, Performance API budgets, CDP throttling, WebKit race root cause.
+  * **F5 Performance & diagnostics:** k6 load job, Performance API budgets, CDP throttling, checkout input race root cause.
 
 ---
 

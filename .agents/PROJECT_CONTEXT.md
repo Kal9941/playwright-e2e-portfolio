@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Architecture and Domain Master Context · playwright-e2e-suite
 
-> **Updated:** 2026-12-10 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
+> **Updated:** 2026-12-22 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
 > **How to read:** hot down to `<!-- end-hot -->` (§1–§5) plus §10.0 `[HOT]`; the rest is cold, opened on demand via the **Reading map** below. Numbering preserved.
 
 ## Reading map (on demand)
@@ -168,7 +168,7 @@ reports/  test-results/  generated (git-ignored)
 
 ## 9. Cross-browser behavior
 - WebKit clicks reach the side-menu race window more often (~7% vs rare on Chromium/Firefox); see `AGENTS.md` §4.1. (2026-12-10)
-- WebKit only: checkout step one clears the first filled field ~7 ms later in 1–4% of runs; see `AGENTS.md` §4.1. (2026-12-10)
+- WebKit and Firefox: a field focused before the header menu finishes mounting loses the text being filled; Chromium keeps it; see `AGENTS.md` §4.1. (2026-12-22, P2-04)
 
 ## 10. Canonical test inventory
 > **How to use:** Grep by title, file or route — index §10.0 says where; each §10.x line has the location (`L:` checked by Grep), the title and what it validates. Sync: `AGENTS.md` `[R-SYNC]`.
