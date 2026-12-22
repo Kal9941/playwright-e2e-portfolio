@@ -19,6 +19,7 @@
 
 | ID | v3 | Item | Summary | Detail |
 |---|---|---|---|---|
+| P2-06 | post-v3 | Chromium screenshot noise on CI | 1-16 px in medium-weight text differ in some runs; covered by a 20 px tolerance, cause unknown | §5 P2-06 |
 | P2-05 | post-v3 | Cloud device farm | run the `@smoke` path on real browsers/devices in a cloud grid (BrowserStack / LambdaTest) as a separate CI job | §5 P2-05 |
 
 ---
@@ -48,6 +49,12 @@
 ### 🟡 P1 — Pending rules and features
 
 ### 🟢 P2 — Continuous improvement
+
+#### P2-06 · Chromium screenshot noise on CI (post-v3)
+- Measured 2026-12-22: `visual.spec` flaky on Chromium in 3 of 5 runs with the container and 1 of 17 without it (small sample). Only the DM Sans medium-weight texts differ (title, buttons, completion header): 1 px cart, 5 checkout-info, 16 checkout-complete.
+- Ruled out: the side menu layer (same pixels open or hidden); `--repeat-each` (no effect); the live Google Fonts stylesheet (it did name another DM Sans file once in 42 loads, but the noise appears with the stylesheet pinned too).
+- Lead: in the image `v1.65.2-resolute`, a throwaway spec that opened the cart and ran one `page.evaluate` failed by 1 px in 2 of 2 zero-tolerance runs, while `visual.spec` passed 72/72; the difference between them was not found.
+- Done when: cause known, `maxDiffPixels` back to 0 (today 20: a full stop, 2 px, goes unseen).
 
 #### P2-05 · Cloud device farm (post-v3)
 - Origin: profile review 2026-12-21 — "cloud device farm" is a frequent mid-level QA job requirement and no public repo shows it yet; this repo already runs 3 engines + 2 emulated phones, so it is the natural home.

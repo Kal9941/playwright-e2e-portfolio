@@ -41,11 +41,14 @@ test.describe('Offline', () => {
 
   // Only a full page load is asserted: `reload` differs per engine (Chromium rejects and blanks the page,
   // WebKit rejects and keeps it, Firefox resolves with a 404 and keeps it; measured 2026-12-11).
-  test('Should fail a full page load offline and recover online', async ({ context, inventoryPage, cartPage }) => {
+  test('Should fail a full page load offline and recover online', async ({ browserName, context, inventoryPage, cartPage }) => {
     await inventoryPage.addToCart('sauce-labs-backpack');
     await context.setOffline(true);
 
     await expect(cartPage.goto()).rejects.toThrow();
+    // Firefox and Chromium replace the page with their own error page 20-75 ms after `goto` rejects (measured
+    // 2026-12-22); on Firefox that late navigation interrupts the next `goto`. WebKit keeps the current page.
+    if (browserName !== 'webkit') await expect(inventoryPage.title).toBeHidden();
 
     await context.setOffline(false);
     await cartPage.goto();
