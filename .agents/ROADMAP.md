@@ -1,6 +1,6 @@
 # ROADMAP.md — Status, Prioritized Backlog and Coordination · playwright-e2e-portfolio
 
-> **Updated:** 2026-12-21 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
+> **Updated:** 2026-12-22 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
 - **168 tests** — login 12 · inventory 5 · cart 6 · checkout 6 · a11y 12 · visual 6 · personas 23 · context 4 · mobile 2 · network 5 · extra 13 · perf 5 · API 7 · unit 41 · BDD 21 (same source as `PROJECT_CONTEXT.md` §1); 336 executions across 3 browsers + 2 phones + extra target + perf + API + unit + BDD (21 `@visual` run on Linux only), +11 in mock mode (`api-mock`, `bdd-api-mock`) = 347.
