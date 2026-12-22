@@ -5,10 +5,9 @@
 ## 1. Status
 - **168 tests** — login 12 · inventory 5 · cart 6 · checkout 6 · a11y 12 · visual 6 · personas 23 · context 4 · mobile 2 · network 5 · extra 13 · perf 5 · API 7 · unit 41 · BDD 21 (same source as `PROJECT_CONTEXT.md` §1); 336 executions across 3 browsers + 2 phones + extra target + perf + API + unit + BDD (21 `@visual` run on Linux only), +11 in mock mode (`api-mock`, `bdd-api-mock`) = 347.
 - Active exceptions (`.only`/`@only`, `.skip`, `.fixme`, intentionally red): none (`@visual` skips off Linux by design).
-- Version: **v2.0** delivered (BDD layer P1-03 + hermetic mock mode P1-02, run 48622453970); releases `v1.0.0` and `v2.0.0` on GitHub.
-- Next: **v3.0 — Playwright feature depth** (plan approved 2026-12-11): 5 phases by layer, each phase a milestone; release `v3.0.0` when phase 5 closes. Goal: exercise the widest set of Playwright features inside real-domain tests, never as isolated showcase specs.
-- **v3 progress (2026-12-22):** 12 of 12 items delivered — F1 to F5 closed (`LOGS.md` §2). Remaining: release `v3.0.0`.
-- **Resume here:** release `v3.0.0` (version bump, tag on a green `main` run, notes); then P2-05.
+- Version: **v3.0** delivered (Playwright feature depth, 12 items in 5 phases, `LOGS.md` §2); releases `v1.0.0`, `v2.0.0` and `v3.0.0` on GitHub.
+- Next: no version planned; the post-v3 items are in §2.
+- **Resume here:** P2-06 (screenshot noise), then P2-05 (device farm).
 
 ---
 
