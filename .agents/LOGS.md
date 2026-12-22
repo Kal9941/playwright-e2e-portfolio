@@ -8,6 +8,7 @@
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
 - 2026-12-22 (p2-04) · `checkout.spec › Checkout › *` · P2-04 · root-cause wait instead of the re-fill loop: 90/90 webkit, 30/30 firefox; dependents green (inventory, personas, a11y, BDD, mobile). `perf`: 1 `page.goto` timeout on the inventory load (glitch user, cause not found), then 15/15.
 - 2026-12-22 (ci) · `playwright.yml` · operator request · PR #11 (main 7ceaac6), main run 51141481133 · browser jobs in the Playwright image and `timeout-minutes`: a slow apt mirror had taken a run to 16 min 37 s; now 2 min 24 s, `@visual` baselines unchanged.
+- 2026-12-22 (acf) · `.agents/`, `.github/` · operator request · ACF v2.8.0: merge policy `auto-on-green`, `main` only through squash PRs, commit messages checked on CI; repository and folder renamed from `playwright-e2e-portfolio` to `playwright-e2e-suite`.
 - 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.7.0: `ask-destructive.js` no longer asks when nothing is lost (temporary folders, build output, local database reset, text); `[R-DESTRUCT]` adjusted; docs lint green.
 - 2026-12-21 (acf) · `.agents/` · operator request · ACF v2.6.0: new common rules (`[R-RESULT]`, `[R-TESTGUARD]`, `[R-DESTRUCT]`, `[R-REUSE]`, `[R-DEPS]`), profile rules revised, `guards/` added; docs lint green.
 - 2026-12-21 (acf) · `.agents/`, `scripts/lint-agents.js` · operator request · ACF v2.5.0: linter and skills from the templates, new `[R-FRESH]` and `[R-COUNT]`; docs lint green.

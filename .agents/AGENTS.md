@@ -1,6 +1,6 @@
-# AGENTS.md — Agent Operating Rules · playwright-e2e-portfolio
+# AGENTS.md — Agent Operating Rules · playwright-e2e-suite
 
-> **Updated:** 2026-12-22 · **ACF template:** v2.7.0, QA profile · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
+> **Updated:** 2026-12-22 · **ACF template:** v2.8.0, QA profile · **Stable anchors:** `[R-*]` = rule, `[F-*]` = flow — cite the anchor, never "item N". · **Always-check list:** §0 `[R-CHECK]`.
 > **One home per fact:** rules and lessons → this file · system, contracts and inventory → `PROJECT_CONTEXT.md` · status and backlog → `ROADMAP.md` · what already happened → `LOGS.md`.
 > **How to read:** hot down to `<!-- end-hot -->` (the `init-project-context` skill reads only that); the rest is cold, opened on demand via the **Reading map** below. Section numbers are kept on both sides.
 > **Framework:** [Agents Context Framework](https://github.com/Kal9941/agents-context-framework). File names, the `<!-- end-hot -->` marker and skill names are ACF protocol tokens and stay verbatim. §0 is ported from `cypress-enterprise-suite`; anchor map in §0.4 (cold).
@@ -54,7 +54,7 @@ Operating discipline checklist, not testing technique (that is §1–§5). Valid
 | Touching `.env` or run flags | Never edit the operator's `.env` — overrides go on the command line (`BASE_URL=… npx playwright test`). |
 | Closing a turn that changed a status, a session row or a file copied from ACF | `[R-FRESH]`: no fact outlives its source. (1) `ROADMAP.md` §1 and the backlog text match what `LOGS.md` just received, then the `Updated` date changes; (2) a §4 row leaves in the commit that carries its files; (3) linter, skills and the ACF version in this header change together. The docs lint blocks on each of them |
 | Operator asks for status or a checklist | `[R-CHECKLIST]`: re-read `ROADMAP.md` on disk, never answer from conversation memory |
-| Any `git commit` or push | `[R-COMMITOK]`: only with the operator's express approval for that commit; branch + PR per §6.3, merge stays manual |
+| Any `git commit` or push | `[R-COMMITOK]`: only with the operator's express approval for that commit; branch, PR and merge follow §6.3 |
 | Before every commit | `[R-PRIVATE]`: no `.env`, credential, token or personal data tracked or staged (`git status` + `.gitignore`) |
 
 ### 0.1 Maintaining this base `[R-DOC]`
@@ -193,7 +193,9 @@ Mandatory: (1) category; (2) evidence (artifact path + the decisive field); (3) 
 
 ### 6.3 `pre-commit` (cold: read by the skill itself)
 - Environment flags: `USE_MOCKS` defaults to `false` in `src/config/env.ts` (operator decision 2026-12-10: real API by default); no flag file to check before a commit. A changed `src/api/mocks/users.json` must come from `npm run mocks:record`, never from hand edits.
-- Branch/PR policy: direct commits to `main` allowed while the portfolio is single-maintainer; feature branches for multi-commit work.
+- **Branches:** the main branch is `main` and changes only through a pull request. A large feature (several items or sessions) gets one feature branch that collects the work; everything else is a short branch and its PR at once. Names: `<type>/<short-name>`.
+- **Merge policy:** `auto-on-green` (operator, 2026-12-22): the agent merges when CI is green; a PR with no CI check waits for the operator.
+- **Merge:** squash, with the PR title as the commit title, and the branch is deleted. Never merge a red PR, one in conflict or one with a pending review or question.
 - Message: Conventional Commits, English, no AI attribution (`[R-COMMIT]`); single quotes inside the message.
 - Blocking checks: `npm run docs:lint` green; `npm run typecheck` green; no `.only` and no `zz-*` file in `tests/`; no `@only` and no `zz-*` file in `features/` (`grep -rn "@only" features/`).
 
@@ -326,7 +328,7 @@ Use them when a new screen appears or an element must be identified without DevT
 ---
 
 ## 7. Public README standard `[R-README]`
-> Operator decision 2026-12-11. One standard for the 7 portfolio repositories (`cypress-enterprise-suite`, `qa-cypress-portfolio`, `playwright-e2e-portfolio`, `selenium-java-cucumber-suite`, `mobile-appium-cucumber-suite`, `desktop-appium-delphi-suite`, `agents-context-framework`) and the profile README `Kal9941/Kal9941`. Changing the standard means changing it in every repository in the same round of PRs, never in one alone.
+> Operator decision 2026-12-11. One standard for the 7 portfolio repositories (`cypress-enterprise-suite`, `cypress-bdd-suite`, `playwright-e2e-suite`, `selenium-java-cucumber-suite`, `mobile-appium-cucumber-suite`, `desktop-appium-delphi-suite`, `agents-context-framework`) and the profile README `Kal9941/Kal9941`. Changing the standard means changing it in every repository in the same round of PRs, never in one alone.
 
 - **Language:** the README is in English. A pt-BR codebase gets the one-line "Language Note" right after the summary line.
 - **Title:** `# <emoji> <Project name> — <one-line scope>`. No version in the title: versions live in the Roadmap.
