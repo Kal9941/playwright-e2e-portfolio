@@ -32,16 +32,23 @@ export class HeaderComponent {
   }
 
   /**
-   * Opens the side menu once the menu library has settled.
+   * Waits until the menu library has settled on the current page.
    *
-   * Measured app race (react-burger-menu, see `.agents/AGENTS.md` §4.1): after page load the
-   * library applies `hidden` to the closed menu 70–600 ms later. A click inside that window opens
-   * the menu (`aria-hidden="false"`) and the late `hidden` then hides it, so the menu never shows.
-   * Waiting for the settled closed state is a state assertion, not a fixed sleep.
+   * Measured app defect (react-burger-menu, see `.agents/AGENTS.md` §4.1): each page mounts a closed
+   * menu whose effect first blurs whatever has the focus and then, up to ~600 ms later, sets `hidden`
+   * on the menu. Before that, a click opens a menu that the late `hidden` hides again, and a field
+   * being filled loses the focus and the text. `hidden` always comes after the blur, so it is the
+   * signal that both are over: a state assertion, not a fixed sleep.
    */
   @step()
-  async openMenu(): Promise<void> {
+  async waitUntilSettled(): Promise<void> {
     await expect(this.menu).toHaveAttribute('hidden');
+  }
+
+  /** Opens the side menu once the menu library has settled. */
+  @step()
+  async openMenu(): Promise<void> {
+    await this.waitUntilSettled();
     await this.menuButton.click();
     await expect(this.logoutLink).toBeVisible();
   }
@@ -55,7 +62,7 @@ export class HeaderComponent {
   /** Touch variant of `openMenu` for `hasTouch` devices (same settle wait, `tap` instead of `click`). */
   @step()
   async tapOpenMenu(): Promise<void> {
-    await expect(this.menu).toHaveAttribute('hidden');
+    await this.waitUntilSettled();
     await this.menuButton.tap();
     await expect(this.logoutLink).toBeVisible();
   }

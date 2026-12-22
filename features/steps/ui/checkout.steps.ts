@@ -7,7 +7,7 @@ Given('the user navigates to the checkout page', async ({ inventoryPage, cartPag
 });
 
 When('the user fills the checkout information with dynamic valid data', async ({ checkoutInfoPage }) => {
-  // fill() keeps the WebKit first-field re-fill guard (AGENTS.md §4.1).
+  // fill() waits for the header menu, which blurs the active field while it mounts (AGENTS.md §4.1).
   await checkoutInfoPage.fill(buildCheckoutCustomer());
 });
 

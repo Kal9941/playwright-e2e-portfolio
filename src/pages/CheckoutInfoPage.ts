@@ -2,11 +2,13 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import type { CheckoutCustomer } from '../data/factories';
 import { step } from '../support/step';
 import { BasePage } from './BasePage';
+import { HeaderComponent } from './HeaderComponent';
 
 /** Checkout step one: customer information form. */
 export class CheckoutInfoPage extends BasePage {
   protected readonly path = '/checkout-step-one.html';
 
+  readonly header: HeaderComponent;
   readonly title: Locator;
   readonly firstNameInput: Locator;
   readonly lastNameInput: Locator;
@@ -17,6 +19,7 @@ export class CheckoutInfoPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
+    this.header = new HeaderComponent(page);
     this.title = this.byTestId('title');
     this.firstNameInput = this.byTestId('firstName');
     this.lastNameInput = this.byTestId('lastName');
@@ -29,36 +32,29 @@ export class CheckoutInfoPage extends BasePage {
   /**
    * Fills only the provided fields, so each required-field rule can be exercised in isolation,
    * and confirms the form really holds them before returning.
-   *
-   * Measured app defect (`.agents/AGENTS.md` §4.1): on WebKit, in 1–4% of runs the first field
-   * filled right after arriving on this page is cleared ~7 ms later. The fields are re-filled until
-   * the form holds every value, so the test asserts the validation rule, not the race.
    */
   @step()
   async fill(customer: Partial<CheckoutCustomer>): Promise<void> {
-    const fields = [
-      [this.firstNameInput, customer.firstName],
-      [this.lastNameInput, customer.lastName],
-      [this.postalCodeInput, customer.postalCode],
-    ] as const;
+    await this.fillOnce(customer);
 
-    await expect(async () => {
-      for (const [input, value] of fields) {
-        if (value !== undefined && (await input.inputValue()) !== value) await input.fill(value);
-      }
-      for (const [input, value] of fields) {
-        if (value !== undefined) await expect(input).toHaveValue(value, { timeout: 250 });
-      }
-    }).toPass({ timeout: 5_000 });
+    if (customer.firstName !== undefined) await expect(this.firstNameInput).toHaveValue(customer.firstName);
+    if (customer.lastName !== undefined) await expect(this.lastNameInput).toHaveValue(customer.lastName);
+    if (customer.postalCode !== undefined) await expect(this.postalCodeInput).toHaveValue(customer.postalCode);
   }
 
   /**
-   * Fills the provided fields once, in form order, without checking what the form kept. For
-   * personas whose form corrupts input (problem_user writes the last name into the first name;
-   * error_user throws on the last name), where `fill()` would retry until its timeout.
+   * Fills the provided fields in form order, without checking what the form kept. For personas whose
+   * form corrupts input (problem_user writes the last name into the first name; error_user throws on
+   * the last name), where the check in `fill()` would fail.
+   *
+   * The header menu blurs the active field while it mounts (`HeaderComponent.waitUntilSettled`), so
+   * the text of a field filled right after arriving would be lost: wait for the menu first.
    */
   @step()
   async fillOnce(customer: Partial<CheckoutCustomer>): Promise<void> {
+    await expect(this.firstNameInput).toBeVisible();
+    await this.header.waitUntilSettled();
+
     if (customer.firstName !== undefined) await this.firstNameInput.fill(customer.firstName);
     if (customer.lastName !== undefined) await this.lastNameInput.fill(customer.lastName);
     if (customer.postalCode !== undefined) await this.postalCodeInput.fill(customer.postalCode);

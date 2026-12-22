@@ -6,13 +6,13 @@ import { toCents } from '../../src/support/money';
 
 const CART: ProductSlug[] = ['sauce-labs-backpack', 'sauce-labs-bike-light'];
 
-// Every test fills step one right after arriving, where WebKit can clear the first field.
-const FIRST_FIELD_CLEAR = {
+// Every test fills step one right after arriving, while the header menu can still blur the first field.
+const MENU_BLUR = {
   type: 'known-defect',
-  description: 'WebKit first-field clear on checkout step one (AGENTS.md §4.1), handled in CheckoutInfoPage.fill()',
+  description: 'The header menu blurs the active field while it mounts, so the first field loses its text on WebKit and Firefox (AGENTS.md §4.1); handled in CheckoutInfoPage.fillOnce()',
 };
 
-test.describe('Checkout', { tag: '@known-defect', annotation: FIRST_FIELD_CLEAR }, () => {
+test.describe('Checkout', { tag: '@known-defect', annotation: MENU_BLUR }, () => {
   test.beforeEach(async ({ inventoryPage, cartPage }) => {
     await inventoryPage.goto();
     await inventoryPage.addToCart(...CART);
