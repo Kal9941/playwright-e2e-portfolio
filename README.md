@@ -183,6 +183,8 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 5. **API load job:** k6 on `GET /users` (p95 < 500 ms, < 1% errors) with its table in the step summary; a breached threshold is a warning (third-party target), a run that never reached the API is red ([run-k6.sh](scripts/run-k6.sh)).
 6. **Visual baselines** (manual): *Run workflow* with `update_snapshots` regenerates the Linux screenshots per browser as an artifact, committed after review; the normal suite is skipped in that mode.
 
+Browser jobs run in the official Playwright Docker image, at the version in `package-lock.json`, so they do not install browsers or system packages; the performance job stays on the plain runner, where its budgets were measured.
+
 `.github/workflows/discovery.yml` runs daily (06:00 UTC) and on demand: `scan:elements`, `schema:drift` and the JS coverage of the UI suite on Chromium, each with its report in the step summary. Today the coverage shows the Dynamic Catalog area is never exercised.
 
 ---
