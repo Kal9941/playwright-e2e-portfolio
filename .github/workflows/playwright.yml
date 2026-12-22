@@ -46,7 +46,8 @@ jobs:
       - run: npm run audit:routes
 
   changed:
-    # PR fast gate: only the spec files changed against main (and the files they import).
+    # PR fast feedback: only the spec files changed against main (and the files they import). Runs next to the
+    # full matrix, not before it: waiting for it cost every pull request about a minute.
     name: Changed specs (PR gate, Chromium)
     if: github.event_name == 'pull_request'
     needs: quality-gates
@@ -72,8 +73,7 @@ jobs:
 
   api:
     name: API tests
-    needs: [quality-gates, changed]
-    # `changed` is skipped on push: run unless something upstream failed.
+    needs: quality-gates
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -106,7 +106,7 @@ jobs:
 
   api-mock:
     name: API tests (hermetic mock mode)
-    needs: [quality-gates, changed]
+    needs: quality-gates
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -143,7 +143,7 @@ jobs:
 
   bdd:
     name: BDD tests (Chromium + API)
-    needs: [quality-gates, changed]
+    needs: quality-gates
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -181,8 +181,8 @@ jobs:
           retention-days: 14
 
   ui:
-    name: UI tests · ${{ matrix.browser }} · ${{ matrix.shardIndex }}/2
-    needs: [quality-gates, changed]
+    name: UI tests · ${{ matrix.browser }} · ${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+    needs: quality-gates
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -192,8 +192,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
-        shardIndex: [1, 2]
+        # Firefox and WebKit need about 1.5-2x the test time of Chromium (measured 2026-12-22): one shard more.
+        include:
+          - { browser: chromium, shardIndex: 1, shardTotal: 2 }
+          - { browser: chromium, shardIndex: 2, shardTotal: 2 }
+          - { browser: firefox, shardIndex: 1, shardTotal: 3 }
+          - { browser: firefox, shardIndex: 2, shardTotal: 3 }
+          - { browser: firefox, shardIndex: 3, shardTotal: 3 }
+          - { browser: webkit, shardIndex: 1, shardTotal: 3 }
+          - { browser: webkit, shardIndex: 2, shardTotal: 3 }
+          - { browser: webkit, shardIndex: 3, shardTotal: 3 }
     env:
       HOME: /root
       BLOB_REPORT: ui-${{ matrix.browser }}-${{ matrix.shardIndex }}
@@ -204,7 +212,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npx playwright test --project=${{ matrix.browser }} --shard=${{ matrix.shardIndex }}/2
+      - run: npx playwright test --project=${{ matrix.browser }} --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
       - name: Upload blob
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -225,7 +233,7 @@ jobs:
   # v3 P1-08: phone emulation (Pixel 7 on Chromium, iPhone 15 on WebKit) on `@smoke` + `@mobile`.
   mobile:
     name: Mobile tests · ${{ matrix.project }}
-    needs: [quality-gates, changed]
+    needs: quality-gates
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -270,7 +278,7 @@ jobs:
 
   extra:
     name: Extra target (browser capabilities)
-    needs: [quality-gates, changed]
+    needs: quality-gates
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -309,7 +317,7 @@ jobs:
   # v3 P2-02: measured performance budgets (Performance API + CDP throttling), Chromium, one worker.
   perf:
     name: Performance budgets
-    needs: [quality-gates, changed]
+    needs: quality-gates
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -366,7 +374,8 @@ jobs:
       # One name per BLOB_REPORT above (UI = browser × shard): keep in sync with the jobs.
       EXPECTED_BLOBS: >-
         api api-mock bdd
-        ui-chromium-1 ui-chromium-2 ui-firefox-1 ui-firefox-2 ui-webkit-1 ui-webkit-2
+        ui-chromium-1 ui-chromium-2
+        ui-firefox-1 ui-firefox-2 ui-firefox-3 ui-webkit-1 ui-webkit-2 ui-webkit-3
         mobile-chrome mobile-safari
         extra perf
     steps:
