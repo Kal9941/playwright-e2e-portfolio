@@ -62,7 +62,7 @@ Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: 
 - Zod 4 (env and API contracts) · Faker 10 (synthetic data) · dotenv · playwright-bdd 9 (v2 Gherkin layer).
 - k6 2.x (API load, `npm run perf:load`) · Chrome DevTools Protocol via `newCDPSession` (throttling, `perf` project).
 - Browsers: Chromium, Firefox, WebKit (projects); API project without a browser.
-- CI: GitHub Actions (quality gates → PR `--only-changed` gate → API, API mock, BDD jobs + UI matrix 3 browsers × 2 shards + mobile job (2 phones) → `merge` job). Browser jobs, except `perf`, run in the official Playwright image. Each job writes a blob; `merge-reports` builds one HTML + JUnit + Markdown step summary.
+- CI: GitHub Actions (quality gates → in parallel: PR `--only-changed` job, API, API mock, BDD jobs + UI matrix of 8 shards (Chromium 2, Firefox 3, WebKit 3) + mobile job (2 phones) → `merge` job). Browser jobs, except `perf`, run in the official Playwright image. Each job writes a blob; `merge-reports` builds one HTML + JUnit + Markdown step summary.
 
 ---
 
