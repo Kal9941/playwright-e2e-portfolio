@@ -39,6 +39,9 @@ test.describe('performance_glitch_user', { tag: '@known-defect', annotation: GLI
   test('Should sort by price once the delay is over', async ({ inventoryPage }) => {
     const ascending = Object.values(PRODUCTS).map((product) => toCents(product.price)).sort((a, b) => a - b);
     await inventoryPage.goto();
+    // Opening and sorting block the page 5 s each: sorting before the first render is over needs ~10.1 s in one
+    // action, over the 10 s action timeout (measured 2026-12-22).
+    await expect(inventoryPage.title).toHaveText('Products', SLOW_RENDER);
 
     await inventoryPage.sortBy('lohi');
 

@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-22 (flaky) · `context.spec › Offline › Should fail a full page load offline and recover online`, `performance-glitch-user.spec › Should sort by price once the delay is over`, `discovery.yml` · operator request · waits added from measured causes, 20/20 on 3 browsers; `timeout-minutes` on the 3 discovery jobs; screenshot tolerance 20 px, cause open (P2-06).
 - 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.9.0: the lint requires a Reading map row for each cold section and counts `[HOT]` in backticks; guard, watcher and `pre-commit` fixes.
 - 2026-12-22 (p2-04) · `checkout.spec › Checkout › *` · P2-04 · root-cause wait instead of the re-fill loop: 90/90 webkit, 30/30 firefox; dependents green (inventory, personas, a11y, BDD, mobile). `perf`: 1 `page.goto` timeout on the inventory load (glitch user, cause not found), then 15/15.
 - 2026-12-22 (ci) · `playwright.yml` · operator request · PR #11 (main 7ceaac6), main run 51141481133 · browser jobs in the Playwright image and `timeout-minutes`: a slow apt mirror had taken a run to 16 min 37 s; now 2 min 24 s, `@visual` baselines unchanged.
