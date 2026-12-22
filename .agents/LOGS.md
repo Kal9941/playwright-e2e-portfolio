@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-22 (acf) · `.agents/` · operator request · ACF v2.9.0: the lint requires a Reading map row for each cold section and counts `[HOT]` in backticks; guard, watcher and `pre-commit` fixes.
 - 2026-12-22 (p2-04) · `checkout.spec › Checkout › *` · P2-04 · root-cause wait instead of the re-fill loop: 90/90 webkit, 30/30 firefox; dependents green (inventory, personas, a11y, BDD, mobile). `perf`: 1 `page.goto` timeout on the inventory load (glitch user, cause not found), then 15/15.
 - 2026-12-22 (ci) · `playwright.yml` · operator request · PR #11 (main 7ceaac6), main run 51141481133 · browser jobs in the Playwright image and `timeout-minutes`: a slow apt mirror had taken a run to 16 min 37 s; now 2 min 24 s, `@visual` baselines unchanged.
 - 2026-12-22 (acf) · `.agents/`, `.github/` · operator request · ACF v2.8.0: merge policy `auto-on-green`, `main` only through squash PRs, commit messages checked on CI; repository and folder renamed from `playwright-e2e-portfolio` to `playwright-e2e-suite`.
