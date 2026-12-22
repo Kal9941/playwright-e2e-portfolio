@@ -1,12 +1,12 @@
 # 🎭 Playwright E2E & API Portfolio — Cross-Browser Web, REST API & BDD
 
-[![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/playwright-e2e-portfolio/playwright.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/playwright-e2e-portfolio/actions/workflows/playwright.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/Kal9941/playwright-e2e-suite/playwright.yml?branch=main&label=CI&logo=github&style=for-the-badge)](https://github.com/Kal9941/playwright-e2e-suite/actions/workflows/playwright.yml)
 ![Playwright](https://img.shields.io/badge/Playwright-1.65-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Zod](https://img.shields.io/badge/Contracts-Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **168 tests · 336 executions** on Chromium, Firefox, WebKit and 2 emulated phones · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) + [the-internet](https://the-internet.herokuapp.com) (browser capabilities) · the Playwright + TypeScript counterpart of [qa-cypress-portfolio](https://github.com/Kal9941/qa-cypress-portfolio) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same scenario titles.
+> **168 tests · 336 executions** on Chromium, Firefox, WebKit and 2 emulated phones · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) + [the-internet](https://the-internet.herokuapp.com) (browser capabilities) · the Playwright + TypeScript counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same scenario titles.
 
 ---
 
@@ -135,8 +135,8 @@ Example (real case found while building this suite):
 ## ⚙️ Getting Started
 
 ```bash
-git clone https://github.com/Kal9941/playwright-e2e-portfolio.git
-cd playwright-e2e-portfolio
+git clone https://github.com/Kal9941/playwright-e2e-suite.git
+cd playwright-e2e-suite
 npm ci
 npx playwright install --with-deps
 ```

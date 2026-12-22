@@ -1,4 +1,4 @@
-// v3 P2-02: API load on JSONPlaceholder `GET /users`, ported from qa-cypress-portfolio.
+// v3 P2-02: API load on JSONPlaceholder `GET /users`, ported from cypress-bdd-suite.
 // Run: `npm run perf:load` (CI: `bash scripts/run-k6.sh`, which turns a breached threshold into a warning).
 import http from 'k6/http';
 import { check, sleep } from 'k6';
