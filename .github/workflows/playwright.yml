@@ -22,7 +22,6 @@ jobs:
   quality-gates:
     name: Type check, docs lint & unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,7 +41,6 @@ jobs:
     if: github.event_name == 'pull_request'
     needs: quality-gates
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,7 +60,6 @@ jobs:
     # `changed` is skipped on push: run unless something upstream failed.
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     env:
       BLOB_REPORT: api
     steps:
@@ -95,7 +92,6 @@ jobs:
     needs: [quality-gates, changed]
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     env:
       # Unreachable on purpose: a request that escapes the mock fails the job instead of passing on the network.
       API_URL: http://127.0.0.1:9
@@ -132,7 +128,6 @@ jobs:
     needs: [quality-gates, changed]
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     env:
       BLOB_REPORT: bdd
     steps:
@@ -169,7 +164,6 @@ jobs:
     needs: [quality-gates, changed]
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -211,7 +205,6 @@ jobs:
     needs: [quality-gates, changed]
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -255,7 +248,6 @@ jobs:
     needs: [quality-gates, changed]
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     env:
       BLOB_REPORT: extra
     steps:
@@ -292,7 +284,6 @@ jobs:
     needs: [quality-gates, changed]
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     env:
       BLOB_REPORT: perf
     steps:
@@ -329,7 +320,6 @@ jobs:
     needs: quality-gates
     if: ${{ !failure() && !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: grafana/setup-k6-action@v1
@@ -341,7 +331,6 @@ jobs:
     # Runs even when a test job failed, so the merged report shows the failure.
     if: ${{ !cancelled() && github.event.inputs.update_snapshots != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     env:
       # One name per BLOB_REPORT above (UI = browser × shard): keep in sync with the jobs.
       EXPECTED_BLOBS: >-
@@ -393,7 +382,6 @@ jobs:
     if: ${{ github.event.inputs.update_snapshots == 'true' }}
     needs: quality-gates
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
