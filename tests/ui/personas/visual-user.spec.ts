@@ -3,6 +3,7 @@ import { PRODUCTS, type ProductSlug } from '../../../src/data/products';
 import { expect, test } from '../../../src/fixtures/ui';
 import { InventoryPage } from '../../../src/pages/InventoryPage';
 import { toCents } from '../../../src/support/money';
+import { pinWebFonts } from '../../../src/support/webFonts';
 
 // Source rules (saucelabs/sample-app-web), positions measured on the live site 2026-12-11. Each
 // layout rule holds for standard_user and is broken here: compared within the page, no second login.
@@ -80,6 +81,9 @@ test.describe('visual_user', { tag: '@known-defect', annotation: VISUAL_USER }, 
 
   test('Should keep the drifted inventory layout', { tag: '@visual' }, async ({ page, inventoryPage }) => {
     test.skip(process.platform !== 'linux', LINUX_ONLY);
+    // The beforeEach navigation got the live fonts: load the page again with the recorded ones.
+    await pinWebFonts(page);
+    await inventoryPage.goto();
 
     // Prices are random on every render (and so is their width): hidden, the layout drift is what the baseline holds.
     await expect(page).toHaveScreenshot('visual-user-inventory.png', {
