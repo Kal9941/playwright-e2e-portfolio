@@ -62,7 +62,7 @@ Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: 
 - Zod 4 (env and API contracts) · Faker 10 (synthetic data) · dotenv · playwright-bdd 10 (v2 Gherkin layer).
 - k6 2.x (API load, `npm run perf:load`) · Chrome DevTools Protocol via `newCDPSession` (throttling, `perf` project).
 - Browsers: Chromium, Firefox, WebKit (projects); API project without a browser.
-- CI: GitHub Actions (quality gates → in parallel: PR `--only-changed` job, API, API mock, BDD jobs + UI matrix of 8 shards (Chromium 2, Firefox 3, WebKit 3) + mobile job (2 phones) → `merge` job). Browser jobs run in the official Playwright image. Each job writes a blob; `merge-reports` builds one HTML + JUnit + Markdown step summary.
+- CI: GitHub Actions (quality gates → in parallel: PR `--only-changed` job, API, API mock, BDD jobs + UI matrix of 8 shards (Chromium 2, Firefox 3, WebKit 3) + mobile job (2 phones) → `merge` job). Browser jobs run in the official Playwright image. Each job writes a blob; `merge-reports` builds one HTML + JUnit + Markdown step summary, and the Allure report published on GitHub Pages from `main`.
 
 ---
 
@@ -99,7 +99,8 @@ src/pages/ProductPage.ts product detail page (`/inventory-item.html?id=`)
 tests/ui/personas/       one spec per special SauceDemo user (`persona` option, top-level per file)
 tests/ui/__snapshots__/  ARIA snapshots (`.aria.yml`, one per page, browser-agnostic)
 tests/ui/visual.spec.ts-snapshots/  screenshot baselines (Linux, per browser; from CI update mode)
-merge.config.ts          reporters for `merge-reports` (HTML + JUnit + summary)
+merge.config.ts          reporters for `merge-reports` (HTML + JUnit + summary + Allure results)
+scripts/allure-report.sh, publish-allure.sh  Allure 2 report with trend history → `gh-pages` (CI only)
 tests/setup/             auth.setup.ts (login once → storageState) + auth.teardown.ts (cleanup project)
 tests/ui/  tests/api/    specs
 tests/unit/              framework self-tests (classifier)

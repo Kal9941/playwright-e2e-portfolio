@@ -4,6 +4,7 @@
 ![Playwright](https://img.shields.io/badge/Playwright-1.66-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Zod](https://img.shields.io/badge/Contracts-Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
+[![Allure Report](https://img.shields.io/badge/Allure-live%20report-FF6A00?style=for-the-badge)](https://kal9941.github.io/playwright-e2e-suite/)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
 > **168 tests · 336 executions** on Chromium, Firefox, WebKit and 2 emulated phones · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) + [the-internet](https://the-internet.herokuapp.com) (browser capabilities) · the Playwright + TypeScript counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same scenario titles.
@@ -180,8 +181,9 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 2. **PR gate** (pull requests only): `--only-changed=origin/main` on Chromium runs just the specs a PR touches, next to the full matrix, for an early answer.
 3. **API job** (real), **API mock job** (`api-mock` + `bdd-api-mock` projects with an unreachable `API_URL`, so nothing can leak to the network), **BDD job** (`bddgen` + the Gherkin layer on Chromium and API) a **mobile job** (Pixel 7, iPhone 15), an **extra-target job** (the-internet, Chromium) and a **performance job** (`perf` project, one worker) next to a **UI matrix** (Chromium × 2 shards, Firefox and WebKit × 3) in parallel. Each job writes a `blob` report (`BLOB_REPORT=<job>`) and uploads failure evidence only when it fails.
 4. **Merge job:** `npx playwright merge-reports --config merge.config.ts` turns every blob into one HTML + JUnit report and writes a Markdown summary (totals, per project, failures by classifier category; marked *incomplete* with the job names when a job died before uploading its blob) to the run page via [summaryReporter.ts](src/support/reporters/summaryReporter.ts).
-5. **API load job:** k6 on `GET /users` (p95 < 500 ms, < 1% errors) with its table in the step summary; a breached threshold is a warning (third-party target), a run that never reached the API is red ([run-k6.sh](scripts/run-k6.sh)).
-6. **Visual baselines** (manual): *Run workflow* with `update_snapshots` regenerates the Linux screenshots per browser as an artifact, committed after review; the normal suite is skipped in that mode.
+5. **Allure report:** the same blobs become an Allure report (an artifact on every run). A push to `main` publishes it with its trend history to [GitHub Pages](https://kal9941.github.io/playwright-e2e-suite/), failures included. The framework unit tests are not in it.
+6. **API load job:** k6 on `GET /users` (p95 < 500 ms, < 1% errors) with its table in the step summary; a breached threshold is a warning (third-party target), a run that never reached the API is red ([run-k6.sh](scripts/run-k6.sh)).
+7. **Visual baselines** (manual): *Run workflow* with `update_snapshots` regenerates the Linux screenshots per browser as an artifact, committed after review; the normal suite is skipped in that mode.
 
 Browser jobs run in the official Playwright Docker image, at the version in `package-lock.json`, so they do not install browsers or system packages.
 

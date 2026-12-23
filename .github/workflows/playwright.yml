@@ -375,6 +375,8 @@ jobs:
     permissions:
       contents: read
       actions: read
+    outputs:
+      allure: ${{ steps.allure.outcome }}
     env:
       # One name per BLOB_REPORT above (UI = browser × shard): keep in sync with the jobs.
       EXPECTED_BLOBS: >-
@@ -431,6 +433,34 @@ jobs:
             reports/html/
             reports/junit/
           retention-days: 14
+      - name: Generate Allure report
+        id: allure
+        if: ${{ steps.blobs.outputs.any == 'true' }}
+        run: bash scripts/allure-report.sh
+      - name: Upload Allure report
+        if: ${{ steps.allure.outcome == 'success' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: allure-report
+          path: reports/allure-report/
+          retention-days: 14
+
+  publish-allure:
+    # Red runs are published too: the page shows the last `main` run as it was.
+    name: Publish Allure report (GitHub Pages)
+    needs: merge
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.merge.outputs.allure == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: gh run download "$GITHUB_RUN_ID" --name allure-report --dir reports/allure-report
+      - run: bash scripts/publish-allure.sh "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git"
 
   visual-baselines:
     # workflow_dispatch with update_snapshots=true: Linux screenshots for every browser, committed after review.
