@@ -50,7 +50,14 @@ Playwright + TypeScript counterpart of `cypress-bdd-suite`: Web E2E on [SauceDem
 | `features/ui/cart.feature` | 5 | BDD v2: add/remove, badge, button state | `bdd-chromium` only |
 | `features/ui/checkout.feature` | 2 | BDD v2: purchase, empty-info error | `bdd-chromium` only |
 | `features/api/user_api.feature` | 4 | BDD v2: GET list, POST, PUT, DELETE with strict contracts | `bdd-api` |
-| **Total** | **173** | 84 UI × 3 browsers + 6 on 2 phones (4 `@smoke` + 2 `@mobile`) + 13 extra (Chromium) + 5 perf (Chromium) + 7 API + 41 unit + 21 BDD = **351 executions** (21 `@visual` skipped off Linux); + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **362** (+1 setup, +1 teardown) | |
+| Subtotal UI | 84 | desktop browsers: `tests/ui/` except `mobile.spec.ts` | |
+| Subtotal mobile | 2 | `mobile.spec.ts` | |
+| Subtotal extra | 13 | `tests/extra/` | |
+| Subtotal performance | 5 | `tests/perf/` | |
+| Subtotal API | 7 | `tests/api/` | |
+| Subtotal unit | 41 | `tests/unit/` | |
+| Subtotal BDD | 21 | `features/` (17 UI, 4 API) | |
+| **Total** | **173** | 84 UI × 3 browsers + 6 on 2 phones (4 `@smoke` + 2 `@mobile`) + 13 extra (Chromium) + 5 perf (Chromium) + 7 API + 41 unit + 21 BDD = **351 executions** (21 `@visual` skipped off Linux); + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **362** (+1 setup, +1 teardown) | <!-- R-COUNT --> |
 
 Outside the count: `performance/user_api_load.js` (k6 load on `GET /users`, CI job `load`, P2-02).
 
