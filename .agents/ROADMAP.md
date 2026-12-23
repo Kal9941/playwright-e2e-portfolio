@@ -18,6 +18,7 @@
 
 | ID | v3 | Item | Summary | Detail |
 |---|---|---|---|---|
+| P0-02 | post-v3 | Allure button in the README | portfolio standard (operator, 2026-12-23): one clickable badge to the live report, alone under the summary line | §5 P0-02 |
 | P2-05 | post-v3 | Cloud device farm | run the `@smoke` path on real browsers/devices in a cloud grid (BrowserStack / LambdaTest) as a separate CI job | §5 P2-05 |
 | P2-07 | post-v3 | `page.goto` timeout in the `perf` project | seen once on the inventory load of performance_glitch_user, cause not found; watch for a second case | §5 P2-07 |
 
@@ -43,7 +44,12 @@
 > Open with `Grep "#### <ID>"`. When an item changes: the body changes here; the table row only if title/summary changed.
 
 ### 🔴 P0 — Infrastructure and stability
-
+#### P0-02 · Allure button in the README
+- Request of the operator on 2026-12-23, from `cypress-bdd-suite` (PR #28), where the standard is live. The report itself is already published here: only the README changes.
+- Do: put this line alone, right under the summary line (`> **N tests ...`) and before the first `---`; remove the `Allure-live report` badge from the top row:
+  `[![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/playwright-e2e-suite/)`
+- Same size as the other badges, left aligned: a bigger centered button was refused by the operator.
+- Done when: the button opens the live report from the README on GitHub, and `[R-README]` in `AGENTS.md`, if present, describes it.
 
 ### 🟡 P1 — Pending rules and features
 
