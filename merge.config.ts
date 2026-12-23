@@ -2,7 +2,8 @@ import { defineConfig } from '@playwright/test';
 
 /**
  * Used only by `npx playwright merge-reports --config merge.config.ts reports/blob` (CI `merge`
- * job): one HTML + JUnit for the whole pipeline, and the Markdown step summary written once.
+ * job): one HTML + JUnit for the whole pipeline, the Markdown step summary written once, and the
+ * Allure results that scripts/allure-report.sh turns into the published report.
  */
 export default defineConfig({
   testDir: '.',
@@ -10,5 +11,6 @@ export default defineConfig({
     ['html', { outputFolder: 'reports/html', open: 'never' }],
     ['junit', { outputFile: 'reports/junit/results.xml' }],
     ['./src/support/reporters/summaryReporter.ts'],
+    ['allure-playwright', { resultsDir: 'reports/allure-results' }],
   ],
 });

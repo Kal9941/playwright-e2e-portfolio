@@ -49,6 +49,7 @@
     "@faker-js/faker": "^10.6.0",
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
+    "allure-playwright": "^3.16.0",
     "dotenv": "^18.0.10",
     "playwright-bdd": "^10.0.0",
     "typescript": "^7.1.2",

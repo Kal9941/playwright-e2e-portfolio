@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-23 (allure) · `merge.config.ts`, `scripts/allure-report.sh`, `scripts/publish-allure.sh`, `playwright.yml` · operator request · Allure 2 report on GitHub Pages from `main`, like the wallet suite; rehearsed on the blobs of run 51234842207 against a throwaway remote: 330 results, trend kept over 2 publications, a missing job shown as INCOMPLETE.
 - 2026-12-23 (deps) · `package.json`, `package-lock.json`, `.github/workflows/` · operator request · TypeScript 7.0.2 → 7.1.2, playwright-bdd 9.2.1 → 10.0.0 (no breaking change applies), `checkout` / `setup-node` / `upload-artifact` v4 → v7 (v4 targets the deprecated Node 20); P2-07 opened.
 - 2026-12-22 (deps) · `package.json`, `package-lock.json` · operator request · Playwright 1.65.2 → 1.66.1 (Chromium 161, Firefox 162, WebKit 27.2; CI image `v1.66.1-resolute`); no code change. Local on Windows: unit + api-mock 48/48, a11y + network 19/19 [chromium], extra interaction 4/4, BDD guest 10/10; the 3 browsers and `@visual` are checked by the PR run.
 - 2026-12-22 (ci) · `playwright.yml` `merge` · red `main` run 51191663777 (all tests passed) · blobs downloaded with `gh run download`: `actions/download-artifact` could not extract `blob-bdd` (nested zip bug, reproduced locally); 15 of 15 blobs of that run download with the new step.
