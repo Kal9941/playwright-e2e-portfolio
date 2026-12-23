@@ -9,6 +9,10 @@
 
 > **168 tests · 336 executions** on Chromium, Firefox, WebKit and 2 emulated phones · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) + [the-internet](https://the-internet.herokuapp.com) (browser capabilities) · the Playwright + TypeScript counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same scenario titles.
 
+<p align="center">
+  <a href="https://kal9941.github.io/playwright-e2e-suite/"><img src="https://img.shields.io/badge/%F0%9F%93%8A%20Open%20the%20live%20Allure%20report-FF6A00?style=for-the-badge" alt="Open the live Allure report" height="42"></a>
+</p>
+
 ---
 
 ## ⚡ Executive Summary
