@@ -58,7 +58,7 @@ Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: 
 ---
 
 ## 2. Tech stack
-- Playwright Test 1.65 · TypeScript 7 (strict, `noUncheckedIndexedAccess`) · Node ≥ 20 (CI on 24).
+- Playwright Test 1.66 · TypeScript 7 (strict, `noUncheckedIndexedAccess`) · Node ≥ 20 (CI on 24).
 - Zod 4 (env and API contracts) · Faker 10 (synthetic data) · dotenv · playwright-bdd 9 (v2 Gherkin layer).
 - k6 2.x (API load, `npm run perf:load`) · Chrome DevTools Protocol via `newCDPSession` (throttling, `perf` project).
 - Browsers: Chromium, Firefox, WebKit (projects); API project without a browser.

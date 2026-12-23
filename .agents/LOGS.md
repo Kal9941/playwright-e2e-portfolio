@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-22 (deps) · `package.json`, `package-lock.json` · operator request · Playwright 1.65.2 → 1.66.1 (Chromium 161, Firefox 162, WebKit 27.2; CI image `v1.66.1-resolute`); no code change. Local on Windows: unit + api-mock 48/48, a11y + network 19/19 [chromium], extra interaction 4/4, BDD guest 10/10; the 3 browsers and `@visual` are checked by the PR run.
 - 2026-12-22 (ci) · `playwright.yml` `merge` · red `main` run 51191663777 (all tests passed) · blobs downloaded with `gh run download`: `actions/download-artifact` could not extract `blob-bdd` (nested zip bug, reproduced locally); 15 of 15 blobs of that run download with the new step.
 - 2026-12-22 (ci) · `playwright.yml` `perf`, `discovery.yml` `js-coverage` · operator request · PR #17 · both in the Playwright image (apt took 386 s in run 51177874468); budgets hold in the container, 25/25 with `--repeat-each=5` (run 51190369649); discovery run 51190365874 green.
 - 2026-12-22 (release) · `package.json`, `README.md`, `ROADMAP.md` · operator request · `v3.0.0`: 168 tests, 336 executions + 11 in mock mode; tag on the `main` commit of this change, run id in the GitHub release.
