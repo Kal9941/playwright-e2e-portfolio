@@ -21,10 +21,45 @@
 | **Contract stability** | **Zod `.strict()`** schemas on every `/users` response | An extra, missing or retyped field fails with the full list of mismatches |
 | **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator in the error | A red test arrives with category, cause and next action |
 | **Independent oracles** | Expected prices, tax and totals computed from the catalog, in cents | Checkout math is verified, not copied from the screen |
-| **Flakiness at the cause** | Two WebKit-only app races measured and handled in the Page Objects | Side menu ~7% → 151/151; checkout field clearing ~1.5% → 201/201, with no retries or sleeps |
+| **Flakiness at the cause** | Two app races, seen mostly on WebKit, measured and handled in the Page Objects | Side menu ~7% → 151/151; checkout field losing its text ~1.5% → 90/90, with no retries or sleeps |
 | **Self-tested tooling** | 41 unit tests (11 on the classifier, fed with real Playwright errors) | Diagnostics, mock backend, CI summary and discovery tools checked without a browser |
 | **Performance budgets** | Performance API (TTFB, DCL, load, FCP, LCP, long tasks) + CDP network/CPU throttling on Chromium; k6 load on `GET /users` | Budgets = 2× the worst of 20 local + 3 CI runs (inventory LCP worst 716 ms → budget 1 450 ms); the 5 s `performance_glitch_user` defect fails the same budget (LCP ≥ 5.1 s); k6 p95 43–74 ms |
 | **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Rules, status and history linted on every pull request |
+
+### 🧰 Playwright Features in Use
+
+Each feature below works inside a real test, and CI runs it on every pull request. The last column names one test to open first.
+
+| Area | Playwright features | What the tests prove | See it in |
+| :--- | :--- | :--- | :--- |
+| 🌐 **Network** | `page.route` and `context.route` (abort, fulfill), `routeFromHAR`, `waitForResponse` | The store works without images and shows nothing without its bundle; a recorded session runs without one request to the live site | [`network.spec`](tests/ui/network.spec.ts) · *Should replay login, catalog and cart from a recorded HAR without reaching the site* |
+| 🔌 **API** | `APIRequestContext` in a worker fixture, option fixture for the transport | The same tests and strict contracts pass on the real API and on an in-memory backend | [`users.spec`](tests/api/users.spec.ts) |
+| 🔑 **Session & users** | `setup` and teardown projects, `storageState`, worker-scoped option fixture | One login serves the logged-in UI tests of the whole run; `test.use({ persona })` switches to another store user | [`problem-user.spec`](tests/ui/personas/problem-user.spec.ts) · *Should not add the products with an odd id to the cart* |
+| ⏱️ **Time** | `page.clock` (`install`, `pauseAt`, `runFor`, `setFixedTime`), `timezoneId` | The slider changes at 2,000 ms and not at 1,999; the footer year follows the time zone | [`dynamic-catalog.spec`](tests/ui/dynamic-catalog.spec.ts) · *Should show the next product every 2 seconds and start over after the last* |
+| 📱 **Devices & offline** | `devices` (Pixel 7, iPhone 15), `tap`, `setOffline` | Phones get one column and a full-width menu; the cart still works offline | [`mobile.spec`](tests/ui/mobile.spec.ts) · *Should open the side menu across the screen by tap and log out* |
+| 🖥️ **Browser** | `frameLocator`, dialogs, new tabs, shadow DOM, uploads, downloads, `httpCredentials`, `geolocation`, `addLocatorHandler` | The test follows the user out of the page: into frames, files, a second tab and an ad that must be closed first | [`tests/extra`](tests/extra) · *Should close an entry ad through a locator handler before acting* |
+| ♿ **Accessibility** | `toMatchAriaSnapshot`, `@axe-core/playwright` | The violations are exactly the known ones, and the page structure read by screen readers did not change | [`a11y.spec`](tests/ui/a11y.spec.ts) |
+| 👁️ **Visual** | `toHaveScreenshot` with `mask` and `stylePath` | No pixel differs over the color threshold on the 6 purchase pages, in 3 browsers | [`visual.spec`](tests/ui/visual.spec.ts) |
+| ⚡ **Performance** | `newCDPSession` (slow network and CPU), `addInitScript` | Page load, purchase and sorting stay within measured budgets, also on a slow network and a 4× slower CPU | [`journey.spec`](tests/perf/journey.spec.ts) · *Should keep the smoke journey within the throttled budget on a slow network* |
+| 🧩 **Extending Playwright** | `test.extend`, `mergeTests`, `expect.extend`, boxed `test.step`, custom reporter | Tests read as store actions, and a failure points to the line of the test, not to the Page Object | [`step.ts`](src/support/step.ts) · [`matchers.ts`](src/support/matchers.ts) |
+
+**Three problems behind these tests**
+
+* **A form that lost the first name typed.** The store's side menu removes the focus from the active field while it loads, so the text never got in. The Page Object now waits for the menu to settle, instead of typing again → [`HeaderComponent.ts`](src/pages/HeaderComponent.ts)
+* **Screenshots that changed with no change in the page.** Google Fonts sometimes sends another build of the same font: in 4,672 page loads, every odd image came with that file. The tests now serve recorded fonts, and the tolerance went from 20 pixels to 0 → [`webFonts.ts`](src/support/webFonts.ts)
+* **A stopped clock that sometimes failed to stop.** The installed clock keeps running, so pausing it at its own start time could mean going back in time: 5 failures in 24 runs on Firefox. Pausing at a later time fixed it: 48 runs, no failure → [`dynamic-catalog.spec.ts`](tests/ui/dynamic-catalog.spec.ts)
+
+The third fix, in code:
+
+```ts
+// Later than the start on purpose: the installed clock runs until it is stopped, and it cannot go back.
+await page.clock.install({ time: new Date('2026-12-23T12:00:00Z') });
+await page.clock.pauseAt(new Date('2026-12-23T13:00:00Z'));
+
+// From here time only passes when the test says so: no sleep, no real 2-second wait.
+await page.clock.runFor(1_999); // still the same product
+await page.clock.runFor(1); // the next one
+```
 
 ---
 
@@ -108,10 +143,10 @@ graph TD
 
 ### 🐞 App defects found by this suite
 
-| Defect (SauceDemo, WebKit) | Evidence | Test-side handling |
+| Defect (SauceDemo) | Evidence | Test-side handling |
 | :--- | :--- | :--- |
 | Side menu opened right after page load is hidden again by a late `hidden` attribute | `aria-hidden="false"` + `hidden="true"` on the same node; the library applies `hidden` 70–600 ms after load | `HeaderComponent.openMenu()` waits for the menu's settled state |
-| First checkout field filled right after arrival is cleared ~7 ms later | 3/80 in an isolated probe; the component has no reset code | `CheckoutInfoPage.fill()` confirms every value before submitting |
+| First checkout field filled right after arrival loses its text | The side menu removes the focus from the active field while it mounts: text lost 12/12 when forced on WebKit and Firefox, 0/12 on Chromium | `HeaderComponent.waitUntilSettled()` before the first field is filled |
 
 ---
 
