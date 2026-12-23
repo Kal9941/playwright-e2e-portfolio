@@ -7,7 +7,7 @@
 - Active exceptions (`.only`/`@only`, `.skip`, `.fixme`, intentionally red): none (`@visual` skips off Linux by design).
 - Version: **v3.0** delivered (Playwright feature depth, 12 items in 5 phases, `LOGS.md` §2); releases `v1.0.0`, `v2.0.0` and `v3.0.0` on GitHub.
 - Next: no version planned; the post-v3 items are in §2.
-- **Resume here:** P2-05 (device farm; needs an account at the chosen provider).
+- **Resume here:** nothing to start now: P2-05 (device farm) waits for 2027-03-10, P2-07 is only watched.
 
 ---
 
@@ -18,8 +18,7 @@
 
 | ID | v3 | Item | Summary | Detail |
 |---|---|---|---|---|
-| P0-02 | post-v3 | Allure button in the README | portfolio standard (operator, 2026-12-23): one clickable badge to the live report, alone under the summary line | §5 P0-02 |
-| P2-05 | post-v3 | Cloud device farm | run the `@smoke` path on real browsers/devices in a cloud grid (BrowserStack / LambdaTest) as a separate CI job | §5 P2-05 |
+| P2-05 | post-v3 | Cloud device farm | `@smoke` path on real devices at BrowserStack, daily; **postponed to 2027-03-10** (the sponsorship requires a 90-day-old project) | §5 P2-05 |
 | P2-07 | post-v3 | `page.goto` timeout in the `perf` project | seen once on the inventory load of performance_glitch_user, cause not found; watch for a second case | §5 P2-07 |
 
 ---
@@ -44,12 +43,6 @@
 > Open with `Grep "#### <ID>"`. When an item changes: the body changes here; the table row only if title/summary changed.
 
 ### 🔴 P0 — Infrastructure and stability
-#### P0-02 · Allure button in the README
-- Request of the operator on 2026-12-23, from `cypress-bdd-suite` (PR #28), where the standard is live. The report itself is already published here: only the README changes.
-- Do: put this line alone, right under the summary line (`> **N tests ...`) and before the first `---`; remove the `Allure-live report` badge from the top row:
-  `[![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/playwright-e2e-suite/)`
-- Same size as the other badges, left aligned: a bigger centered button was refused by the operator.
-- Done when: the button opens the live report from the README on GitHub, and `[R-README]` in `AGENTS.md`, if present, describes it.
 
 ### 🟡 P1 — Pending rules and features
 
@@ -57,7 +50,13 @@
 
 #### P2-05 · Cloud device farm (post-v3)
 - Origin: profile review 2026-12-21 — "cloud device farm" is a frequent mid-level QA job requirement and no public repo shows it yet; this repo already runs 3 engines + 2 emulated phones, so it is the natural home.
-- Scope: a separate, non-blocking CI job that runs the `@smoke` path on real browsers/devices in a cloud grid (BrowserStack Automate or LambdaTest; pick by open-source plan terms), with credentials only in GitHub secrets (`[R-PRIVATE]`) and the job skipped when they are absent (forks, local runs).
+- Decided (operator, 2026-12-23): **BrowserStack**; separate workflow, daily + on demand, never blocking a PR; the 4 UI `@smoke` tests on a real iPhone (Safari), a real Android (Chrome) and one desktop browser. Credentials only in GitHub secrets (`[R-PRIVATE]`); the job is skipped when they are absent.
+- Read on the provider's pages (2026-12-23): open-source plan = 5 users, 5 parallels, for the duration of the project; minutes and approval criteria not stated. Playwright 1.65 is the highest version listed (1.66 is not): only this job would install 1.65.2. Real iOS takes no multiple contexts, console logs or geolocation.
+- `browserstack-node-sdk` 1.81.12 pulls the AWS, Google Cloud and Kubernetes clients: install it in the job only, pinned, never as a project dependency; try a plain connection first.
+- To measure first, with the account: does the shared `storageState` work on real iOS (one context), do the fixtures (`failureDiagnostics`, `getByTestId`) work remotely, minutes used per run.
+- **Postponed to 2027-03-10** (operator, 2026-12-23): BrowserStack sponsors only projects active for at least 90 days (repository created 2026-12-10) and answered the first application with that.
+- To resume, in order: (1) the operator creates the secrets `BROWSERSTACK_USERNAME` and `BROWSERSTACK_ACCESS_KEY`; (2) measure and build the workflow; (3) after the first real run, add the required sentence "This project is tested with BrowserStack" to the README on `main` (not before: it would not be true); (4) the operator applies again at `browserstack.com/open-source`. If the account has no trial minutes for (2), ask the operator how to order (3) and (4).
+- First platforms to try (provider's docs, not tested): iPhone 15 Pro Max iOS 17 `safari`, Google Pixel 9 Android 16.0 `chrome`, Windows 11 `chrome` latest; 3 sessions at once.
 - Done when: green run linked in `LOGS.md`, README badge/section, and the grid's limits (parallel sessions, minutes) documented.
 
 #### P2-07 · `page.goto` timeout in the `perf` project (post-v3)

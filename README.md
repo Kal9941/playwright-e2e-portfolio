@@ -4,14 +4,11 @@
 ![Playwright](https://img.shields.io/badge/Playwright-1.66-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Zod](https://img.shields.io/badge/Contracts-Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
-[![Allure Report](https://img.shields.io/badge/Allure-live%20report-FF6A00?style=for-the-badge)](https://kal9941.github.io/playwright-e2e-suite/)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
 > **168 tests · 336 executions** on Chromium, Firefox, WebKit and 2 emulated phones · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) + [the-internet](https://the-internet.herokuapp.com) (browser capabilities) · the Playwright + TypeScript counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same scenario titles.
 
-<p align="center">
-  <a href="https://kal9941.github.io/playwright-e2e-suite/"><img src="https://img.shields.io/badge/%F0%9F%93%8A%20Open%20the%20live%20Allure%20report-FF6A00?style=for-the-badge" alt="Open the live Allure report" height="42"></a>
-</p>
+[![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/playwright-e2e-suite/)
 
 ---
 
