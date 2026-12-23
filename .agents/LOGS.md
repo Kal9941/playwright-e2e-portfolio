@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-23 (acf) · `.agents/`, `scripts/lint-agents.js`, `README.md` · operator request · ACF v2.10.0: 173 tests confirmed with `playwright test --list`, one subtotal per type, `R-COUNT` anchors in every line that states the count; no test changed.
 - 2026-12-23 (readme) · `README.md` · operator request · `### 🧰 Playwright Features in Use` inside the Executive Summary, same format as `cypress-bdd-suite` (its PR #30); the checkout field rows now state the P2-04 root cause.
 - 2026-12-23 (dynamic-catalog) · `dynamic-catalog.spec › Dynamic catalog › *` (5, new) · operator request · PR #25 (main 5fd7dc9), PR run 51249591670, main run 51250007806 · measured first; triage: submenu navigation and guest guard (4 tests) not selected; each test proved red with a wrong value or action; final runs all green on chromium/firefox/webkit; JS coverage 68 → 79 of 83 ids. 173 tests, 351 executions. Validated by the operator; `.only` removed.
 - 2026-12-23 (allure) · `merge.config.ts`, `scripts/allure-report.sh`, `scripts/publish-allure.sh`, `playwright.yml` · operator request · PR #21 (main b290a3f) · Allure 2 report on GitHub Pages from `main`, like the wallet suite; rehearsed on the blobs of run 51234842207 against a throwaway remote: 330 results, trend kept over 2 publications, a missing job shown as INCOMPLETE.

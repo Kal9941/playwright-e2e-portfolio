@@ -6,7 +6,7 @@
 ![Zod](https://img.shields.io/badge/Contracts-Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **173 tests · 351 executions** on Chromium, Firefox, WebKit and 2 emulated phones · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) + [the-internet](https://the-internet.herokuapp.com) (browser capabilities) · the Playwright + TypeScript counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same scenario titles.
+> **173 tests · 351 executions** on Chromium, Firefox, WebKit and 2 emulated phones · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) + [the-internet](https://the-internet.herokuapp.com) (browser capabilities) · the Playwright + TypeScript counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same scenario titles. <!-- R-COUNT -->
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/playwright-e2e-suite/)
 
@@ -16,13 +16,13 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 84 UI tests × Chromium, Firefox, WebKit + 6 on 2 emulated phones + 13 extra-target + 5 performance + 7 API + 41 unit + 21 BDD | **351 executions** per run |
+| **Cross-browser coverage** | 84 UI tests × Chromium, Firefox, WebKit + 6 on 2 emulated phones + 13 extra-target + 5 performance + 7 API + 41 unit + 21 BDD | **351 executions** per run <!-- R-COUNT: UI --> <!-- R-COUNT: extra --> <!-- R-COUNT: performance --> <!-- R-COUNT: API --> <!-- R-COUNT: unit --> <!-- R-COUNT: BDD --> |
 | **Fast authenticated runs** | `setup` project logs in once → `storageState` reused by every UI project | One login per run; `login.spec.ts` still covers login with 12 tests |
 | **Contract stability** | **Zod `.strict()`** schemas on every `/users` response | An extra, missing or retyped field fails with the full list of mismatches |
 | **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator in the error | A red test arrives with category, cause and next action |
 | **Independent oracles** | Expected prices, tax and totals computed from the catalog, in cents | Checkout math is verified, not copied from the screen |
 | **Flakiness at the cause** | Two app races, seen mostly on WebKit, measured and handled in the Page Objects | Side menu ~7% → 151/151; checkout field losing its text ~1.5% → 90/90, with no retries or sleeps |
-| **Self-tested tooling** | 41 unit tests (11 on the classifier, fed with real Playwright errors) | Diagnostics, mock backend, CI summary and discovery tools checked without a browser |
+| **Self-tested tooling** | 41 unit tests (11 on the classifier, fed with real Playwright errors) | Diagnostics, mock backend, CI summary and discovery tools checked without a browser <!-- R-COUNT: unit --> |
 | **Performance budgets** | Performance API (TTFB, DCL, load, FCP, LCP, long tasks) + CDP network/CPU throttling on Chromium; k6 load on `GET /users` | Budgets = 2× the worst of 20 local + 3 CI runs (inventory LCP worst 716 ms → budget 1 450 ms); the 5 s `performance_glitch_user` defect fails the same budget (LCP ≥ 5.1 s); k6 p95 43–74 ms |
 | **AI agent governance** | [Agents Context Framework](https://github.com/Kal9941/agents-context-framework) hot/cold memory in `.agents/` | Rules, status and history linted on every pull request |
 
@@ -139,7 +139,7 @@ graph TD
 | `features/ui/cart.feature` | BDD v2: add/remove, badge, button state — Chromium | 5 |
 | `features/ui/checkout.feature` | BDD v2: purchase, empty-info error — Chromium | 2 |
 | `features/api/user_api.feature` | BDD v2: GET list, POST, PUT, DELETE with strict contracts | 4 |
-| **Total** | **84 UI × 3 browsers + 6 on 2 phones + 13 extra + 5 performance + 7 API + 41 unit + 21 BDD** | **173** |
+| **Total** | **84 UI × 3 browsers + 6 on 2 phones + 13 extra + 5 performance + 7 API + 41 unit + 21 BDD** | **173** <!-- R-COUNT --> |
 
 ### 🐞 App defects found by this suite
 
