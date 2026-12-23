@@ -1,4 +1,4 @@
-# LOGS.md — Validation and Delivery Changelog · playwright-e2e-portfolio
+# LOGS.md — Validation and Delivery Changelog · playwright-e2e-suite
 
 > **Write-only:** never read at session start; look things up with `Grep` by issue, PR, test title or date. Writing rules in `AGENTS.md` §0.1 `[R-DOC]` and §6.2.
 > **Read triggers (`AGENTS.md` map):** (1) operator cites an issue/PR → Grep before acting; (2) `[F-CREATE]` step 1 → something removed on purpose is not recreated; (3) a test documented as validated is breaking → when and how it was validated; (4) question about what was done; (5) `update-context` before writing → complete the existing entry, never duplicate it.
@@ -6,6 +6,7 @@
 
 ## 1. Validations and increments
 > One line per event, newest first: `- <YYYY-MM-DD> (<session>) · <file/ids> · Issue/PR · result`.
+- 2026-12-23 (deps) · `package.json`, `package-lock.json`, `.github/workflows/` · operator request · TypeScript 7.0.2 → 7.1.2, playwright-bdd 9.2.1 → 10.0.0 (no breaking change applies), `checkout` / `setup-node` / `upload-artifact` v4 → v7 (v4 targets the deprecated Node 20); P2-07 opened.
 - 2026-12-22 (deps) · `package.json`, `package-lock.json` · operator request · Playwright 1.65.2 → 1.66.1 (Chromium 161, Firefox 162, WebKit 27.2; CI image `v1.66.1-resolute`); no code change. Local on Windows: unit + api-mock 48/48, a11y + network 19/19 [chromium], extra interaction 4/4, BDD guest 10/10; the 3 browsers and `@visual` are checked by the PR run.
 - 2026-12-22 (ci) · `playwright.yml` `merge` · red `main` run 51191663777 (all tests passed) · blobs downloaded with `gh run download`: `actions/download-artifact` could not extract `blob-bdd` (nested zip bug, reproduced locally); 15 of 15 blobs of that run download with the new step.
 - 2026-12-22 (ci) · `playwright.yml` `perf`, `discovery.yml` `js-coverage` · operator request · PR #17 · both in the Playwright image (apt took 386 s in run 51177874468); budgets hold in the container, 25/25 with `--repeat-each=5` (run 51190369649); discovery run 51190365874 green.

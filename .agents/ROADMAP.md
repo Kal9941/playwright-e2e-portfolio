@@ -1,6 +1,6 @@
 # ROADMAP.md — Status, Prioritized Backlog and Coordination · playwright-e2e-suite
 
-> **Updated:** 2026-12-22 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
+> **Updated:** 2026-12-23 · **How to read:** hot down to `<!-- end-hot -->` — §1 numbers, §2 backlog table (title + 1 line), §3 pointer, §4 multi-session. Cold: §5 body of each item (`Grep "#### P1-01"`). Validation and delivery history: `LOGS.md`.
 
 ## 1. Status
 - **168 tests** — login 12 · inventory 5 · cart 6 · checkout 6 · a11y 12 · visual 6 · personas 23 · context 4 · mobile 2 · network 5 · extra 13 · perf 5 · API 7 · unit 41 · BDD 21 (same source as `PROJECT_CONTEXT.md` §1); 336 executions across 3 browsers + 2 phones + extra target + perf + API + unit + BDD (21 `@visual` run on Linux only), +11 in mock mode (`api-mock`, `bdd-api-mock`) = 347.
@@ -20,6 +20,7 @@
 |---|---|---|---|---|
 | P2-06 | post-v3 | Chromium screenshot noise on CI | 1-16 px in medium-weight text differ in some runs; covered by a 20 px tolerance, cause unknown | §5 P2-06 |
 | P2-05 | post-v3 | Cloud device farm | run the `@smoke` path on real browsers/devices in a cloud grid (BrowserStack / LambdaTest) as a separate CI job | §5 P2-05 |
+| P2-07 | post-v3 | `page.goto` timeout in the `perf` project | seen once on the inventory load of performance_glitch_user, cause not found; watch for a second case | §5 P2-07 |
 
 ---
 
@@ -59,3 +60,8 @@
 - Origin: profile review 2026-12-21 — "cloud device farm" is a frequent mid-level QA job requirement and no public repo shows it yet; this repo already runs 3 engines + 2 emulated phones, so it is the natural home.
 - Scope: a separate, non-blocking CI job that runs the `@smoke` path on real browsers/devices in a cloud grid (BrowserStack Automate or LambdaTest; pick by open-source plan terms), with credentials only in GitHub secrets (`[R-PRIVATE]`) and the job skipped when they are absent (forks, local runs).
 - Done when: green run linked in `LOGS.md`, README badge/section, and the grid's limits (parallel sessions, minutes) documented.
+
+#### P2-07 · `page.goto` timeout in the `perf` project (post-v3)
+- Seen once, 2026-12-22 (P2-04 validation): `page.goto` timed out on the inventory load of `glitch-user.spec`; then 15/15. Cause not found, and no trace was kept in the repository.
+- Next case: read `last-failure.log` and `trace.zip` first (`[F-FAIL]`); the project runs with `retries: 0`, so CI shows it as red. Never raise the navigation timeout as the fix (`[R-FLAKY]`).
+- Done when: cause known and handled, or no new case by 2027-03-31 (then it leaves the backlog with a line in `LOGS.md`).

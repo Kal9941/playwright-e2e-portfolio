@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Architecture and Domain Master Context · playwright-e2e-suite
 
-> **Updated:** 2026-12-22 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
+> **Updated:** 2026-12-23 · Working rules: `AGENTS.md` · Status and backlog: `ROADMAP.md` · History: `LOGS.md`.
 > **How to read:** hot down to `<!-- end-hot -->` (§1–§5) plus §10.0 `[HOT]`; the rest is cold, opened on demand via the **Reading map** below. Numbering preserved.
 
 ## Reading map (on demand)
@@ -59,7 +59,7 @@ Current exceptions (`.only`, `.skip`, `.fixme`): see `ROADMAP.md` §1. History: 
 
 ## 2. Tech stack
 - Playwright Test 1.66 · TypeScript 7 (strict, `noUncheckedIndexedAccess`) · Node ≥ 20 (CI on 24).
-- Zod 4 (env and API contracts) · Faker 10 (synthetic data) · dotenv · playwright-bdd 9 (v2 Gherkin layer).
+- Zod 4 (env and API contracts) · Faker 10 (synthetic data) · dotenv · playwright-bdd 10 (v2 Gherkin layer).
 - k6 2.x (API load, `npm run perf:load`) · Chrome DevTools Protocol via `newCDPSession` (throttling, `perf` project).
 - Browsers: Chromium, Firefox, WebKit (projects); API project without a browser.
 - CI: GitHub Actions (quality gates → in parallel: PR `--only-changed` job, API, API mock, BDD jobs + UI matrix of 8 shards (Chromium 2, Firefox 3, WebKit 3) + mobile job (2 phones) → `merge` job). Browser jobs run in the official Playwright image. Each job writes a blob; `merge-reports` builds one HTML + JUnit + Markdown step summary.
