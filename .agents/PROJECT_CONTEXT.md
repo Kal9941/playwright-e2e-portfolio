@@ -32,6 +32,7 @@ Playwright + TypeScript counterpart of `cypress-bdd-suite`: Web E2E on [SauceDem
 | `tests/ui/personas/performance-glitch-user.spec.ts` | 2 | 5 s inventory delay: login vs standard, sort after the delay | `persona: 'performanceGlitch'`; `@known-defect` |
 | `tests/ui/personas/visual-user.spec.ts` | 6 | visual_user drift: prices, layout, image, screenshot | `persona: 'visual'`; `@known-defect`; screenshot `@visual` Linux only |
 | `tests/ui/context.spec.ts` | 4 | context emulation: footer year per `timezoneId` (+ `page.clock`) × 2, offline cart/SPA navigation, offline full load fails then recovers | desktop browsers |
+| `tests/ui/dynamic-catalog.spec.ts` | 5 | Dynamic Catalog: random-delay spinner, slider rotation and dots (stopped `page.clock`), lazy-load batches and placeholder | characterization (no written requirement); desktop browsers |
 | `tests/ui/network.spec.ts` | 5 | network control: deep-link 404 (`@known-defect`), no images, no app bundle, `page.route` vs `context.route` scope, HAR replay with zero live requests | desktop browsers; HAR `src/mocks/saucedemo-session.har` |
 | `tests/ui/mobile.spec.ts` | 2 | phone layout: single column without horizontal scroll, full-width side menu by tap + logout | `@mobile`; `mobile-chrome` + `mobile-safari` only |
 | `tests/extra/files.spec.ts` | 2 | upload through the file input, multi-file chooser of the drop zone | `extra` project (the-internet, Chromium) |
@@ -49,7 +50,7 @@ Playwright + TypeScript counterpart of `cypress-bdd-suite`: Web E2E on [SauceDem
 | `features/ui/cart.feature` | 5 | BDD v2: add/remove, badge, button state | `bdd-chromium` only |
 | `features/ui/checkout.feature` | 2 | BDD v2: purchase, empty-info error | `bdd-chromium` only |
 | `features/api/user_api.feature` | 4 | BDD v2: GET list, POST, PUT, DELETE with strict contracts | `bdd-api` |
-| **Total** | **168** | 79 UI × 3 browsers + 6 on 2 phones (4 `@smoke` + 2 `@mobile`) + 13 extra (Chromium) + 5 perf (Chromium) + 7 API + 41 unit + 21 BDD = **336 executions** (21 `@visual` skipped off Linux); + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **347** (+1 setup, +1 teardown) | |
+| **Total** | **173** | 84 UI × 3 browsers + 6 on 2 phones (4 `@smoke` + 2 `@mobile`) + 13 extra (Chromium) + 5 perf (Chromium) + 7 API + 41 unit + 21 BDD = **351 executions** (21 `@visual` skipped off Linux); + 11 in mock mode (`api-mock`, `bdd-api-mock`) = **362** (+1 setup, +1 teardown) | |
 
 Outside the count: `performance/user_api_load.js` (k6 load on `GET /users`, CI job `load`, P2-02).
 
@@ -97,6 +98,7 @@ src/support/a11y.ts      A11yScanner (axe → violated rule ids), fixture `a11y`
 src/support/webFonts.ts  `pinWebFonts`: recorded Google Fonts files (`src/mocks/fonts/`, OFL) for the screenshot tests
 src/support/flowPages.ts the 6 purchase-flow pages and how to reach them (a11y + visual specs)
 src/pages/ProductPage.ts product detail page (`/inventory-item.html?id=`)
+src/pages/DynamicCatalogPages.ts  the three Dynamic Catalog pages (spinner, slider, lazy load) and their shared card
 tests/ui/personas/       one spec per special SauceDemo user (`persona` option, top-level per file)
 tests/ui/__snapshots__/  ARIA snapshots (`.aria.yml`, one per page, browser-agnostic)
 tests/ui/visual.spec.ts-snapshots/  screenshot baselines (Linux, per browser; from CI update mode)
@@ -186,6 +188,7 @@ reports/  test-results/  generated (git-ignored)
 | `tests/ui/visual.spec.ts` | 6 | visual regression (Linux only) | 6 flow pages |
 | `tests/ui/personas/*.spec.ts` | 23 | special users as known defects (P1-01) | inventory, product, cart, checkout |
 | `tests/ui/context.spec.ts` + `mobile.spec.ts` | 6 | device and context emulation (P1-08) | inventory, cart, menu, footer |
+| `tests/ui/dynamic-catalog.spec.ts` | 5 | Dynamic Catalog | `/dynamic-catalog-{spinner,slider,lazy-load}.html` |
 | `tests/ui/network.spec.ts` | 5 | network control (P1-09) | inventory, cart, login |
 | `tests/extra/*.spec.ts` | 13 | browser capabilities on the extra target (P1-10) | the-internet: `/upload`, frames, alerts, windows, shadow DOM, hovers, auth, geolocation, entry ad |
 | `tests/perf/*.spec.ts` | 5 | performance budgets (P2-02) | `/inventory.html` → `/checkout-complete.html` |
@@ -409,3 +412,12 @@ reports/  test-results/  generated (git-ignored)
 | 3 | 51 | journey › Performance budgets › Should complete the checkout journey within budget | unthrottled purchase ≤ `checkoutJourneyMs` and < `throttledJourneyFloorMs` (runs after #2: a throttling leak fails it, proved with a simulated leak) |
 | 4 | 58 | journey › Performance budgets › Should keep sorting the catalog within budget with a 4× slower CPU | CDP CPU ×4 sort hilo ≤ `cpuSortMs` + price order vs catalog oracle |
 | 5 | 16 | glitch-user › performance_glitch_user budgets › Should record the inventory busy loop as a long task over the budget | longest task ≥ 4 s; LCP **not** within the inventory budget ([R-AFP] proof) |
+
+### 10.19 Dynamic Catalog — `tests/ui/dynamic-catalog.spec.ts`
+| # | L: | Title | Validates |
+|---|---|---|---|
+| 1 | 26 | with the clock stopped › Should replace the spinner with the products after the random delay | spinner still alone at 499 ms; by 3 s it is gone, 6 products with name + price |
+| 2 | 43 | with the clock stopped › Should show the next product every 2 seconds and start over after the last | same product at 1,999 ms, next one at 2,000 ms, full turn of 6 |
+| 3 | 59 | with the clock stopped › Should show the product of the clicked dot and mark it as current | name, price, `aria-current` moves |
+| 4 | 74 | Should add a batch of cards each time the end of the list is reached | 12 → 18 → 24 → 30 cards |
+| 5 | 85 | Should load a card only when it is scrolled into view | `Loading…` and no name → catalog product + price |

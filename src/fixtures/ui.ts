@@ -7,6 +7,7 @@ import { CartPage } from '../pages/CartPage';
 import { CheckoutCompletePage } from '../pages/CheckoutCompletePage';
 import { CheckoutInfoPage } from '../pages/CheckoutInfoPage';
 import { CheckoutOverviewPage } from '../pages/CheckoutOverviewPage';
+import { CatalogLazyLoadPage, CatalogSliderPage, CatalogSpinnerPage } from '../pages/DynamicCatalogPages';
 import { InventoryPage } from '../pages/InventoryPage';
 import { LoginPage } from '../pages/LoginPage';
 import { ProductPage } from '../pages/ProductPage';
@@ -37,6 +38,9 @@ export interface UiFixtures {
   checkoutOverviewPage: CheckoutOverviewPage;
   checkoutCompletePage: CheckoutCompletePage;
   productPage: ProductPage;
+  catalogSpinnerPage: CatalogSpinnerPage;
+  catalogSliderPage: CatalogSliderPage;
+  catalogLazyLoadPage: CatalogLazyLoadPage;
   /** Uncaught page errors (`pageerror`) of this test, in order: asserted by message (P1-01). */
   pageErrors: string[];
   /** The flow's Page Objects as one object, for data-driven specs over `FLOW_PAGES`. */
@@ -115,6 +119,15 @@ export const test = base.extend<UiFixtures, PersonaFixtures>({
   },
   productPage: async ({ page }, use) => {
     await use(new ProductPage(page));
+  },
+  catalogSpinnerPage: async ({ page }, use) => {
+    await use(new CatalogSpinnerPage(page));
+  },
+  catalogSliderPage: async ({ page }, use) => {
+    await use(new CatalogSliderPage(page));
+  },
+  catalogLazyLoadPage: async ({ page }, use) => {
+    await use(new CatalogLazyLoadPage(page));
   },
   pageErrors: async ({ page }, use) => {
     const errors: string[] = [];
