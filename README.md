@@ -6,7 +6,7 @@
 ![Zod](https://img.shields.io/badge/Contracts-Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
 [![AI Governance](https://img.shields.io/badge/AI%20Governance-ACF-blueviolet?style=for-the-badge)](#-ai-agent-governance-agents)
 
-> **168 tests · 336 executions** on Chromium, Firefox, WebKit and 2 emulated phones · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) + [the-internet](https://the-internet.herokuapp.com) (browser capabilities) · the Playwright + TypeScript counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same scenario titles.
+> **173 tests · 351 executions** on Chromium, Firefox, WebKit and 2 emulated phones · [SauceDemo](https://www.saucedemo.com) (web) and [JSONPlaceholder](https://jsonplaceholder.typicode.com) (REST API) + [the-internet](https://the-internet.herokuapp.com) (browser capabilities) · the Playwright + TypeScript counterpart of [cypress-bdd-suite](https://github.com/Kal9941/cypress-bdd-suite) and [selenium-java-cucumber-suite](https://github.com/Kal9941/selenium-java-cucumber-suite), with the same scenario titles.
 
 [![Allure Report](https://img.shields.io/badge/Allure%20report-view%20live%20%E2%86%92-FF6A00?style=for-the-badge)](https://kal9941.github.io/playwright-e2e-suite/)
 
@@ -16,7 +16,7 @@
 
 | Capability | Implementation | Result |
 | :--- | :--- | :--- |
-| **Cross-browser coverage** | 79 UI tests × Chromium, Firefox, WebKit + 6 on 2 emulated phones + 13 extra-target + 5 performance + 7 API + 41 unit + 21 BDD | **336 executions** per run |
+| **Cross-browser coverage** | 84 UI tests × Chromium, Firefox, WebKit + 6 on 2 emulated phones + 13 extra-target + 5 performance + 7 API + 41 unit + 21 BDD | **351 executions** per run |
 | **Fast authenticated runs** | `setup` project logs in once → `storageState` reused by every UI project | One login per run; `login.spec.ts` still covers login with 12 tests |
 | **Contract stability** | **Zod `.strict()`** schemas on every `/users` response | An extra, missing or retyped field fails with the full list of mismatches |
 | **Mean Time to Diagnose** | 9-category **failure classifier** + **failure trace** probing every locator in the error | A red test arrives with category, cause and next action |
@@ -87,6 +87,7 @@ graph TD
 | `tests/ui/a11y.spec.ts` | axe scan vs the measured baseline + ARIA structure snapshot, 6 flow pages | 12 |
 | `tests/ui/visual.spec.ts` | full-page screenshots per browser, footer masked (Linux baselines) | 6 |
 | `tests/ui/personas/*.spec.ts` | special SauceDemo users as known defects (`persona` option): problem, error, performance glitch, visual | 23 |
+| `tests/ui/dynamic-catalog.spec.ts` | Dynamic Catalog: random-delay spinner and slider on a stopped clock (`page.clock`), lazy-loaded cards | 5 |
 | `tests/ui/context.spec.ts` | context emulation: footer year per time zone (`timezoneId` + `page.clock`), offline cart and page loads | 4 |
 | `tests/ui/network.spec.ts` | network control: deep-link 404, no images, no app bundle, `page.route` vs `context.route`, HAR replay with zero live requests | 5 |
 | `tests/ui/mobile.spec.ts` | Pixel 7 + iPhone 15 (also run `@smoke`): single-column catalog, full-width menu by tap | 2 |
@@ -103,7 +104,7 @@ graph TD
 | `features/ui/cart.feature` | BDD v2: add/remove, badge, button state — Chromium | 5 |
 | `features/ui/checkout.feature` | BDD v2: purchase, empty-info error — Chromium | 2 |
 | `features/api/user_api.feature` | BDD v2: GET list, POST, PUT, DELETE with strict contracts | 4 |
-| **Total** | **79 UI × 3 browsers + 6 on 2 phones + 13 extra + 5 performance + 7 API + 41 unit + 21 BDD** | **168** |
+| **Total** | **84 UI × 3 browsers + 6 on 2 phones + 13 extra + 5 performance + 7 API + 41 unit + 21 BDD** | **173** |
 
 ### 🐞 App defects found by this suite
 
@@ -188,7 +189,7 @@ Optional: copy `.env.example` to `.env` to override `BASE_URL`, `API_URL` or `SA
 
 Browser jobs run in the official Playwright Docker image, at the version in `package-lock.json`, so they do not install browsers or system packages.
 
-`.github/workflows/discovery.yml` runs daily (06:00 UTC) and on demand: `scan:elements`, `schema:drift` and the JS coverage of the UI suite on Chromium, each with its report in the step summary. Today the coverage shows the Dynamic Catalog area is never exercised.
+`.github/workflows/discovery.yml` runs daily (06:00 UTC) and on demand: `scan:elements`, `schema:drift` and the JS coverage of the UI suite on Chromium, each with its report in the step summary.
 
 ---
 
