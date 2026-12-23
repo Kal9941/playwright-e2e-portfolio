@@ -57,9 +57,6 @@ export default defineConfig<ApiOptions>({
   timeout: 30_000,
   expect: {
     timeout: 5_000,
-    // Noise of unknown cause on CI Chromium: 1-16 px in the title and button texts (measured 2026-12-22,
-    // ROADMAP P2-06). 20 stays below the smallest change that matters: one price digit = 27 px.
-    toHaveScreenshot: { maxDiffPixels: 20 },
     // ARIA trees measured identical on the 3 engines: one file per page, no project/platform suffix.
     toMatchAriaSnapshot: { pathTemplate: '{testDir}/__snapshots__/{testFilePath}/{arg}{ext}' },
   },

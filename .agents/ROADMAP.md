@@ -7,7 +7,7 @@
 - Active exceptions (`.only`/`@only`, `.skip`, `.fixme`, intentionally red): none (`@visual` skips off Linux by design).
 - Version: **v3.0** delivered (Playwright feature depth, 12 items in 5 phases, `LOGS.md` §2); releases `v1.0.0`, `v2.0.0` and `v3.0.0` on GitHub.
 - Next: no version planned; the post-v3 items are in §2.
-- **Resume here:** P2-06 (screenshot noise), then P2-05 (device farm).
+- **Resume here:** P2-05 (device farm; needs an account at the chosen provider).
 
 ---
 
@@ -18,7 +18,6 @@
 
 | ID | v3 | Item | Summary | Detail |
 |---|---|---|---|---|
-| P2-06 | post-v3 | Chromium screenshot noise on CI | 1-16 px in medium-weight text differ in some runs; covered by a 20 px tolerance, cause unknown | §5 P2-06 |
 | P2-05 | post-v3 | Cloud device farm | run the `@smoke` path on real browsers/devices in a cloud grid (BrowserStack / LambdaTest) as a separate CI job | §5 P2-05 |
 | P2-07 | post-v3 | `page.goto` timeout in the `perf` project | seen once on the inventory load of performance_glitch_user, cause not found; watch for a second case | §5 P2-07 |
 
@@ -49,12 +48,6 @@
 ### 🟡 P1 — Pending rules and features
 
 ### 🟢 P2 — Continuous improvement
-
-#### P2-06 · Chromium screenshot noise on CI (post-v3)
-- Measured 2026-12-22: `visual.spec` flaky on Chromium in 3 of 5 runs with the container and 1 of 17 without it (small sample). Only the DM Sans medium-weight texts differ (title, buttons, completion header): 1 px cart, 5 checkout-info, 16 checkout-complete.
-- Ruled out: the side menu layer (same pixels open or hidden); `--repeat-each` (no effect); the live Google Fonts stylesheet (it did name another DM Sans file once in 42 loads, but the noise appears with the stylesheet pinned too).
-- Lead: in the image `v1.65.2-resolute`, a throwaway spec that opened the cart and ran one `page.evaluate` failed by 1 px in 2 of 2 zero-tolerance runs, while `visual.spec` passed 72/72; the difference between them was not found.
-- Done when: cause known, `maxDiffPixels` back to 0 (today 20: a full stop, 2 px, goes unseen).
 
 #### P2-05 · Cloud device farm (post-v3)
 - Origin: profile review 2026-12-21 — "cloud device farm" is a frequent mid-level QA job requirement and no public repo shows it yet; this repo already runs 3 engines + 2 emulated phones, so it is the natural home.
