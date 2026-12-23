@@ -139,7 +139,7 @@ graph TD
 | `features/ui/cart.feature` | BDD v2: add/remove, badge, button state — Chromium | 5 |
 | `features/ui/checkout.feature` | BDD v2: purchase, empty-info error — Chromium | 2 |
 | `features/api/user_api.feature` | BDD v2: GET list, POST, PUT, DELETE with strict contracts | 4 |
-| **Total** | **84 UI × 3 browsers + 6 on 2 phones + 13 extra + 5 performance + 7 API + 41 unit + 21 BDD** | **173** <!-- R-COUNT --> |
+| **Total** | UI, phones, extra, performance, API, unit and BDD | **173** <!-- R-COUNT --> |
 
 ### 🐞 App defects found by this suite
 
