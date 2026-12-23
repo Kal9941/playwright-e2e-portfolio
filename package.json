@@ -50,8 +50,8 @@
     "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "dotenv": "^18.0.10",
-    "playwright-bdd": "^9.2.1",
-    "typescript": "^7.0.2",
+    "playwright-bdd": "^10.0.0",
+    "typescript": "^7.1.2",
     "zod": "^4.6.7"
   }
 }
