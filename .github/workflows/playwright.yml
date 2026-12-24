@@ -433,6 +433,16 @@ jobs:
             reports/html/
             reports/junit/
           retention-days: 14
+      # Kept 90 days, in one place: the history of each test (flaky, slow, failing).
+      - name: Upload JUnit results
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit
+          path: reports/junit/
+          if-no-files-found: ignore
+          retention-days: 90
       - name: Generate Allure report
         id: allure
         if: ${{ steps.blobs.outputs.any == 'true' }}

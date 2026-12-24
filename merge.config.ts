@@ -9,7 +9,8 @@ export default defineConfig({
   testDir: '.',
   reporter: [
     ['html', { outputFolder: 'reports/html', open: 'never' }],
-    ['junit', { outputFile: 'reports/junit/results.xml' }],
+    // includeRetries: a test that fails and then passes is written as <flakyFailure> or <flakyError>, not as a plain pass.
+    ['junit', { outputFile: 'reports/junit/results.xml', includeRetries: true }],
     ['./src/support/reporters/summaryReporter.ts'],
     ['allure-playwright', { resultsDir: 'reports/allure-results' }],
   ],
